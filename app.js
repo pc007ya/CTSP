@@ -1,6 +1,7 @@
-import {sim} from './traffic.js?v=5'
-import {icon} from './icons.js?v=5'
-import {points,footprints,drawMap,loadDistrict,locate,clearance} from './atlas.js?v=5'
+import {ground,relief,loadGround,slopeScene} from './terrain.js?v=6'
+import {sim} from './traffic.js?v=6'
+import {icon} from './icons.js?v=6'
+import {points,footprints,drawMap,loadDistrict,locate,clearance} from './atlas.js?v=6'
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,f)=>a+(b-a)*f,lerpAngle=(a,b,t)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t
 const world=$('#world'),plan=$('#plan'),map=plan.getContext('2d'),mini=$('#mini').getContext('2d'),panel=$('#panel'),pad=$('#stick')
@@ -176,7 +177,7 @@ $('#places').onclick=()=>{
  panel.showModal();panel.scrollTop=0;panel.querySelector('.current')?.scrollIntoView({block:'nearest'})
 }
 $('#help').onclick=()=>{
- $('#modal').innerHTML='<h2>探索中科與西屯</h2><p>沿東大路從中科出發，經過康寧、國安一路與福順路，抵達臺灣大道旁的臺中榮總。從地標列表選擇起點，按「開始導覽」依序飛越十九站。</p><h3>2D 地圖</h3><p>拖曳平移、兩指或滾輪縮放。點選地標，再按 3D 探索，從同一區域進入立體視圖。</p><h3>3D 探索</h3><p>拖曳旋轉，右鍵或雙指平移。點建築或標籤拉近。康寧與兩個國聚社區可切換四個視角。國聚正立面檢視會暫隱對街建物，按「街景」可恢復。按取景框查看全區，按左上標誌回到總部。</p><h3>自由飛行</h3><p>拖曳轉向，WASD 或方向鍵移動，E 上升、Q 下降，Shift 加速，Esc 退出。觸控裝置可用左側搖桿及右側升降鈕。</p><p>本頁呈現中科臺中園區與西屯部分街廓。周邊量體包含推估補景。建築依公開圖面和照片估算，友達、遠景與車流均為示意。圖面以東大路為軸，僅供虛擬導覽。<br><a href="https://www.ctsp.gov.tw/" target="_blank" rel="noopener">中科管理局</a>　·　<a href="https://cyclingmuseum.com.tw/" target="_blank" rel="noopener">自行車文化探索館</a>　·　<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">地圖來源</a></p>'
+ $('#modal').innerHTML='<h2>探索中科與西屯</h2><p>沿東大路從中科出發，經過康寧、國安一路與福順路，抵達臺灣大道旁的臺中榮總。從地標列表選擇起點，按「開始導覽」依序飛越十九站。按山形按鈕可切換平地版與大肚山地形版，顯示的地面高程為 Copernicus GLO-30 推估值。</p><h3>2D 地圖</h3><p>拖曳平移、兩指或滾輪縮放。點選地標，再按 3D 探索，從同一區域進入立體視圖。</p><h3>3D 探索</h3><p>拖曳旋轉，右鍵或雙指平移。點建築或標籤拉近。康寧與兩個國聚社區可切換四個視角。國聚正立面檢視會暫隱對街建物，按「街景」可恢復。按取景框查看全區，按左上標誌回到總部。</p><h3>自由飛行</h3><p>拖曳轉向，WASD 或方向鍵移動，E 上升、Q 下降，Shift 加速，Esc 退出。觸控裝置可用左側搖桿及右側升降鈕。</p><p>本頁呈現中科臺中園區與西屯部分街廓。周邊量體包含推估補景。建築依公開圖面和照片估算，友達、遠景與車流均為示意。圖面以東大路為軸，僅供虛擬導覽。<br><a href="https://www.ctsp.gov.tw/" target="_blank" rel="noopener">中科管理局</a>　·　<a href="https://cyclingmuseum.com.tw/" target="_blank" rel="noopener">自行車文化探索館</a>　·　<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">地圖來源</a></p>'
  panel.showModal();panel.scrollTop=0;panel.querySelector('.current')?.scrollIntoView({block:'nearest'})
 }
 $('#close').onclick=()=>panel.close();panel.onclick=e=>{if(e.target===panel&&e.clientX<panel.getBoundingClientRect().left||e.target===panel&&e.clientX>panel.getBoundingClientRect().right)panel.close()}
@@ -269,7 +270,7 @@ function labels(){
  const cardBox=$('#card').getBoundingClientRect()
  for(let i of [selected,...points.map((_,i)=>i).filter(i=>i!==selected)]){
   let el=pins[i],p=points[i]
-  let pt=isMap?[w/2+(p.x-px)*zoom,h/2+(p.z-pz)*zoom]:view?.project(p.x,p.y,p.z)
+  let pt=isMap?[w/2+(p.x-px)*zoom,h/2+(p.z-pz)*zoom]:view?.project(p.x,p.y+ground(p.x,p.z),p.z)
   if(!showPins||!pt||(!isMap&&mode==='orbit'&&cameras[selected]&&(shot===2||shot===1||shot===0&&i!==selected))||(!isMap&&i!==selected&&cam.y<640&&Math.hypot(cam.x-p.x,cam.z-p.z)>(cam.y<120?480:1050))||mode==='fly'&&Math.hypot(cam.x-p.x,cam.z-p.z)<35){el.hidden=true;continue}
   let [x,y]=pt,stem=isMap?17:i===selected?30:20
   let a=phone()?60:78
@@ -298,6 +299,19 @@ $('#mini').onclick=e=>{
 let paused=false,seconds=0
 const signal=$('#signal')
 signal.onclick=()=>{paused=!paused;signal.setAttribute('aria-pressed',paused)}
+const terrain=$('#terrain'),elev=$('#elev')
+terrain.setAttribute('aria-pressed',relief)
+terrain.onclick=()=>{
+ let u=new URL(location.href);u.searchParams.set('terrain',relief?'0':'1')
+ u.searchParams.set('place',slugs[selected]);u.searchParams.set('v','6')
+ if(mode==='map')u.searchParams.set('mode','map')
+ location.assign(u)
+}
+function absolutePose(c){
+ if(!relief)return c
+ const target=mode==='fly'?ground(c.x,c.z):ground(o.x,o.z)
+ return {...c,y:Math.max(c.y+target,ground(c.x,c.z)+1.55)}
+}
 function animate(now){
  let dt=clamp((now-t0)/1000,0,.15);t0=now
  if(panel.open||document.hidden)dt=0
@@ -311,6 +325,12 @@ function animate(now){
   signal.dataset.state=state
   const txt=['東大路','國安二路','國安一路'][node]+'  '+['綠燈','黃燈','紅燈'][state]+' '+left+' 秒  ·  模擬 '+(paused?'▶':'Ⅱ')
   if(signal.textContent!==txt)signal.textContent=txt
+ }
+ if(relief){
+  const pos=mode==='map'?{x:px,z:pz}:mode==='fly'?flight:o
+  const h=Math.round(ground(pos.x,pos.z))
+  const label=(mode==='fly'?'地面 ':mode==='map'?'圖心 ':'焦點 ')+'約 '+h+' m'
+  if(elev.textContent!==label)elev.textContent=label
  }
  if(mode==='map'){
   if(dirty||zoom>.6&&now-seenMinimap>80&&!paused){
@@ -356,7 +376,7 @@ function animate(now){
    flyMove((joy[0]+k('KeyD','ArrowRight')-k('KeyA','ArrowLeft'))*v,(joy[1]+k('KeyW','ArrowUp')-k('KeyS','ArrowDown'))*v,(k('KeyE')-k('KeyQ'))*v*.75)
   }
   cam=mode==='fly'?flight:orbitCam()
-  view.render(cam,time,mode==='orbit'&&o.r>900)
+  view.render(absolutePose(cam),time,mode==='orbit'&&o.r>900)
   $('#compass svg').style.transform='rotate('+(-cam.a)+'rad)'
   labels()
   if(now-seenMinimap>90&&!phone()){
@@ -368,10 +388,10 @@ function animate(now){
 }
 resize();card();modeUI()
 async function init(){
- await loadDistrict().catch(err=>{console.error(err);say("西屯底圖載入失敗，請重新整理")})
+ await loadGround().catch(e=>{console.error(e);say('高程載入失敗，可切回平地版')});await loadDistrict().catch(err=>{console.error(err);say("西屯底圖載入失敗，請重新整理")})
  try{
-  const {start}=await import('./scene.js?v=5')
-  view=await start(world);ready=true;resize();view.render(orbitCam(),0,false)
+  const {start}=await import('./scene.js?v=6')
+  view=await start(world);ready=true;resize();view.render(absolutePose(orbitCam()),0,false)
   if(query.get('mode')==='map'){setMode('map');if(!query.has('place'))$('#home').click();else choose(selected)}
  }catch(err){
   console.error(err);ready=false;view=null;setMode('map');$('#home').click()

@@ -55,3 +55,14 @@ Central Taiwan Science Park MAP
 
 路線與道路資料 lanes.js、streets5.json © OpenStreetMap contributors，ODbL 1.0。16 條路線使用靠右行駛、獨立進出車道與保護時相。依假設到車量分配綠燈時間，另按穿越距離與速度估算清空時間，上一相位車輛未離開時延長全紅。顯示的是模擬秒數，未取得現場號誌計畫。只模擬指定路線一般小客車，不涉及行人、機車或全區即時交通。於 Node.js 24 執行 `node traffic.test.mjs` 可重跑一小時的 20 Hz 矩形車身分離軸和號誌測試。
 
+
+## V6 大肚山地形預覽
+
+在[高程模式](https://pc007ya.github.io/CTSP/?terrain=1&place=traffic)點選山形按鈕切換[平地模式](https://pc007ya.github.io/CTSP/?terrain=0&place=traffic)。切換時重載目前地標。平地版的網頁和幾何也已單獨存放在 [archive/flat-v5](https://github.com/pc007ya/CTSP/tree/archive/flat-v5)。載入高程後，山形按鈕旁顯示地面估算值，分別取自導覽焦點、二維圖心或飛行器正下方。
+
+來源為 [Copernicus GLO-30](https://registry.opendata.aws/copernicus-dem/) N24 E120 的 1 弧秒地表高程，約 30 公尺，原始資料含建物與植被。使用局部低分位、平滑、主要基地整平及坡度過渡後，內插為 10 公尺渲染網格。沿途高程與路面坡度為近似值，不代表實際測量或道路設計。地形模式使用與平地相同的路線、號誌模擬與建物資料，依高程網格對齊地面並調整車輛俯仰。尚未依地籍、擋土牆、橋梁或屋址逐一校核。
+
+dadu.bin 為 431 × 521、步距 10 公尺的局部高程網格。起點 (−1300, −1300)，每列先沿 X 遞增，再沿 Z 遞增。以公分為單位，每列由 15000 開始累加小端有號 16 位元差分，gzip 壓縮。執行 `node terrain.test.mjs` 可檢查路線採樣與最大坡度。
+
+Contains modified Copernicus DEM data (2021). © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2021 provided under COPERNICUS by the European Union and ESA, all rights reserved.
+

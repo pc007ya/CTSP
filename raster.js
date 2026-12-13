@@ -1,4 +1,5 @@
-import {traffic} from './traffic.js?v=5'
+import {ground,relief,loadGround,slopeScene} from './terrain.js?v=6'
+import {traffic} from './traffic.js?v=6'
 // Canvas fallback for browsers without WebGL. Uses identical indexed triangles and camera.
 export function software(canvas,parts,trees,colors,T){
  const ctx=canvas.getContext('2d',{alpha:false})
@@ -37,7 +38,7 @@ export function software(canvas,parts,trees,colors,T){
   batch(coords,indices,cols,id,layer===799||layer===798?layer-791:0)
   if(id!==undefined)for(let i=0;i<coords.length;i+=12){
    let x=coords[i],y=coords[i+1],z=coords[i+2]
-   if(y>2)for(let h=0;h<y;h+=3)cast(x-h*.65,z-h*.29,2)
+   if(y>2)for(let h=0;h<y-ground(x,z);h+=3)cast(x-h*.65,z-h*.29,2)
   }
  }
  let seed=5
@@ -56,34 +57,37 @@ export function software(canvas,parts,trees,colors,T){
  const crown=geometry(new T.IcosahedronGeometry(1)),box=geometry(new T.BoxGeometry())
  const leaves=[0x76a64f,0x428b54,0x93b961,0x568d49,0x4c976e,0x498256]
  let groups=new Map()
- function stamp(k,[pos,ix],x,y,z,w,h,d,c,a=0){
+ function stamp(k,[pos,ix],x,y,z,w,h,d,c,a=0,pitch=0){
   let group=groups.get(k)
   if(!group){group=[[],[],[]];groups.set(k,group)}
   let [v,f,col]=group,offset=v.length/3
-  for(let i=0;i<pos.length;i+=3)v.push(x+pos[i]*w*cos(a)+pos[i+2]*d*sin(a),y+pos[i+1]*h,z+pos[i+2]*d*cos(a)-pos[i]*w*sin(a))
+  for(let i=0;i<pos.length;i+=3){
+   const yy=pos[i+1]*h,zz=pos[i+2]*d,q=zz*cos(pitch)+yy*sin(pitch)
+   v.push(x+pos[i]*w*cos(a)+q*sin(a),y+yy*cos(pitch)-zz*sin(pitch),z+q*cos(a)-pos[i]*w*sin(a))
+  }
   for(let j=0;j<ix.length;j++)f.push(offset+ix[j])
   for(let j=0;j<ix.length/3;j++)col.push(bgr(c))
  }
  for(let [x,z,h] of trees){
   const k=(floor(x/105)*100+floor(z/105))
   let c=leaves[floor(rand()*6)]
-  stamp(k,box,x,h*.26,z,h*.04,h*.53,h*.04,0x62432e)
-  stamp(k,crown,x,h*.62,z,.43*h,.48*h,.41*h,c)
-  stamp(k,crown,x+h*.15,h*.77,z+h*.11,.28*h,.34*h,.26*h,leaves[floor(rand()*5)])
+  stamp(k,box,x,ground(x,z)+h*.26,z,h*.04,h*.53,h*.04,0x62432e)
+  stamp(k,crown,x,ground(x,z)+h*.62,z,.43*h,.48*h,.41*h,c)
+  stamp(k,crown,x+h*.15,ground(x,z)+h*.77,z+h*.11,.28*h,.34*h,.26*h,leaves[floor(rand()*5)])
   cast(x-h*.37,z-h*.17,round(h*.42))
  }
  for(let j=0;j<670;j++){
   let a=rand()*6.283,r=1020+rand()*850,h=18+rand()**3*92
-  let zz=r*sin(a),xx=r*cos(a);if(xx>-180&&zz>-235)zz+=3270;stamp(2000+floor(a*4),box,xx,h/2,zz,45,h,48,0xb0c2ce)
+  let zz=r*sin(a),xx=r*cos(a);if(xx>-180&&zz>-235)zz+=3270;stamp(2000+floor(a*4),box,xx,ground(xx,zz)+h/2,zz,45,h,48,0xb0c2ce)
  }
  for(let [k,[v,f,c]] of groups)batch(new Float32Array(v),new Uint32Array(f),c,-1,1)
  groups.clear()
  let fixed=null,frame=-1
  function vehicles(){
-  traffic(cam,(x,y,z,w,h,d,c,a)=>{
+  traffic(cam,(x,y,z,w,h,d,c,a,pitch)=>{
    let X=x-cam.x,G=z-cam.z,F=-sa*X-ca*G,D=ce*F-se*(y-cam.y)
    if(D< -3||abs(ca*X-sa*G)>D*.5*W/focal+4||abs(ce*(y-cam.y)+se*F)>D*.5*H/focal+4)return
-   stamp(1,box,x,y,z,w,h,d,c,a)
+   stamp(1,box,x,y,z,w,h,d,c,a,pitch)
   })
   for(const [v,f,c] of groups.values()){batch(v,f,c);draw(batches.pop())}
   groups.clear()
@@ -190,8 +194,8 @@ export function software(canvas,parts,trees,colors,T){
    cam=last={...current};focal=.5*H/Math.tan((cam.fov||(innerWidth<innerHeight?54:44))*Math.PI/360);sa=sin(cam.a);ca=cos(cam.a);se=sin(cam.e);ce=cos(cam.e);fade=wide?min(1.05e-7,.25/(cam.y*cam.y)):9e-7
    Z.fill(0);ids.fill(0);horizon()
    for(const b of batches)if(b.group!==cam.facade||!cam.facade)draw(b)
-   shadows()
-   fixed=high&&cam.y<630?[bits.slice(),Z.slice(),ids.slice()]:null
+   if(!relief)shadows()
+   fixed=high&&cam.y-ground(cam.x,cam.z)<630?[bits.slice(),Z.slice(),ids.slice()]:null
    vehicles()
   },
   pick(x,y){return ids[floor(x*W/innerWidth)+W*floor(y*H/innerHeight)]-1},

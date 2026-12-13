@@ -1,4 +1,5 @@
-import {traffic} from './traffic.js?v=5'
+import {ground,relief,loadGround,slopeScene} from './terrain.js?v=6'
+import {traffic} from './traffic.js?v=6'
 import * as T from './three.js'
 export async function start(canvas,bytes){
  async function decode(packed,extra){
@@ -31,9 +32,10 @@ export async function start(canvas,bytes){
  const [old,district]=await Promise.all(['park5.bin','xitun5.bin'].map(async(file,i)=>decode(bytes?bytes[i]:await (await fetch(new URL(file,location.href))).arrayBuffer(),i)))
  for(const part of district.parts)for(let i=0;i<part.m.length;i++)part.m[i]+=old.colors.length
  const parts=old.parts.concat(district.parts),colors=old.colors.concat(district.colors),trees=old.trees.filter(([x,z])=>!(x>660||z>625&&x>0)).concat(district.trees)
+ await loadGround();slopeScene(parts,colors,T)
  const gl=canvas.getContext('webgl2',{antialias:true,powerPreference:'high-performance',alpha:true})
  if(!gl){
-  const {software}=await import('./raster.js?v=5')
+  const {software}=await import('./raster.js?v=6')
   return software(canvas,parts,trees,colors,T)
  }
  const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true,powerPreference:'high-performance',alpha:true})
@@ -65,7 +67,7 @@ export async function start(canvas,bytes){
   geo.computeVertexNormals();geo.computeBoundingBox()
   let mesh=new T.Mesh(geo,material)
   if(layer===799||layer===798)neighbors[layer-791]=mesh
-  mesh.castShadow=![4,5,10].includes(layer);mesh.receiveShadow=true
+  mesh.castShadow=![4,5,10,999].includes(layer);mesh.receiveShadow=true
   mesh.userData.poi=({1:0,2:0,3:1,7:3,17:3,8:2,18:2,9:4,25:5,26:6,27:7,28:8,29:9,30:10,31:11,32:12,33:13,34:14,35:15,36:16,37:17,38:18})[layer]??(layer>=1300?Math.floor(layer/100):undefined)
   if(mesh.userData.poi!==undefined)clickable.push(mesh)
   scene.add(mesh)
@@ -78,19 +80,19 @@ export async function start(canvas,bytes){
   let ins=new T.InstancedMesh(geo,new T.MeshLambertMaterial({flatShading:true}),count)
   ins.castShadow=shadow;ins.receiveShadow=true;scene.add(ins);return ins
  }
- function place(ins,i,x,y,z,w,h,d,hex,angle=0){
-  temp.position.set(x,y,z);temp.scale.set(w,h,d);temp.rotation.set(0,angle,0);temp.updateMatrix()
+ function place(ins,i,x,y,z,w,h,d,hex,angle=0,pitch=0){
+  temp.position.set(x,y,z);temp.scale.set(w,h,d);temp.rotation.set(pitch,angle,0,"YXZ");temp.updateMatrix()
   ins.setMatrixAt(i,temp.matrix);ins.setColorAt(i,color.setHex(hex))
  }
  const box=new T.BoxGeometry(),trunks=mesh(new T.CylinderGeometry(.085,.16,1,5),trees.length,false)
  const leaf=mesh(new T.IcosahedronGeometry(1,0),trees.length*4)
  const hues=[0x59974e,0x3d8458,0x80ac58,0x4b9261,0x6a9c47,0x8cb754,0x32765b,0x98b95c]
  trees.forEach(([x,z,h],j)=>{
-  place(trunks,j,x,h*.29,z,h*.19,h*.58,h*.19,0x725644)
+  place(trunks,j,x,ground(x,z)+h*.29,z,h*.19,h*.58,h*.19,0x725644)
   let k=Math.floor(rng()*hues.length)
   for(let l=0;l<4;l++){
    let a=l*2.094+j,b=l===3?0:h*.185,r=h*(.21+rng()*.075)
-   place(leaf,j*4+l,x+Math.cos(a)*b,h*(l===3?.79:.52+rng()*.12),z+Math.sin(a)*b,r,r*1.15,r,hues[l===3?(k+2)%8:k],a)
+   place(leaf,j*4+l,x+Math.cos(a)*b,ground(x,z)+h*(l===3?.79:.52+rng()*.12),z+Math.sin(a)*b,r,r*1.15,r,hues[l===3?(k+2)%8:k],a)
   }
  })
  // A distant soft skyline outside the model boundary.
@@ -98,7 +100,7 @@ export async function start(canvas,bytes){
  for(let i=0;i<850;i++){
   let angle=rng()*6.283,r=1050+rng()*1170,h=12+rng()**3* 90
   let xx=Math.cos(angle)*r,zz=Math.sin(angle)*r;if(xx>-180&&zz>-235){xx+=165;zz+=3370}
-  place(blocks,i,xx,h/2-1,zz,25+52*rng(),h,23+64*rng(),[0xaec1ca,0xb3bbbc,0xe2ddce,0xd3e2e3][i%4])
+  place(blocks,i,xx,ground(xx,zz)+h/2-1,zz,25+52*rng(),h,23+64*rng(),[0xaec1ca,0xb3bbbc,0xe2ddce,0xd3e2e3][i%4])
  }
  const sky=new T.Mesh(new T.SphereGeometry(15000,36,18),new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 v; void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -127,14 +129,14 @@ export async function start(canvas,bytes){
   render(cam,t,wide){
    for(const [id,node] of Object.entries(neighbors))if(node.visible===(cam.facade===+id)){node.visible=cam.facade!==+id;renderer.shadowMap.needsUpdate=true}
    if(Math.hypot(cam.x-sun.target.position.x,cam.z-sun.target.position.z)>410){
-    sun.target.position.set(Math.round(cam.x/320)*320,0,Math.round(cam.z/320)*320)
+    sun.target.position.set(Math.round(cam.x/320)*320,ground(cam.x,cam.z),Math.round(cam.z/320)*320)
     sun.target.updateMatrixWorld()
     sun.position.copy(sun.target.position).add(new T.Vector3(390,610,175))
     renderer.shadowMap.needsUpdate=true
    }
    let fov=cam.fov||(innerWidth<innerHeight?54:44);if(fov!==camera.fov){camera.fov=fov;camera.updateProjectionMatrix()}
    camera.position.set(cam.x,cam.y,cam.z);camera.rotation.order='YXZ';camera.rotation.set(-cam.e,cam.a,0)
-   scene.fog.density=wide?Math.min(.00046,.53/cam.y):.00091
+   scene.fog.density=wide?Math.min(.00046,.53/Math.max(1,cam.y-ground(cam.x,cam.z))):.00091
    sky.position.copy(camera.position)
    cars(cam);renderer.render(scene,camera)
   },

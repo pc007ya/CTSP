@@ -1,4 +1,5 @@
-import {routes,lamps} from './lanes.js?v=5'
+import {ground,relief,loadGround,slopeScene} from './terrain.js?v=6'
+import {routes,lamps} from './lanes.js?v=6'
 // Fixed-step, one queue per path. Each movement has its own receiving lane.
 const dt=.05, half=2.27, gap=2*half+2.1
 const paths=routes.map(([v,s,g,h])=>{
@@ -103,10 +104,11 @@ const colors=[0xf4f3ed,0x305482,0xedeff1,0x485160,0xb93e2e,0xf0bd39,0xcbd1ce,0x2
 export function traffic(cam,emit){
  for(const c of sim.positions()){
   let {x,y,z,a,id,brake}=c
-  let d=Math.hypot(cam.x-x,cam.z-z,cam.y)
+  let d=Math.hypot(cam.x-x,cam.z-z,cam.y-ground(x,z))
   if(d>630)continue
   const u=Math.cos(a),v=Math.sin(a),paint=colors[id%colors.length],h=id%4===2?.77:.61
-  function part(dx,dy,dz,w,h,l,color){emit(x+dx*u+dz*v,y+dy,z-dx*v+dz*u,w,h,l,color,a)}
+  const pitch=relief?-Math.atan((ground(x+1.42*v,z+1.42*u)-ground(x-1.42*v,z-1.42*u))/2.84):0
+  function part(dx,dy,dz,w,h,l,color){emit(x+dx*u+dz*v,y+dy+ground(x+dx*u+dz*v,z-dx*v+dz*u),z-dx*v+dz*u,w,h,l,color,a,pitch)}
   part(0,.605,0,1.85,.73,4.46,paint)
   part(0,.93+h/2,-.16,1.71,h,2.78,0x243745)
   part(0,.93+h,-.19,1.7,.095,2.54,paint)
@@ -123,7 +125,7 @@ export function traffic(cam,emit){
   if(Math.hypot(cam.x-x,cam.z-z)>600)continue
   let dx=Math.cos(a),dz=Math.sin(a),state=sim.light(n,k)[0]
   // Signals are suspended over each approach. Lenses face the driver.
-  const box=(i,j,h,w,t,d,col)=>emit(x+dx*i-dz*j,y+h,z+dz*i+dx*j,w,t,d,col,Math.PI/2-a)
+  const box=(i,j,h,w,t,d,col)=>emit(x+dx*i-dz*j,y+h+ground(x,z),z+dz*i+dx*j,w,t,d,col,Math.PI/2-a)
   box(1,0,6.06,2.03,.84,.51,0x202934)
   box(1,0,6.91,.13,1,.13,0x49525b)
   const normal=n===0?(Math.abs(dx)>.7?18-Math.abs(z+40):16.5-Math.abs(x-75)):7.64-((n===1&&k===1&&dx<-.6)?4.78:2.02)

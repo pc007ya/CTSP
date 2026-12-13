@@ -1,3 +1,4 @@
+import {quality} from './quality.js?v=10'
 import {ground,relief,loadGround,slopeScene} from './terrain.js?v=9'
 import {traffic} from './traffic.js?v=9'
 import * as T from './three.js'
@@ -35,12 +36,14 @@ export async function start(canvas,bytes){
  await loadGround();slopeScene(parts,colors,T)
  const gl=canvas.getContext('webgl2',{antialias:true,powerPreference:'high-performance',alpha:true})
  if(!gl){
-  const {software}=await import('./raster.js?v=9')
+  const {software}=await import('./raster.js?v=10')
   return software(canvas,parts,trees,colors,T)
  }
  const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true,powerPreference:'high-performance',alpha:true})
- const scene=new T.Scene(),camera=new T.PerspectiveCamera(44,1,.55,16000)
- const mobile=innerWidth<760
+ const scene=new T.Scene(),perspective=new T.PerspectiveCamera(44,1,.55,16000)
+ const vertical=new T.OrthographicCamera(-1,1,1,-1,.1,16000)
+ let camera=perspective
+ const mobile=innerWidth<760||matchMedia('(pointer:coarse)').matches&&innerHeight<760
  const haze=0xd9edf8
  scene.fog=new T.FogExp2(haze,.00102)
  const hemi=new T.HemisphereLight(0xe4f1ff,0xd7daca,1.98)
@@ -133,22 +136,52 @@ export async function start(canvas,bytes){
   fleet.count=i;fleet.instanceMatrix.needsUpdate=true
   if(fleet.instanceColor)fleet.instanceColor.needsUpdate=true
  }
-  let ray=new T.Raycaster(),point=new T.Vector3()
+ const still=quality(renderer,mobile)
+ let qualityActive=false
+ function illumination(cam,span){
+  const shadow=sun.shadow.camera
+  Object.assign(shadow,{left:-span,right:span,top:span,bottom:-span})
+  shadow.updateProjectionMatrix()
+  sun.target.position.set(cam.x,ground(cam.x,cam.z),cam.z)
+  sun.target.updateMatrixWorld()
+  sun.position.copy(sun.target.position).add(new T.Vector3(390,610,175))
+  renderer.shadowMap.needsUpdate=true
+ }
+ let ray=new T.Raycaster(),point=new T.Vector3()
  return {
-  resize(w,h){renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.6:1.4));renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?54:44;camera.updateProjectionMatrix()},
-  render(cam,t,wide){
+  samples:mobile?6:12,
+  beginQuality(cam,focus){
+   still.begin();qualityActive=true
+   fleet.castShadow=true
+   const span=cam.span||2*focus.r*Math.tan((cam.fov||perspective.fov)*Math.PI/360)
+   illumination(focus,Math.min(830,Math.max(115,span*.68*Math.max(1,innerWidth/innerHeight))))
+  },
+  endQuality(){
+   if(!qualityActive)return
+   still.end();qualityActive=false;fleet.castShadow=false
+   illumination(camera.position,575)
+  },
+  resize(w,h){renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.6:1.4));renderer.setSize(w,h,false);perspective.aspect=w/h;perspective.fov=w<h?54:44;perspective.updateProjectionMatrix()},
+  render(cam,t,wide,sample=0){
+   camera=cam.span?vertical:perspective
+   if(cam.span){
+    const h=cam.span/2,w=h*innerWidth/innerHeight
+    Object.assign(vertical,{left:-w,right:w,top:h,bottom:-h})
+    vertical.updateProjectionMatrix()
+   }
    for(const [id,node] of Object.entries(neighbors))if(node.visible===(cam.facade===+id)){node.visible=cam.facade!==+id;renderer.shadowMap.needsUpdate=true}
-   if(Math.hypot(cam.x-sun.target.position.x,cam.z-sun.target.position.z)>410){
+   if(!sample&&Math.hypot(cam.x-sun.target.position.x,cam.z-sun.target.position.z)>410){
     sun.target.position.set(Math.round(cam.x/320)*320,ground(cam.x,cam.z),Math.round(cam.z/320)*320)
     sun.target.updateMatrixWorld()
     sun.position.copy(sun.target.position).add(new T.Vector3(390,610,175))
     renderer.shadowMap.needsUpdate=true
    }
-   let fov=cam.fov||(innerWidth<innerHeight?54:44);if(fov!==camera.fov){camera.fov=fov;camera.updateProjectionMatrix()}
+   let fov=cam.fov||(innerWidth<innerHeight?54:44);if(!cam.span&&fov!==camera.fov){camera.fov=fov;camera.updateProjectionMatrix()}
    camera.position.set(cam.x,cam.y,cam.z);camera.rotation.order='YXZ';camera.rotation.set(-cam.e,cam.a,0)
-   scene.fog.density=wide||cam.y>750?Math.min(.00046,.53/Math.max(1,cam.y-ground(cam.x,cam.z))):.00091
-   sky.position.copy(camera.position)
-   cars(cam);renderer.render(scene,camera)
+   scene.fog.density=cam.span?0:wide||cam.y>750?Math.min(.00046,.53/Math.max(1,cam.y-ground(cam.x,cam.z))):.00091
+   if(sample)scene.fog.density*=.59
+   sky.visible=!cam.span;sky.position.copy(camera.position)
+   cars(cam);if(sample)still.sample(scene,camera,sample);else renderer.render(scene,camera)
   },
   project(x,y,z){point.set(x,y,z).project(camera);return point.z>1||point.z< -1?null:[(point.x+1)*innerWidth/2,(1-point.y)*innerHeight/2]},
   pick(x,y){ray.setFromCamera({x:2*x/innerWidth-1,y:1-2*y/innerHeight},camera);return ray.intersectObjects(clickable,false)[0]?.object.userData.poi}

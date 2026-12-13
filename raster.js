@@ -86,7 +86,7 @@ export function software(canvas,parts,trees,colors,T){
  function vehicles(){
   traffic(cam,(x,y,z,w,h,d,c,a,pitch)=>{
    let X=x-cam.x,G=z-cam.z,F=-sa*X-ca*G,D=ce*F-se*(y-cam.y)
-   if(D< -3||abs(ca*X-sa*G)>D*.5*W/focal+4||abs(ce*(y-cam.y)+se*F)>D*.5*H/focal+4)return
+   if(!cam.span&&(D< -3||abs(ca*X-sa*G)>D*.5*W/focal+4||abs(ce*(y-cam.y)+se*F)>D*.5*H/focal+4))return
    stamp(1,box,x,y,z,w,h,d,c,a,pitch)
   })
   for(const [v,f,c] of groups.values()){batch(v,f,c);draw(batches.pop())}
@@ -139,17 +139,17 @@ export function software(canvas,parts,trees,colors,T){
   const {v,f,sx,sy,depth,lit,siz,group}=b,id=b.id+1
   let x=b.cx-cam.x,y=b.cy-cam.y,z=b.cz-cam.z
   let back=-sa*x-ca*z,depthMid=ce*back-se*y
-  if(depthMid>1800+b.r&&cam.y<700||depthMid< -b.r||abs(ca*x-sa*z)>W*.5/focal*max(0,depthMid)+b.r*2)return
+  if(cam.span?abs(x)>cam.span*W/H/2+b.r||abs(z)>cam.span/2+b.r:depthMid>1800+b.r&&cam.y<700||depthMid< -b.r||abs(ca*x-sa*z)>W*.5/focal*max(0,depthMid)+b.r*2)return
   for(let j=0,i=0;j<v.length;j+=3,i++){
    let X=v[j]-cam.x,Y=v[j+1]-cam.y,G=v[j+2]-cam.z,F=-sa*X-ca*G,D=ce*F-se*Y
    depth[i]=D
-   let k=focal/max(.44,D)
+   let k=cam.span?H/cam.span:focal/max(.44,D)
    sx[i]=W*.5+k*(ca*X-sa*G);sy[i]=H*.5-k*(ce*Y+se*F)
   }
   for(let j=0,i=0;j<f.length;j+=3,i++){
    let a=f[j],b1=f[j+1],q=f[j+2],d0=depth[a],d1=depth[b1],d2=depth[q]
    let d=(d0+d1+d2)*.333333
-   if(siz[i]*focal*focal < .12*d*d||max(d0,d1,d2)<.44)continue
+   if((cam.span?siz[i]*(H/cam.span)**2<.12:siz[i]*focal*focal < .12*d*d)||max(d0,d1,d2)<.44)continue
    let x0=sx[a],x1=sx[b1],x2=sx[q],y0=sy[a],y1=sy[b1],y2=sy[q]
    if(max(x0,x1,x2)<0||min(x0,x1,x2)>=W||max(y0,y1,y2)<0||min(y0,y1,y2)>=H)continue
    if(d0<.44||d1<.44||d2<.44){
@@ -181,26 +181,27 @@ export function software(canvas,parts,trees,colors,T){
  }
  return {
   resize(){last=null;high=false;alloc()},
-  render(current,time,wide){
-   let still=last&&['x','y','z','a','e','facade','fov'].every(k=>last[k]===current[k])
-   if(still&&high){
+  render(current,time,wide,sample=0){
+   let still=last&&['x','y','z','a','e','facade','fov','span'].every(k=>last[k]===current[k])
+   if(still&&high&&!sample){
     if(!fixed||Math.floor(time*15)===frame)return
     frame=Math.floor(time*15);bits.set(fixed[0]);Z.set(fixed[1]);ids.set(fixed[2]);vehicles();return
    }
    if(!still)stopped=performance.now()
-   let best=still&&performance.now()-stopped>160
+   let best=sample||still&&performance.now()-stopped>160
    if(still&&!best)return
    if(high!==!!best){high=!!best;alloc()}
    cam=last={...current};focal=.5*H/Math.tan((cam.fov||(innerWidth<innerHeight?54:44))*Math.PI/360);sa=sin(cam.a);ca=cos(cam.a);se=sin(cam.e);ce=cos(cam.e);fade=wide||cam.y>750?min(1.05e-7,.25/(cam.y*cam.y)):9e-7
-   Z.fill(0);ids.fill(0);horizon()
+   if(cam.span)fade=0;Z.fill(0);ids.fill(0);horizon()
    for(const b of batches)if(b.group!==cam.facade||!cam.facade)draw(b)
-   if(!relief)shadows()
+   if(!relief&&!cam.span)shadows()
    fixed=high&&cam.y-ground(cam.x,cam.z)<630?[bits.slice(),Z.slice(),ids.slice()]:null
    vehicles()
   },
   pick(x,y){return ids[floor(x*W/innerWidth)+W*floor(y*H/innerHeight)]-1},
   project(x,y,z){
    let dx=x-cam.x,dy=y-cam.y,dz=z-cam.z,f=-sa*dx-ca*dz,d=ce*f-se*dy
+   if(cam.span)return [innerWidth/2+dx*innerHeight/cam.span,innerHeight/2+dz*innerHeight/cam.span]
    if(d<.45)return null
    return [(.5+(ca*dx-sa*dz)*focal/d/W)*innerWidth,(.5-(ce*dy+se*f)*focal/d/H)*innerHeight]
   }

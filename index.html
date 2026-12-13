@@ -6,7 +6,7 @@
 <title>中科漫遊 · CTSP Explorer</title>
 <meta name="description" content="從東大路出發，以 2D 地圖、3D 建築和自由飛行，探索中科臺中園區與西屯街區的三十處地標。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%232559ef' d='M0 26 14 3 21 15 15 26Z'/%3E%3Cpath fill='%2327c5ad' d='M16 26 24 12 32 26Z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="./style.css?v=6">
+<link rel="stylesheet" href="./style.css?v=10">
 </head>
 <body>
 <main id="viewport" aria-label="中科與西屯互動場景">
@@ -16,9 +16,10 @@
 <button id="brand" class="glass" title="回到初始視角"><svg viewBox="0 0 46 40" width="40" height="40"><path d="M0 34 18 3l8 14-10 17Z" fill="#245ef4"/><path d="M19 34 32 12l13 22Z" fill="#1ac2a3"/><path d="m18 3 18 31H19l7-17Z" fill="#133bb9"/></svg>
 <span>中科漫遊<small>CTSP EXPLORER</small></span></button>
 <nav class="glass" aria-label="探索模式">
-<button data-mode="map"><i data-i="map"></i>2D 地圖</button>
-<button data-mode="orbit" class="active"><i data-i="cube"></i>3D 探索</button>
-<button data-mode="fly"><i data-i="drone"></i>自由飛行</button>
+<button data-mode="map"><i data-i="map"></i>2D</button>
+<button data-mode="orbit" class="active"><i data-i="cube"></i>3D</button>
+<button data-mode="fly"><i data-i="drone"></i>自由飛翔</button>
+<button data-mode="render"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg>渲染</button>
 </nav>
 <div class="tools"><button id="help" class="glass round" aria-label="操作說明" title="操作說明"><i data-i="help"></i></button><button id="full" class="glass round" aria-label="全螢幕" title="全螢幕"><i data-i="full"></i></button></div>
 </header>
@@ -30,12 +31,17 @@
 </section>
 <div id="hints" class="glass"></div>
 <aside id="controls">
-<button class="glass round" id="terrain" aria-label="切換大肚山高程和平地版" aria-pressed="false" title="切換大肚山高程和平地版"><span id="elev"></span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><path d="M1.5 19 8 8l3 5 5-9 7 15Z M13.5 8.5l2.4 2 2.4-2 M11 13l2.3 4"/></svg></button>
+<button class="glass round" id="terrain" aria-label="切換大肚山高程和平地版" aria-pressed="false" ><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><path d="M1.5 19 8 8l3 5 5-9 7 15Z M13.5 8.5l2.4 2 2.4-2 M11 13l2.3 4"/></svg></button>
 <button class="glass round" id="compass" title="朝向圖面上方" aria-label="朝向圖面上方"><svg viewBox="0 0 36 36"><path d="M18 1 26 20 18 17 10 20Z" fill="#f05455"/><path d="M18 35 26 20 18 17 10 20Z" fill="#72849f"/></svg></button>
 <button class="glass round" id="tags" aria-label="切換地標標籤" title="切換地標標籤" aria-pressed="true"><i data-i="pin"></i></button>
-<button class="glass round" id="home" aria-label="園區全景" title="園區全景"><i data-i="focus"></i></button>
+<button class="glass round" id="home" aria-label="垂直投影" title="垂直投影 · 再按還原" aria-pressed="false"><i data-i="focus"></i></button>
 <div class="glass zoom"><button id="plus" aria-label="放大"><i data-i="plus"></i></button><button id="minus" aria-label="縮小"><i data-i="minus"></i></button></div>
 </aside>
+<div id="proof" class="glass" hidden>
+ <div><strong id="quality">精細渲染</strong><small id="measure" role="status"></small></div>
+ <button class="primary" id="png" disabled>下載 PNG</button>
+ <div id="bar"></div>
+</div>
 <div id="radar" class="glass"><canvas id="mini" width="400" height="248" aria-label="園區縮圖，點擊前往"></canvas><button id="expand" title="切換 2D 地圖" aria-label="切換 2D 地圖"><i data-i="expand"></i></button></div>
 <div id="scale"></div>
 <div id="flight"><div id="stick" class="joystick"><div></div></div><div id="alt"><button data-key="KeyE" aria-label="上升"><i data-i="up"></i></button><button data-key="KeyQ" aria-label="下降"><i data-i="down"></i></button></div><button id="exit" class="glass"><i data-i="left"></i>退出飛行</button></div>
@@ -43,5 +49,5 @@
 <div id="loading"><span></span>正在載入中科與西屯</div>
 <div role="status" id="toast"></div>
 <dialog id="panel" class="glass"><button id="close" aria-label="關閉"><i data-i="close"></i></button><div id="modal"></div></dialog>
-<script type="module" src="./app.js?v=91"></script>
+<script type="module" src="./app.js?v=10"></script>
 </body></html>

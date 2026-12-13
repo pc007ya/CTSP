@@ -8,8 +8,8 @@ Central Taiwan Science Park MAP
 ## 操作
 
 - 2D 地圖可拖曳、雙指縮放、點選建築與地標。
-- 3D 探索用左鍵旋轉，右鍵或雙指平移，滾輪縮放。選取建物可換景，開始導覽會依序環繞三十站。取景框可回到全區。
-- 自由飛行用 WASD 或方向鍵移動，Q、E 升降，Shift 加速，拖曳轉向，Esc 退出。觸控裝置使用搖桿與升降按鈕。
+- 3D 探索用左鍵旋轉，右鍵或雙指平移，滾輪縮放。選取建物可換景，開始導覽會依序環繞三十站。按取景框切到正上方的平行投影，再按一次還原取景。2D 模式下同一按鈕切換全區與原圖。
+- 自由飛翔用 WASD 或方向鍵移動，Q、E 升降，Shift 加速，拖曳轉向，Esc 退出。觸控裝置使用搖桿與升降按鈕。
 
 ## 專案
 
@@ -58,7 +58,7 @@ Central Taiwan Science Park MAP
 
 ## V6 大肚山地形預覽
 
-在[高程模式](https://pc007ya.github.io/CTSP/?terrain=1&place=traffic)點選山形按鈕切換[平地模式](https://pc007ya.github.io/CTSP/?terrain=0&place=traffic)。切換時重載目前地標。平地版的網頁和幾何也已單獨存放在 [archive/flat-v5](https://github.com/pc007ya/CTSP/tree/archive/flat-v5)。載入高程後，山形按鈕旁顯示地面估算值，分別取自導覽焦點、二維圖心或飛行器正下方。
+在[高程模式](https://pc007ya.github.io/CTSP/?terrain=1&place=traffic)點選山形按鈕切換[平地模式](https://pc007ya.github.io/CTSP/?terrain=0&place=traffic)。切換時收起地標浮標，使用分頁暫存還原視角，按圖釘可重新顯示浮標。平地版的網頁和幾何也已單獨存放在 [archive/flat-v5](https://github.com/pc007ya/CTSP/tree/archive/flat-v5)。
 
 來源為 [Copernicus GLO-30](https://registry.opendata.aws/copernicus-dem/) N24 E120 的 1 弧秒地表高程，約 30 公尺，原始資料含建物與植被。使用局部低分位、平滑、主要基地整平及坡度過渡後，內插為 10 公尺渲染網格。沿途高程與路面坡度為近似值，不代表實際測量或道路設計。地形模式使用與平地相同的路線、號誌模擬與建物資料，依高程網格對齊地面並調整車輛俯仰。尚未依地籍、擋土牆、橋梁或屋址逐一校核。
 
@@ -116,3 +116,13 @@ Contains modified Copernicus DEM data (2021). © DLR e.V. 2010–2014 and © Air
 
 ### V9.1 路面接縫
 把西屯區道路、校園步道與標線依毫米格線共同切割，合計 147,976 個水平投影三角面，以平面相交面積檢查重疊。新版地景為 xitun91.bin。
+
+## V10 靜態渲染
+
+[康寧街景渲染](https://pc007ya.github.io/CTSP/?terrain=0&place=corning&view=district&mode=render&pins=0)
+
+選好取景後按「渲染」，車流暫停。移動時先顯示預覽，停止約 0.28 秒後開始累積採樣。完成後顯示解析度、採樣次數與從第一個樣本到 PNG 編碼完成的時間，下載的 PNG 不含介面。重新取景會捨棄舊影像。按 3D 回到即時場景。
+
+WebGL 2 使用取景中心陰影、螢幕空間環境遮蔽與多次偏移採樣。小螢幕採樣 6 次，約 165 萬像素上限。一般桌機採樣 12 次，約 415 萬像素上限。無 WebGL 2 時改由軟體繪製單張。運算在瀏覽器內執行，不需後端算圖伺服器。實際耗時與裝置、螢幕和視角有關。
+
+執行 `node check9.mjs` 可驗證地標導覽、四模式切換、投影還原、出圖狀態及浮標切換。

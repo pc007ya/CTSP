@@ -171,7 +171,7 @@ export function drawMap(ctx,w,h,cx,cz,s,id,mini=false,cam=null){
   if(s>1.25){
    for(const l of [[1022,2117,'力行館'],[966,2159,'慎思樓'],[1007,2193,'行政樓',-1.049],[973,2219,'弘道樓',-.314],[896,2203,'生態池'],[895,2130,'操場'],[135,1787,'跑道'],[202,1799,'球場'],[268,1802,'教學樓',-1.46],[713,1423,'田徑場'],[771,1508,'教學樓',.217],[700,-251,'北棟'],[679,-179,'南棟'],[771,-83,'紅環']])label(...l)
   }
-  function label(x,z,str,a=0){ctx.save();ctx.translate(x,z);ctx.rotate(a);ctx.scale(1/s,1/s);ctx.font='600 13px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='white';ctx.strokeText(str,0,4);ctx.fillStyle='#667581';ctx.fillText(str,0,4);ctx.restore()}
+  function label(x,z,str,a=0){ctx.save();ctx.translate(x,z);ctx.rotate(a);ctx.scale(1/s,1/s);ctx.font='600 13px Arial, sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='white';ctx.strokeText(str,0,4);ctx.fillStyle='#667581';ctx.fillText(str,0,4);ctx.restore()}
   if(s>.32)for(let q of streetNames)label(...q)
   if(s>.32)for(let z=-660;z<=720;z+=Math.max(160,330/s))label(75,z,'東 大 路',-Math.PI/2)
   if(s>.32){label(320,-44,'中 科 路');label(-50,180,'新 科 路',-Math.PI/2);label(526,-388,'科 雅 六 路',-Math.PI/2)}

@@ -1,6 +1,6 @@
 import {readFileSync as read} from 'node:fs'
 import {strict as assert} from 'node:assert'
-const {points,locate,drawMap,loadDistrict,clearance}=await import('./atlas.js?v=9')
+const {points,locate,drawMap,loadDistrict,clearance}=await import('./atlas.js?v=10')
 const slugs=['fuke','pxmart','guoan-es','guoan-park2','ritz','ctsp-admin',"thu", "thu-farm", "thu-horse", "luce", "xitun3", "guoan2"]
 let params='?terrain=1&place=fuke'
 globalThis.innerWidth=390;globalThis.innerHeight=844;globalThis.devicePixelRatio=1
@@ -18,12 +18,12 @@ function elem(id){
 }
 let el=id=>elements[id]??=elem(id)
 let shots=Array.from({length:6},(_,i)=>elem('shot'+i))
-let modes=['orbit','map','fly'].map(mode=>Object.assign(elem(mode),{dataset:{mode}}))
+let modes=['orbit','map','fly','render'].map(mode=>Object.assign(elem(mode),{dataset:{mode}}))
 globalThis.document={querySelector:el,querySelectorAll:sel=>sel==='[data-shot]'?shots:sel==='[data-mode]'||sel==='nav button'?modes:[],body:{},createElement:elem}
 globalThis.fetch=async path=>new Response(read(new URL(path,location).pathname.split('/').pop()))
 let errors=[]
 console.error=(e)=>{errors.push(e);console.log(e)}
-await import('./app.js?v=91')
+await import('./app.js?v=10')
 for(let i=0;i<300&&!ticks;i++)await new Promise(r=>setTimeout(r,25))
 assert.equal(errors.length,0)
 ticks(190)
@@ -56,4 +56,35 @@ for(let [id,x,z] of [[13,1021,2117],[19,1018,2348],[20,135,1787],[21,641,2016],[
  assert(Number.isFinite(clearance(x,z)))
 }
 console.log('fly, map, clearance, POI lookup, navigation OK')
+// Verify reversible projection, pin visibility and progressive export.
+for(const button of modes){
+ button.onclick()
+ const name=button.dataset.mode
+ assert.equal(document.body.className,name)
+ el('#home').onclick();ticks(tm+=100)
+ assert.equal(el('#home')['aria-pressed'],true)
+ el('#plus').onclick();ticks(tm+=100)
+ el('#home').onclick();ticks(tm+=100)
+ assert.equal(el('#home')['aria-pressed'],false)
+ assert.equal(document.body.className,name)
+}
+canvas.toBlob=cb=>cb(new Blob(['test']))
+await new Promise(r=>setTimeout(r,350))
+ticks(tm+=380)
+assert.equal(el('#png').disabled,false)
+el('#plus').onclick();ticks(tm+=100)
+assert.equal(el('#png').disabled,true)
+modes[0].onclick()
+let saved,nextURL
+globalThis.sessionStorage={setItem(k,v){saved=JSON.parse(v)}}
+location.assign=u=>{nextURL=u}
+el('#terrain').onclick()
+assert.equal(el('#pins').hidden,true)
+assert.equal(nextURL.searchParams.get('pins'),'0')
+assert.equal(nextURL.searchParams.get('terrain'),'0')
+assert.equal(saved.pose.mode,'orbit')
+el('#tags').onclick()
+assert.equal(el('#pins').hidden,false)
+assert.equal(errors.length,0)
+console.log('projection, render, PNG invalidation, terrain and pins OK')
 process.exit(0)

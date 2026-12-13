@@ -1,6 +1,6 @@
 import {readFileSync as read} from 'node:fs'
 import {strict as assert} from 'node:assert'
-const {points,locate,drawMap,loadDistrict,clearance}=await import('./atlas.js?v=10')
+const {points,locate,drawMap,loadDistrict,clearance}=await import('./atlas.js?v=12')
 const slugs=['fuke','pxmart','guoan-es','guoan-park2','ritz','ctsp-admin',"thu", "thu-farm", "thu-horse", "luce", "xitun3", "guoan2"]
 let params='?terrain=1&place=fuke'
 globalThis.innerWidth=390;globalThis.innerHeight=844;globalThis.devicePixelRatio=1
@@ -23,13 +23,13 @@ globalThis.document={querySelector:el,querySelectorAll:sel=>sel==='[data-shot]'?
 globalThis.fetch=async path=>new Response(read(new URL(path,location).pathname.split('/').pop()))
 let errors=[]
 console.error=(e)=>{errors.push(e);console.log(e)}
-await import('./app.js?v=11')
+await import('./app.js?v=12')
 for(let i=0;i<300&&!ticks;i++)await new Promise(r=>setTimeout(r,25))
 assert.equal(errors.length,0)
 ticks(190)
 let canvas=el('#world')
 assert(canvas.pixels?.length)
-assert.equal(points.length,30)
+assert.equal(points.length,39)
 assert(!el('#shots').hidden)
 let tm=210
 for(let i=13;i<=29;i++){
@@ -47,6 +47,12 @@ for(let i=13;i<=29;i++){
   modes[0].onclick();shots[0].onclick();tm+=150;ticks(tm)
   console.log(i,k,points[i].name,'OK')
  }
+ el('#next').onclick()
+}
+for(const [index,slug] of ["guoan1","rulai","dubai","hyatt","blueocean","tianhan","xitun-shops","yumen-parking","fushun"].entries()){
+ assert.equal(location.searchParams.get('place'),slug)
+ assert.equal(el('#name').textContent,points[30+index].name)
+ for(const b of shots.filter(b=>!b.hidden)){b.onclick();assert.equal(b['aria-pressed'],true)}
  el('#next').onclick()
 }
 assert(location.search.includes('place=giant'))

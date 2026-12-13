@@ -18,6 +18,8 @@ export function ground(x,z){
  u-=a;v-=b
  return .01*(u+v<1?grid[i]*(1-u-v)+grid[i+1]*u+grid[i+width]*v:grid[i+width+1]*(u+v-1)+grid[i+1]*(1-v)+grid[i+width]*(1-u))
 }
+// Keep residential floors horizontal. One reference point per tower.
+const pads={"3100":[588.89,1958.73],"3101":[627.33,1946.69],"3000":[669.13,1948.88],"3001":[680.18,1975.0],"3002":[651.93,1971.95],"3200":[710.19,1955.66],"3201":[745.21,1959.58],"3202":[705.56,1994.27],"3203":[739.83,1997.57],"3300":[781.19,1999.34],"3301":[820.75,1967.54],"3302":[784.51,1963.19],"3303":[816.95,2003.24],"3400":[861.2,1970.57],"3401":[902.36,1974.55],"3402":[856.0,2009.23],"3403":[899.04,2011.73],"3404":[931.99,1978.09],"3405":[958.64,1981.86],"3406":[927.47,2015.46],"3407":[954.33,2018.2],"3408":[979.9,1982.77],"3409":[1004.74,1985.33],"3410":[976.42,2014.57],"3411":[1002.05,2017.37],"3500":[1042.99,1989.41],"3501":[1044.66,2015.92],"3600":[989.18,2047.68],"3601":[1035.6,2052.66]}
 export function slopeScene(parts,colors,T){
  if(!grid)return
  // Long triangles on roads and paths must follow the same height function as the car centres.
@@ -51,9 +53,10 @@ export function slopeScene(parts,colors,T){
    v=part.v=new Int32Array(n*3)
    for(let i=0;i<n;i++)for(let j=0;j<3;j++)v[i+n*j]=Math.round(xyz[i*3+j]*s)
   }
+  const pad=pads[k] && ground(...pads[k])
   for(let j=0;j<n;j++){
    let x=v[j]/s,z=v[j+2*n]/s
-   v[j+n]+=Math.round(ground(x,z)*s)
+   v[j+n]+=Math.round((pad??ground(x,z))*s)
   }
  }
  const idx=colors.length

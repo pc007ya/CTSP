@@ -135,3 +135,14 @@ WebGL 2 使用取景中心陰影、螢幕空間環境遮蔽與多次偏移採樣
 依 [潘冀聯合建築師事務所刊載於 ArchDaily 的巨大總部平面圖和照片](https://www.archdaily.com/939889/giant-group-global-headquarters-jj-pan-and-partners) 重建一至三樓玻璃分格、門廳、鋁板、三段自行車坡道、探索館廣場外梯及連廊。外梯採兩段各 18 階、中間平台及上段扇形展開。頂階和走廊共用邊界。尺寸、色澤、階數與標高為建模估算，未經現場測量。
 
 park11.bin 保留原塔樓和鄰近建物，替換裙樓和探索館兩批模型。dadu11.bin 只針對巨大園區基地整平，採模型基準 180.40 m，避免高程網格扭曲樓板。可切換 terrain=0 與 terrain=1。執行 node check9.mjs 測試各近景及切換模式，node terrain.test.mjs 測試路網坡度。
+
+## V12 國安一路與西屯路三段
+
+[國安一路鳥瞰](https://pc007ya.github.io/CTSP/?v=12&place=guoan1&terrain=0&pins=0) · [紅瓦店街](https://pc007ya.github.io/CTSP/?v=12&place=xitun-shops&view=street&pins=0) · [福順路](https://pc007ya.github.io/CTSP/?v=12&place=fushun&terrain=1&pins=0)
+
+- 主要街廓由國安一路、玉門路、西屯路三段、福林路圍成。西屯路三段以南沿玉門路、福科路向福順路延伸。保留國安二號公園、福科國中、全聯與國聚之赫。
+- 本版模型含北側 29 個住宅量體及 58 間沿街店舖，南側兩處停車區、樹林及福科路和福順路附近 189 個推估街屋量體。建模數量並非地籍建物或店家統計。立面、戶界、樓高、店名、屋頂設備及未見的背面為影像推估，未實地測量。車輛沿用既有路網模擬。
+- 新增九個導覽地標。網址可指定 place 為 guoan1、rulai、dubai、hyatt、blueocean、tianhan、xitun-shops、yumen-parking 或 fushun。
+- 平地與地形共用 xitun12.bin。載入時替換 xitun91.bin 的 12 組舊網格及樹木資料，沿用原色盤前段。地形版依各棟中心取高程，讓高樓窗帶保持水平。streets12.json 同步更新 2D 選取和飛行高度查詢。
+- 圖資 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，依 ODbL。位置與屋頂對照 [國土測繪圖資服務雲](https://maps.nlsc.gov.tw/) 正射影像。立面參考 [富宇天瀚](https://www.0424526767.com/article_detail/富宇天瀚)、[富宇新杜拜](https://www.0424526767.com/article_detail/富宇新杜拜)、好房網社區照片 [新杜拜](https://buy.housefun.com.tw/Buy/Building/12703/)、[藍海帝國](https://buy.housefun.com.tw/Buy/Building/12705/)、[領袖特區](https://buy.housefun.com.tw/Buy/Building/12706/)。未將參考照片或航照瓦片打包入站。
+

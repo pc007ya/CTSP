@@ -1,6 +1,6 @@
 import {quality} from './quality.js?v=10'
-import {ground,relief,loadGround,slopeScene} from './terrain.js?v=11'
-import {traffic} from './traffic.js?v=11'
+import {ground,relief,loadGround,slopeScene} from './terrain.js?v=12'
+import {traffic} from './traffic.js?v=12'
 import * as T from './three.js'
 export async function start(canvas,bytes){
  async function decode(packed,extra){
@@ -30,7 +30,12 @@ export async function start(canvas,bytes){
  const parts=segments.map(([layer,n,f,scale])=>({layer,n,f,scale,v:delta(n*3,n),indices:delta(f*3,f*3),m:extra?new Uint16Array(take(2*f).slice().buffer):take(f)}))
  return {parts,colors,trees,glass:extra?-1:palette.findIndex(p=>p[0]==='G06')}
  }
- const [old,district]=await Promise.all(['park11.bin','xitun91.bin'].map(async(file,i)=>decode(bytes?bytes[i]:await (await fetch(new URL(file,location.href))).arrayBuffer(),i)))
+ const [old,district,guoan]=await Promise.all(['park11.bin','xitun91.bin','xitun12.bin'].map(async(file,i)=>decode(bytes?.[i]??await (await fetch(new URL(file,location.href))).arrayBuffer(),i)))
+ // V12 reuses the V9 palette prefix and replaces entire affected batches.
+ const replaced=new Set([574,575,924,944,945,946,947,948,586,587,598,599])
+ district.parts=district.parts.filter(p=>!replaced.has(p.layer)).concat(guoan.parts)
+ district.colors=guoan.colors
+ district.trees=guoan.trees
  for(const part of district.parts)for(let i=0;i<part.m.length;i++)part.m[i]+=old.colors.length
  const parts=old.parts.concat(district.parts),colors=old.colors.concat(district.colors),trees=old.trees.filter(([x,z])=>!(x>660||z>625&&x>0)).concat(district.trees)
  // In terrain mode the ground mesh replaces the old site-wide grass quad.
@@ -43,7 +48,7 @@ export async function start(canvas,bytes){
  await loadGround();slopeScene(parts,colors,T)
  const gl=canvas.getContext('webgl2',{antialias:true,powerPreference:'high-performance',alpha:true})
  if(!gl){
-  const {software}=await import('./raster.js?v=11')
+  const {software}=await import('./raster.js?v=12')
   return software(canvas,parts,trees,colors,T)
  }
  const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true,powerPreference:'high-performance',alpha:true})

@@ -126,3 +126,12 @@ Contains modified Copernicus DEM data (2021). © DLR e.V. 2010–2014 and © Air
 WebGL 2 使用取景中心陰影、螢幕空間環境遮蔽與多次偏移採樣。小螢幕採樣 6 次，約 165 萬像素上限。一般桌機採樣 12 次，約 415 萬像素上限。無 WebGL 2 時改由軟體繪製單張。運算在瀏覽器內執行，不需後端算圖伺服器。實際耗時與裝置、螢幕和視角有關。
 
 執行 `node check9.mjs` 可驗證地標導覽、四模式切換、投影還原、出圖狀態及浮標切換。
+
+## V11 巨大集團總部與自行車文化探索館
+
+- [低樓層帷幕](https://pc007ya.github.io/CTSP/?place=giant&view=facade&pins=0) · [大廳](https://pc007ya.github.io/CTSP/?place=giant&view=lobby&pins=0)
+- [探索館外梯](https://pc007ya.github.io/CTSP/?place=museum&view=stairs&pins=0) · [二樓連廊](https://pc007ya.github.io/CTSP/?place=museum&view=walk&pins=0)
+
+依 [潘冀聯合建築師事務所刊載於 ArchDaily 的巨大總部平面圖和照片](https://www.archdaily.com/939889/giant-group-global-headquarters-jj-pan-and-partners) 重建一至三樓玻璃分格、門廳、鋁板、三段自行車坡道、探索館廣場外梯及連廊。外梯採兩段各 18 階、中間平台及上段扇形展開。頂階和走廊共用邊界。尺寸、色澤、階數與標高為建模估算，未經現場測量。
+
+park11.bin 保留原塔樓和鄰近建物，替換裙樓和探索館兩批模型。dadu11.bin 只針對巨大園區基地整平，採模型基準 180.40 m，避免高程網格扭曲樓板。可切換 terrain=0 與 terrain=1。執行 node check9.mjs 測試各近景及切換模式，node terrain.test.mjs 測試路網坡度。

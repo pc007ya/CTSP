@@ -23,7 +23,7 @@ globalThis.document={querySelector:el,querySelectorAll:sel=>sel==='[data-shot]'?
 globalThis.fetch=async path=>new Response(read(new URL(path,location).pathname.split('/').pop()))
 let errors=[]
 console.error=(e)=>{errors.push(e);console.log(e)}
-await import('./app.js?v=10')
+await import('./app.js?v=11')
 for(let i=0;i<300&&!ticks;i++)await new Promise(r=>setTimeout(r,25))
 assert.equal(errors.length,0)
 ticks(190)
@@ -50,6 +50,13 @@ for(let i=13;i<=29;i++){
  el('#next').onclick()
 }
 assert(location.search.includes('place=giant'))
+for(const place of [['facade','lobby'],['stairs','walk']]){
+ for(let j=0;j<2;j++){
+  const b=shots[4+j];assert(!b.hidden);b.onclick();ticks(tm+=150)
+  assert(location.search.includes('view='+place[j]))
+ }
+ el('#next').onclick()
+}
 modes[2].onclick();tm+=150;ticks(tm);assert.equal(document.body.className,'fly')
 for(let [id,x,z] of [[13,1021,2117],[19,1018,2348],[20,135,1787],[21,641,2016],[22,773,1510],[23,701,-251],[24,36,3186],[25,692,3311],[26,655,3234],[27,-40,3622],[28,552,2029],[29,575,1768]]){
  assert.equal(locate(x,z),id)

@@ -1,6 +1,6 @@
 import {quality} from './quality.js?v=10'
-import {ground,relief,loadGround,slopeScene} from './terrain.js?v=9'
-import {traffic} from './traffic.js?v=9'
+import {ground,relief,loadGround,slopeScene} from './terrain.js?v=11'
+import {traffic} from './traffic.js?v=11'
 import * as T from './three.js'
 export async function start(canvas,bytes){
  async function decode(packed,extra){
@@ -28,15 +28,22 @@ export async function start(canvas,bytes){
  })
 
  const parts=segments.map(([layer,n,f,scale])=>({layer,n,f,scale,v:delta(n*3,n),indices:delta(f*3,f*3),m:extra?new Uint16Array(take(2*f).slice().buffer):take(f)}))
- return {parts,colors,trees}
+ return {parts,colors,trees,glass:extra?-1:palette.findIndex(p=>p[0]==='G06')}
  }
- const [old,district]=await Promise.all(['park5.bin','xitun91.bin'].map(async(file,i)=>decode(bytes?bytes[i]:await (await fetch(new URL(file,location.href))).arrayBuffer(),i)))
+ const [old,district]=await Promise.all(['park11.bin','xitun91.bin'].map(async(file,i)=>decode(bytes?bytes[i]:await (await fetch(new URL(file,location.href))).arrayBuffer(),i)))
  for(const part of district.parts)for(let i=0;i<part.m.length;i++)part.m[i]+=old.colors.length
  const parts=old.parts.concat(district.parts),colors=old.colors.concat(district.colors),trees=old.trees.filter(([x,z])=>!(x>660||z>625&&x>0)).concat(district.trees)
+ // In terrain mode the ground mesh replaces the old site-wide grass quad.
+ if(relief){
+  const lawn=parts.find(p=>p.layer===4)
+  if(lawn&&lawn.f>=12&&lawn.v[lawn.indices[0]+lawn.n]===-Math.round(1.17*lawn.scale)){
+   lawn.indices=lawn.indices.slice(36);lawn.m=lawn.m.slice(12);lawn.f-=12
+  }
+ }
  await loadGround();slopeScene(parts,colors,T)
  const gl=canvas.getContext('webgl2',{antialias:true,powerPreference:'high-performance',alpha:true})
  if(!gl){
-  const {software}=await import('./raster.js?v=10')
+  const {software}=await import('./raster.js?v=11')
   return software(canvas,parts,trees,colors,T)
  }
  const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true,powerPreference:'high-performance',alpha:true})
@@ -77,7 +84,20 @@ export async function start(canvas,bytes){
   geo.setIndex(new T.BufferAttribute(used.size<65536?new Uint16Array(idx):idx,1))
   geo.setAttribute('position',new T.BufferAttribute(xyz,3));geo.setAttribute('color',new T.BufferAttribute(col,3,true))
   geo.computeVertexNormals();geo.computeBoundingBox()
-  let mesh=new T.Mesh(geo,material)
+  let paint=material
+  if((layer===2||layer===3)&&m.includes(old.glass)){
+   // Give guard glazing its own transparent draw pass. Keep the frames opaque.
+   const solid=[],glass=[]
+   for(let j=0;j<f;j++){
+    const a=m[j]===old.glass?glass:solid
+    a.push(idx[j*3],idx[j*3+1],idx[j*3+2])
+   }
+   geo.index.array.set(solid);geo.index.array.set(glass,solid.length)
+   geo.addGroup(0,solid.length,0);geo.addGroup(solid.length,glass.length,1)
+   const balustrade=new T.MeshLambertMaterial({side:T.DoubleSide,color:0x7cabbc,transparent:true,opacity:.32,depthWrite:false})
+   balustrade.forceSinglePass=true;paint=[material,balustrade]
+  }
+  let mesh=new T.Mesh(geo,paint)
   if(layer===799||layer===798)neighbors[layer-791]=mesh
   mesh.castShadow=![4,5,10,999].includes(layer)&&!(layer>=100&&layer<300||layer>=1000&&layer<1200);mesh.receiveShadow=true
   mesh.userData.poi=({1:0,2:0,3:1,7:3,17:3,8:2,18:2,9:4,25:5,26:6,27:7,28:8,29:9,30:10,31:11,32:12,33:13,34:14,35:15,36:16,37:17,38:18})[layer]??(layer>=1300?Math.floor(layer/100):undefined)

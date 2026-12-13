@@ -1,20 +1,31 @@
-import {icon} from './icons.js?v=4'
-import {points,footprints,drawMap,loadDistrict,locate,clearance} from './atlas.js?v=4'
+import {sim} from './traffic.js?v=5'
+import {icon} from './icons.js?v=5'
+import {points,footprints,drawMap,loadDistrict,locate,clearance} from './atlas.js?v=5'
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,f)=>a+(b-a)*f,lerpAngle=(a,b,t)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t
 const world=$('#world'),plan=$('#plan'),map=plan.getContext('2d'),mini=$('#mini').getContext('2d'),panel=$('#panel'),pad=$('#stick')
 const phone=()=>innerWidth<751&&innerHeight>530
 
-const slugs=['giant','museum','15b','15a','auo','corning','msquare','he','yue','carrefour','hospital']
+const slugs=['giant','museum','15b','15a','auo','corning','msquare','he','yue','carrefour','hospital',"guoan", "cloud", "fuke", "thu-primary", "thu-junior", "park", "zhongke", "traffic"]
 const query=new URLSearchParams(location.search)
 let mode='orbit',selected=Math.max(0,slugs.indexOf(query.get('place'))),showPins=true,view,ready=false,flight,seenMinimap=0
 let path=null,touring=false,elapsed=0,time=0,t0=0,dirty=true,alertId,zoom=1,px=0,pz=0,cam={},keys={},joy=[0,0],touches=new Map(),moved=false
-const cameras={"5": [[901, 991, 17, 1.62, 0.074, 315, 0], [909, 993, 10, 1.67, 0.12, 96, 0], [912, 991.5, 5.4, 1.985, -0.075, 31, 54], [891, 979, 22, 1.04, 0.51, 395, 0]], "7": [[1022, 2496, 26, 0.288, -0.088, 104, 0], [1025, 2496, 27, 0.36, -0.582, 46.55, 77], [1022, 2507, 3.28, -0.12, 0.035, 15, 0], [1022, 2494, 25, -1.07, 0.28, 120, 0]], "8": [[1111, 2314, 24, 1.57, -0.089, 101, 0], [1111, 2314.6, 21, 1.56, -0.62, 33.8, 92], [1119, 2315, 3.01, 1.54, 0.029, 20.36, 51], [1100, 2314, 24, -0.75, 0.32, 125, 0]]}
-const presets=['front','street','door','district']
+const cameras={"5": [[901, 991, 17, 1.62, 0.074, 315, 0], [909, 993, 10, 1.67, 0.12, 96, 0], [912, 991.5, 5.4, 1.985, -0.075, 31, 54], [891, 979, 22, 1.04, 0.51, 395, 0]], "7": [[1022, 2496, 26, 0.288, -0.088, 104, 44], [1025, 2496, 27, 0.36, -0.582, 46.55, 77], [1022, 2507, 3.28, -0.12, 0.035, 15, 44], [1022, 2490, 24, 2.98, 0.37, 103, 44], [1022, 2490, 24, -1.49, 0.32, 108, 44], [1022, 2490, 24, 1.44, 0.36, 108, 44]], "8": [[1100, 2339, 23, -0.32, -0.29, 44, 70], [1102, 2338, 20, 0.12, -0.48, 34, 81], [1101, 2339, 7, -0.55, -0.13, 24, 51], [1119, 2315, 3.01, 1.54, 0.029, 20.36, 51]], "0": [[20, 22, 33, 1.5, 0.15, 180, 39], [20, 25, 37, 0.015, -0.102, 303, 16.6], [20, 21, 56, 0.9, 0.11, 76, 38], [22, 66, 24, 1.24, 0.58, 239, 41]], "1": [[24, 111, 10, 0.01, -0.04, 98, 23], [20, 31, 37, 0.021, -0.099, 314, 16.3], [29, 131, 16, 0.2, 0.02, 35, 26], [22, 108, 11, 1.81, 0.89, 100, 39]], "6": [[617, 1883, 10, -0.13, 0.1, 41, 52], [617, 1888, 7, -0.13, -0.14, 24, 58], [617, 1866, 6, 0.05, 0.12, 17, 67], [626, 1871, 8, 0.66, 0.7, 155, 44]], "11": [[839, 1907, 21, -0.14, 0.17, 43, 71], [829, 1918, 12, -0.12, -0.26, 24, 65], [875, 1906, 19, 1.04, 0.13, 81, 50], [844, 1879, 16, -2.65, 0.72, 215, 46]], "12": [[482, 1963, 39, 1.52, 0.63, 165, 49], [524, 1964, 28, 1.47, -0.54, 49, 73], [534, 1965, 5, 1.48, 0.06, 29, 46], [477, 1961, 33, 2.48, 0.62, 232, 45]], "13": [[960, 2169, 5, 0.12, 1.13, 209, 48], [976, 2156, 7, 0.08, -0.1, 23, 52], [986, 2115, 6, 3.04, 0.84, 107, 42], [904, 2131, 1, 1.5, 0.85, 102, 51]], "14": [[500, 3131, 3, 1.5, 1.13, 277, 48], [503, 3111, 5, -2.73, 0.08, 18, 65], [505, 3189, 9, 1.96, 0.4, 80, 52], [491, 3039, 1, 1.32, 0.61, 71, 50]], "15": [[343, 3152, 4, 1.31, 1.07, 290, 48], [302, 3172, 7, 1.22, 0.71, 68, 51], [380, 3120, 9, 2.87, 0.41, 109, 48], [290, 3262, 2, -1.55, 0.64, 113, 47]], "16": [[1287, 168, 1, 1.3, 0.91, 343, 47], [1298, 151, 1, 0.53, 0.35, 68, 54], [1284, 263, 1, 0.65, 0.89, 129, 52], [1073, 609, 1, -2.78, 0.82, 442, 49]], "17": [[75, -40, 1, 0.32, 1.04, 123, 45], [85, -40, 2, 1.57, 0.11, 86, 42], [75, -31, 2, 0.002, 0.12, 72, 52], [75, -40, 1, 0, 1.48, 180, 46]], "18": [[575, 1768, 2, 0.16, 0.85, 96, 47], [575, 1768, 3, 1.25, 0.12, 62, 47], [563, 1910, 2, 0.05, 0.84, 86, 47], [571, 1840, 2, 1.54, 1.31, 192, 48]]}
+const names={"0": ["東面", "合景", "折板", "全區"], "1": ["南側", "總部合景", "點陣標誌", "天窗"], "7": ["正面", "仰視", "入口", "背面", "西側", "東側"], "6": ["商場正面", "紅色 M²", "中庭", "街區"], "8": ["福順路側", "街道仰視", "二樓露台", "巷側入口"], "11": ["正面", "綠色外梯", "街角", "後期工程"], "12": ["玉門路側", "街道仰視", "門廳", "棟距"], "13": ["全校", "中庭", "力行館", "操場"], "14": ["全校", "內操場", "行政樓", "外操場"], "15": ["全校", "國中部", "綜合大樓", "球場"], "16": ["公園北段", "池畔", "棒球場", "自行車道"], "17": ["丁字路口", "中科路", "東大路", "俯視"], "18": ["國安二路", "停止線", "國安一路", "雙路口"]}
+const presets=['front','street','door','district','west','east']
 let shot=Math.max(0,presets.indexOf(query.get('view')))
+if(shot>3&&selected!==7)shot=0
 function spec(i,k){
  let [x,z,y,a,e,r,fov]=cameras[i][k]
- if(phone()){
+ if(phone() && names[i] && (i!==7||k>=3)){
+  if(i===0||i===1){if(k===1){fov=21}else if(i===1&&k===0)fov=61;else fov*=1.8}
+  else if(i===12&&k===0){a=1.45;e=.39;r=127;fov=80}
+  else if(i===14||i===15||i===16){if(k===0){a=0;e=1.32;r*=1.08;fov=79}else fov+=24}
+  else if(i===6||i===11){fov=k===0?94:fov+23}
+  else if(i===8){if(k===3){fov=76}else fov=k===2?76:106}
+  else if(k===0||k===3){if(i===18&&k===3)a=0;fov=78;r*=1.31}
+  else fov+=22
+ }else if(phone()){
   if(k===0){fov=i===5?82:83;r*=i===5?1.58:1.02}
   if(k===1){if(i===5){fov=64;r*=1.29}else fov=107}
   if(k===2){r*=1.13;fov=66}
@@ -27,15 +38,15 @@ function updateViews(){
  $('#shots').hidden=!enabled
  if(!enabled)return
  all('[data-shot]').forEach((el,k)=>{
-  el.setAttribute('aria-pressed',k===shot)
-  if(k===1)el.textContent=selected===5?'窗帶':'街道仰視'
+  el.hidden=k>=cameras[selected].length;el.setAttribute('aria-pressed',k===shot)
+  el.textContent=(names[selected]||['正立面',selected===5?'窗帶':'街道仰視','入口','街景'])[k]
  })
  const msg=$('#omitted')
- msg.hidden=shot!==0||selected===5
+ msg.hidden=shot!==0||selected!==7
  msg.textContent=selected===8?'立面檢視已暫隱對街國聚之幸':'立面檢視已暫隱福順路對街簡模'
 }
 all('[data-shot]').forEach((el,k)=>el.onclick=()=>{
- if(!cameras[selected]||mode!=='orbit')return
+ if(!cameras[selected]?.[k]||mode!=='orbit')return
  stop();shot=k;updateViews()
  query.set('place',slugs[selected]);query.set('view',presets[k])
  history.replaceState(null,'','?'+query)
@@ -49,12 +60,12 @@ function standard(i){
 let o=standard(selected)
 function orbitCam(){
  let {x,y,z,a,e,r,fov}=o
- const focus=mode==='orbit'&&cameras[selected]&&shot===0&&o.r<420
+ const focus=selected===7&&mode==='orbit'&&cameras[selected]&&shot===0&&o.r<420
  if(y+r*Math.sin(e)<1.4)e=Math.asin(clamp((1.4-y)/r,-1,1))
  return {x:x+r*Math.sin(a)*Math.cos(e),z:z+r*Math.cos(a)*Math.cos(e),y:y+r*Math.sin(e),a,fov,facade:focus?selected:0,e:e+(phone()?(cameras[selected]?.066:selected<5?.045:.012):0)}
 }
 function say(msg){let t=$('#toast');clearTimeout(alertId);t.innerText=msg;t.classList.add('show');alertId=setTimeout(()=>t.classList.remove('show'),2800)}
-function bounds(){px=clamp(px,-800,2330);pz=clamp(pz,-780,3280);zoom=clamp(zoom,Math.min(innerWidth/3450,innerHeight/5300),6)}
+function bounds(){px=clamp(px,-800,2330);pz=clamp(pz,-780,3440);zoom=clamp(zoom,Math.min(innerWidth/3450,innerHeight/5300),6)}
 function resize(){
  let w=innerWidth,h=innerHeight,k=Math.min(2,devicePixelRatio)
  plan.width=w*k;plan.height=h*k;view?.resize(w,h)
@@ -73,7 +84,7 @@ const pins=points.map((p,i)=>{
 function card(){
  updateViews()
  const p=points[selected]
- $('#category').textContent=(selected<6?'臺中園區':'西屯街區')+' · '+p.kind;$('#name').textContent=p.name;$('#description').textContent=p.copy
+ $('#category').textContent=(selected<6||selected===16||selected===17?'臺中園區':'西屯街區')+' · '+p.kind;$('#name').textContent=p.name;$('#description').textContent=p.copy
  $('#num').textContent=String(selected+1).padStart(2,'0')
  pins.forEach((el,i)=>el.classList.toggle('selected',selected===i))
 }
@@ -97,7 +108,7 @@ function setMode(next){
   shot=3;query.delete('view')
   let r=clamp((flight.y-16)/Math.max(.16,Math.sin(flight.e)),55,600)
   o={x:flight.x-r*Math.sin(flight.a)*Math.cos(flight.e),y:16,z:flight.z-r*Math.cos(flight.a)*Math.cos(flight.e),a:flight.a,e:clamp(flight.e,.19,1.31),r}
-  o.x=clamp(o.x,-800,2330);o.z=clamp(o.z,-780,3280)
+  o.x=clamp(o.x,-800,2330);o.z=clamp(o.z,-780,3440)
  }
  if(next==='fly'){
   flight=orbitCam()
@@ -106,7 +117,7 @@ function setMode(next){
    let p=spec(selected,1)
    flight={x:p.x+p.r*Math.sin(p.a)*Math.cos(p.e),z:p.z+p.r*Math.cos(p.a)*Math.cos(p.e),y:Math.max(2,p.y+p.r*Math.sin(p.e)),a:p.a,e:p.e,fov:p.fov,facade:0}
   }
-  if(flight.y>410){flight={...flight,x:o.x,z:o.z,y:320,e:.95};flight.x=clamp(flight.x,-800,2330);flight.z=clamp(flight.z,-780,3280)}
+  if(flight.y>410){flight={...flight,x:o.x,z:o.z,y:320,e:.95};flight.x=clamp(flight.x,-800,2330);flight.z=clamp(flight.z,-780,3440)}
   say(matchMedia('(pointer:coarse)').matches?'左側搖桿移動，右側升降，滑動畫面轉向':'WASD 移動 · Q / E 升降 · 拖曳轉向')
  }
  mode=next;modeUI()
@@ -130,7 +141,7 @@ function choose(i,auto=false){
  selected=(i+points.length)%points.length;card()
  if(!auto){query.set('place',slugs[selected]);if(mode==='map')query.set('mode','map');else query.delete('mode');history.replaceState(null,'','?'+query)}
  const p=points[selected]
- if(mode==='map'){px=p.x;pz=p.z;zoom=clamp(Math.min(innerWidth,innerHeight)/[245,245,750,750,750,690,182,230,230,288,495][selected],.28,6);dirty=true}
+ if(mode==='map'){px=p.x;pz=p.z;zoom=clamp(Math.min(innerWidth,innerHeight)/[245,245,750,750,750,690,182,230,230,288,495,316,314,349,430,469,576,265,390][selected],.28,6);dirty=true}
  else{if(mode==='fly')setMode('orbit');moveTo(standard(selected),auto?2.7:1.4)}
 }
 function startTour(){
@@ -160,12 +171,12 @@ $('#full').onclick=async()=>{
 }
 if(!document.fullscreenEnabled)$('#full').hidden=true
 $('#places').onclick=()=>{
- $('#modal').innerHTML='<h2>中科與西屯 · 11 站</h2>'+points.map((p,i)=>'<button data-index="'+i+'" class="'+(i===selected?'current':'')+'">'+icon(p.icon)+'<span>'+p.name+'<small>'+p.kind+'</small></span>'+icon('right')+'</button>').join('')
+ $('#modal').innerHTML='<h2>中科與西屯 · 19 站</h2>'+points.map((p,i)=>'<button data-index="'+i+'" class="'+(i===selected?'current':'')+'">'+icon(p.icon)+'<span>'+p.name+'<small>'+p.kind+'</small></span>'+icon('right')+'</button>').join('')
  all('[data-index]').forEach(b=>b.onclick=()=>{panel.close();choose(+b.dataset.index)})
  panel.showModal();panel.scrollTop=0;panel.querySelector('.current')?.scrollIntoView({block:'nearest'})
 }
 $('#help').onclick=()=>{
- $('#modal').innerHTML='<h2>探索中科與西屯</h2><p>沿東大路從中科出發，經過康寧、國安一路與福順路，抵達臺灣大道旁的臺中榮總。從地標列表選擇起點，按「開始導覽」依序飛越十一站。</p><h3>2D 地圖</h3><p>拖曳平移、兩指或滾輪縮放。點選地標，再按 3D 探索，從同一區域進入立體視圖。</p><h3>3D 探索</h3><p>拖曳旋轉，右鍵或雙指平移。點建築或標籤拉近。康寧與兩個國聚社區可切換四個視角。國聚正立面檢視會暫隱對街建物，按「街景」可恢復。按取景框查看全區，按左上標誌回到總部。</p><h3>自由飛行</h3><p>拖曳轉向，WASD 或方向鍵移動，E 上升、Q 下降，Shift 加速，Esc 退出。觸控裝置可用左側搖桿及右側升降鈕。</p><p>本頁呈現中科臺中園區與西屯部分街廓。周邊量體包含推估補景。建築依公開圖面和照片估算，友達、遠景與車流均為示意。圖面以東大路為軸，僅供虛擬導覽。<br><a href="https://www.ctsp.gov.tw/" target="_blank" rel="noopener">中科管理局</a>　·　<a href="https://cyclingmuseum.com.tw/" target="_blank" rel="noopener">自行車文化探索館</a>　·　<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">地圖來源</a></p>'
+ $('#modal').innerHTML='<h2>探索中科與西屯</h2><p>沿東大路從中科出發，經過康寧、國安一路與福順路，抵達臺灣大道旁的臺中榮總。從地標列表選擇起點，按「開始導覽」依序飛越十九站。</p><h3>2D 地圖</h3><p>拖曳平移、兩指或滾輪縮放。點選地標，再按 3D 探索，從同一區域進入立體視圖。</p><h3>3D 探索</h3><p>拖曳旋轉，右鍵或雙指平移。點建築或標籤拉近。康寧與兩個國聚社區可切換四個視角。國聚正立面檢視會暫隱對街建物，按「街景」可恢復。按取景框查看全區，按左上標誌回到總部。</p><h3>自由飛行</h3><p>拖曳轉向，WASD 或方向鍵移動，E 上升、Q 下降，Shift 加速，Esc 退出。觸控裝置可用左側搖桿及右側升降鈕。</p><p>本頁呈現中科臺中園區與西屯部分街廓。周邊量體包含推估補景。建築依公開圖面和照片估算，友達、遠景與車流均為示意。圖面以東大路為軸，僅供虛擬導覽。<br><a href="https://www.ctsp.gov.tw/" target="_blank" rel="noopener">中科管理局</a>　·　<a href="https://cyclingmuseum.com.tw/" target="_blank" rel="noopener">自行車文化探索館</a>　·　<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">地圖來源</a></p>'
  panel.showModal();panel.scrollTop=0;panel.querySelector('.current')?.scrollIntoView({block:'nearest'})
 }
 $('#close').onclick=()=>panel.close();panel.onclick=e=>{if(e.target===panel&&e.clientX<panel.getBoundingClientRect().left||e.target===panel&&e.clientX>panel.getBoundingClientRect().right)panel.close()}
@@ -185,7 +196,7 @@ function pan(dx,dy){
  else if(mode==='orbit'){
   let f=o.r/innerHeight*.9
   o.x=clamp(o.x-f*(dx*Math.cos(o.a)+dy*Math.sin(o.a)),-800,2330)
-  o.z=clamp(o.z-f*(dy*Math.cos(o.a)-dx*Math.sin(o.a)),-780,3280)
+  o.z=clamp(o.z-f*(dy*Math.cos(o.a)-dx*Math.sin(o.a)),-780,3440)
  }else flyMove(-dx*.3,dy*.3,0)
 }
 const viewport=$('#viewport')
@@ -282,15 +293,37 @@ $('#mini').onclick=e=>{
  if(mode==='fly')setMode('orbit')
  let index=points.findIndex(p=>Math.hypot(x-p.x,z-p.z)<67)
  if(index>=0)choose(index)
- else{stop();moveTo({...o,x:clamp(x,-800,2330),z:clamp(z,-780,3280),e:.75,r:455})}
+ else{stop();moveTo({...o,x:clamp(x,-800,2330),z:clamp(z,-780,3440),e:.75,r:455})}
 }
+let paused=false,seconds=0
+const signal=$('#signal')
+signal.onclick=()=>{paused=!paused;signal.setAttribute('aria-pressed',paused)}
 function animate(now){
  let dt=clamp((now-t0)/1000,0,.15);t0=now
  if(panel.open||document.hidden)dt=0
  time+=dt
+ if(!paused)seconds+=dt
+ sim.advance(seconds)
+ let node=selected===17?0:selected===18?(shot===2?2:1):selected===6||selected===12?2:-1
+ signal.hidden=node<0||mode!=='orbit'
+ if(!signal.hidden){
+  let [state,left]=sim.light(node,0)
+  signal.dataset.state=state
+  const txt=['東大路','國安二路','國安一路'][node]+'  '+['綠燈','黃燈','紅燈'][state]+' '+left+' 秒  ·  模擬 '+(paused?'▶':'Ⅱ')
+  if(signal.textContent!==txt)signal.textContent=txt
+ }
  if(mode==='map'){
-  if(dirty){
-   drawMap(map,innerWidth,innerHeight,px,pz,zoom,selected)
+  if(dirty||zoom>.6&&now-seenMinimap>80&&!paused){
+   seenMinimap=now;drawMap(map,innerWidth,innerHeight,px,pz,zoom,selected)
+   if(zoom>.6){
+    map.save();map.setTransform(plan.width/innerWidth,0,0,plan.height/innerHeight,0,0)
+    for(let c of sim.positions()){
+     const x=(c.x-px)*zoom+innerWidth/2,z=(c.z-pz)*zoom+innerHeight/2
+     if(x<0||x>innerWidth||z<0||z>innerHeight)continue
+     map.save();map.translate(x,z);map.rotate(-c.a);map.fillStyle=c.brake?'#be513d':'#315c86';map.fillRect(-.95*zoom,-2.25*zoom,1.9*zoom,4.5*zoom);map.restore()
+    }
+    map.restore()
+   }
    const metres=[10,20,50,100,200,500,1000].find(m=>m*zoom>=54)||1000
    $('#scale').style.width=metres*zoom+'px';$('#scale').textContent=metres+' m'
    labels();dirty=false
@@ -303,6 +336,7 @@ function animate(now){
     if(selected===8){o.a-=dt*.017;o.e+=dt*.031}
     else if(selected===7){o.a-=dt*.044;o.e+=dt*.036}
     else if(selected===6){o.a-=dt*.041;o.e+=dt*.032}
+    else if(selected===11){o.a+=dt*.012;o.e+=dt*.029}
     else if(selected>=5){o.a+=dt*.067;o.e+=dt*.027}
     else o.a+=dt*.112
    }
@@ -326,7 +360,7 @@ function animate(now){
   $('#compass svg').style.transform='rotate('+(-cam.a)+'rad)'
   labels()
   if(now-seenMinimap>90&&!phone()){
-   mx=clamp(cam.x,250,1370);mz=clamp(cam.z,40,2630)
+   mx=clamp(cam.x,250,1370);mz=clamp(cam.z,40,3140)
    drawMap(mini,200,124,mx,mz,ms,selected,true,cam);seenMinimap=now
   }
  }
@@ -336,7 +370,7 @@ resize();card();modeUI()
 async function init(){
  await loadDistrict().catch(err=>{console.error(err);say("西屯底圖載入失敗，請重新整理")})
  try{
-  const {start}=await import('./scene.js?v=4')
+  const {start}=await import('./scene.js?v=5')
   view=await start(world);ready=true;resize();view.render(orbitCam(),0,false)
   if(query.get('mode')==='map'){setMode('map');if(!query.has('place'))$('#home').click();else choose(selected)}
  }catch(err){

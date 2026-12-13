@@ -111,3 +111,10 @@ nav svg{width:18px!important}.tools{gap:8px}
 }
 @media(max-height:650px){body.orbit:has(#shots:not([hidden])) #controls{top:135px;bottom:auto;gap:4px}.orbit:has(#shots:not([hidden])) #compass{display:none}}
 @media(max-height:530px){body.orbit:has(#shots:not([hidden])) #controls{top:84px}.views button{font-size:12px}#card:has(#shots:not([hidden])){width:300px}}
+
+#signal{margin-top:9px;border:1px solid #dce4ed;border-radius:9px;padding:6px 11px;color:#273b53;background:#f6f9fc;font:600 13px system-ui;font-variant-numeric:tabular-nums}
+#signal::before{content:'';display:inline-block;border-radius:50%;width:10px;height:10px;background:#0aa46b;margin-right:7px}
+#signal[data-state="1"]::before{background:#eca517}
+#signal[data-state="2"]::before{background:#d84834}
+@media(max-width:750px){#signal{margin-top:4px;padding:3px 8px}.views button{font-size:12px}body.orbit:has(#signal:not([hidden])) #controls{bottom:calc(287px + env(safe-area-inset-bottom))}}
+.views button[hidden],#signal[hidden]{display:none}.views button{padding:0 2px}

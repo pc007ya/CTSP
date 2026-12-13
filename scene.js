@@ -1,3 +1,4 @@
+import {traffic} from './traffic.js?v=5'
 import * as T from './three.js'
 export async function start(canvas,bytes){
  async function decode(packed,extra){
@@ -5,7 +6,6 @@ export async function start(canvas,bytes){
  const raw=await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
  const end=4+new DataView(raw).getUint32(0,true)
  const [palette,trees,segments]=JSON.parse(new TextDecoder().decode(new Uint8Array(raw,4,end-4)))
- if(!extra)for(let tree of trees){let [x,z]=tree;if(Math.abs(z+44)<18&&x> -135)tree[1]=z> -44?-25:-64;if(Math.abs(x-75)<16)tree[0]=x>75?92:57}
  let cursor=end
  const take=n=>{let d=new Uint8Array(raw,cursor,n);cursor+=n;return d}
  function delta(n,reset){
@@ -20,7 +20,7 @@ export async function start(canvas,bytes){
   if(extra)return new T.Color('#'+val)
   let [key,r,g,b]=val
   let c=new T.Color(r,g,b)
-  const swaps={G01:0x2a536f,G02:0x214866,G03:0x385e79,G04:0x1d4869,G05:0x29435f,G06:0x7196ae,G07:0x2d4259,L01:0x84aa66,L21:0x93b580,D02:0x83af6a,P05:0x5c6670,D06:0x596673,T09:0x346581}
+  const swaps={G01:0x175266,G02:0x165069,G03:0x215c6d,G04:0x164351,G05:0x205466,G06:0x4b8490,G07:0x2d4259,L01:0x84aa66,L21:0x93b580,D02:0x83af6a,P05:0x5c6670,D06:0x596673,T09:0x346581}
   if(swaps[key])c.setHex(swaps[key])
   return c
  })
@@ -28,12 +28,12 @@ export async function start(canvas,bytes){
  const parts=segments.map(([layer,n,f,scale])=>({layer,n,f,scale,v:delta(n*3,n),indices:delta(f*3,f*3),m:extra?new Uint16Array(take(2*f).slice().buffer):take(f)}))
  return {parts,colors,trees}
  }
- const [old,district]=await Promise.all(['park.bin','xitun4.bin'].map(async(file,i)=>decode(bytes?bytes[i]:await (await fetch(new URL(file,location.href))).arrayBuffer(),i)))
+ const [old,district]=await Promise.all(['park5.bin','xitun5.bin'].map(async(file,i)=>decode(bytes?bytes[i]:await (await fetch(new URL(file,location.href))).arrayBuffer(),i)))
  for(const part of district.parts)for(let i=0;i<part.m.length;i++)part.m[i]+=old.colors.length
  const parts=old.parts.concat(district.parts),colors=old.colors.concat(district.colors),trees=old.trees.filter(([x,z])=>!(x>660||z>625&&x>0)).concat(district.trees)
  const gl=canvas.getContext('webgl2',{antialias:true,powerPreference:'high-performance',alpha:true})
  if(!gl){
-  const {software}=await import('./raster.js?v=4')
+  const {software}=await import('./raster.js?v=5')
   return software(canvas,parts,trees,colors,T)
  }
  const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true,powerPreference:'high-performance',alpha:true})
@@ -66,7 +66,7 @@ export async function start(canvas,bytes){
   let mesh=new T.Mesh(geo,material)
   if(layer===799||layer===798)neighbors[layer-791]=mesh
   mesh.castShadow=![4,5,10].includes(layer);mesh.receiveShadow=true
-  mesh.userData.poi=({1:0,2:0,3:1,7:3,17:3,8:2,18:2,9:4,25:5,26:6,27:7,28:8,29:9,30:10})[layer]
+  mesh.userData.poi=({1:0,2:0,3:1,7:3,17:3,8:2,18:2,9:4,25:5,26:6,27:7,28:8,29:9,30:10,31:11,32:12,33:13,34:14,35:15,36:16,37:17,38:18})[layer]??(layer>=1300?Math.floor(layer/100):undefined)
   if(mesh.userData.poi!==undefined)clickable.push(mesh)
   scene.add(mesh)
  }
@@ -113,19 +113,15 @@ export async function start(canvas,bytes){
    #include <colorspace_fragment>
   }`}))
  sky.renderOrder=-1;scene.add(sky)
- const fleet=mesh(box,108,false),paints=[0xf7fafc,0x2760a2,0xe4e9ed,0x364355,0xf6f7f7,0xd34e39,0xf6c143]
- function cars(t){
-  for(let i=0;i<36;i++){
-   let side=i%2===0?1:-1,car=i%3===0,u=((i*131.8+t*(9+i%9))%1350)-675
-   let x=car?u*side:75+side*(i%4<2?3.8:8),z=car?-44+side*6:-u*side
-   let a=car?Math.PI/2:0,c=paints[i%7]
-   place(fleet,i*3,x,.72,z,1.95,.95,4.6,c,a)
-   place(fleet,i*3+1,x,1.35,z,1.76,.64,2.85,0x29455a,a)
-   place(fleet,i*3+2,x,1.71,z,1.74,.12,2.33,c,a)
-  }
-  fleet.instanceMatrix.needsUpdate=true
+ const fleet=mesh(box,6800,false)
+ fleet.frustumCulled=false
+ function cars(cam){
+  let i=0
+  traffic(cam,(...args)=>place(fleet,i++,...args))
+  fleet.count=i;fleet.instanceMatrix.needsUpdate=true
+  if(fleet.instanceColor)fleet.instanceColor.needsUpdate=true
  }
- let ray=new T.Raycaster(),point=new T.Vector3()
+  let ray=new T.Raycaster(),point=new T.Vector3()
  return {
   resize(w,h){renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.6:1.4));renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?54:44;camera.updateProjectionMatrix()},
   render(cam,t,wide){
@@ -140,7 +136,7 @@ export async function start(canvas,bytes){
    camera.position.set(cam.x,cam.y,cam.z);camera.rotation.order='YXZ';camera.rotation.set(-cam.e,cam.a,0)
    scene.fog.density=wide?Math.min(.00046,.53/cam.y):.00091
    sky.position.copy(camera.position)
-   cars(t);renderer.render(scene,camera)
+   cars(cam);renderer.render(scene,camera)
   },
   project(x,y,z){point.set(x,y,z).project(camera);return point.z>1||point.z< -1?null:[(point.x+1)*innerWidth/2,(1-point.y)*innerHeight/2]},
   pick(x,y){ray.setFromCamera({x:2*x/innerWidth-1,y:1-2*y/innerHeight},camera);return ray.intersectObjects(clickable,false)[0]?.object.userData.poi}

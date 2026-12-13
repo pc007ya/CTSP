@@ -3,12 +3,12 @@ Central Taiwan Science Park MAP
 
 [中科漫遊 · 開啟互動地圖](https://pc007ya.github.io/CTSP/)
 
-以東大路和中科路一帶為主的臺中園區建築導覽。涵蓋巨大集團全球總部、自行車文化探索館、台積電十五 A 與十五 B、友達光電及延伸區的六個地標。園區配置為局部示意，友達、植栽、車流與天際線採簡化呈現。模型使用局部座標，未經測量校核。
+以東大路和中科路一帶為主的臺中園區建築導覽。涵蓋巨大集團全球總部、自行車文化探索館、台積電十五 A 與十五 B、友達光電及西屯街區的學校、住宅與公園。園區配置為局部示意，友達、植栽、車流與天際線採簡化呈現。模型使用局部座標，未經測量校核。
 
 ## 操作
 
 - 2D 地圖可拖曳、雙指縮放、點選建築與地標。
-- 3D 探索用左鍵旋轉，右鍵或雙指平移，滾輪縮放。選取建物可換景，開始導覽會依序環繞十一站。取景框可回到全區。
+- 3D 探索用左鍵旋轉，右鍵或雙指平移，滾輪縮放。選取建物可換景，開始導覽會依序環繞十九站。取景框可回到全區。
 - 自由飛行用 WASD 或方向鍵移動，Q、E 升降，Shift 加速，拖曳轉向，Esc 退出。觸控裝置使用搖桿與升降按鈕。
 
 ## 專案
@@ -17,7 +17,7 @@ Central Taiwan Science Park MAP
 
 - `atlas.js` 包含地標說明、平面輪廓及圖面座標。
 - `scene.js` 解碼 Blender 建築幾何並描繪場景。模型 +X 對應網頁 −Z，模型 −Y 對應網頁 +X，高程在網頁 +Y。
-- `park.bin` 以 gzip 封裝材質、樹位、量化頂點、三角形和面材質。每批頂點及索引採 32 位元差分與位元組平面排列。由同專案的 Blender 外觀場景匯出。
+- `park5.bin` 以 gzip 封裝材質、樹位、量化頂點、三角形和面材質。每批頂點及索引採 32 位元差分與位元組平面排列。由同專案的 Blender 外觀場景匯出。
 - `three.js` 為 Three.js r160，MIT 授權見 THREE-LICENSE.txt。
 
 ## 參考
@@ -31,16 +31,27 @@ Central Taiwan Science Park MAP
 
 沿東大路由中科路往臺灣大道延伸，納入福順路沿線、福科路、國安一路與榮總。範圍依街廓與地標裁切。家樂福西屯店保留舊招牌。地標模型呈現外觀，部分樓高、立面細節、顏色和棟距由公開影像推估，非工程測量或即時街景。部分空白街區有推估補景。各站網址可直接分享。
 
-- `streets4.json` 為西屯路網、綠地、建物平面和估計高度的衍生資料，依 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供，© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。座標原點基準為經緯度 120.61245、24.21016 對應圖面 (75, −44)，東向與北向公尺位移分別投影至 (0.95394, −0.30) 與 (−0.30, −0.95394)。
-- `xitun4.bin` 與 Blender 延伸版使用同一份幾何。圖層 25 至 30 依列表順序為六個地標，100 起為道路，300 起為地景，500 起為周邊簡模。
+- `streets5.json` 為西屯路網、綠地、建物平面和估計高度的衍生資料，依 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供，© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。座標原點基準為經緯度 120.61245、24.21016 對應圖面 (75, −44)，東向與北向公尺位移分別投影至 (0.95394, −0.30) 與 (−0.30, −0.95394)。
+- `xitun5.bin` 與 Blender 延伸版使用同一份幾何。圖層 25 至 30 依列表順序為六個地標，100 起為道路，300 起為地景，500 起為周邊簡模。
 - 外觀參考包含 [國聚建設](https://www.guo-ju.com.tw/achievement)、[康寧廠房](https://www.behance.net/gallery/245294943/Corning-Taiwan-Taichung-Plant-) 與 [米平方商場](https://minarc.com.tw/project/米平方商場/)、[臺中榮總](https://www.vghtc.gov.tw/)。
 
 ## 立面校正 V4
 
-[康寧東面入口](https://pc007ya.github.io/CTSP/?place=corning&view=door) · [之赫福順路仰視](https://pc007ya.github.io/CTSP/?place=he&view=street) · [之悅 526 巷仰視](https://pc007ya.github.io/CTSP/?place=yue&view=street)
+[康寧東面入口](https://pc007ya.github.io/CTSP/?place=corning&view=door) · [之赫福順路仰視](https://pc007ya.github.io/CTSP/?place=he&view=street) · [之悅巷側入口](https://pc007ya.github.io/CTSP/?place=yue&view=district)
 
 康寧東向入口已移到廠區山下側。圖面以東大路為軸，依本地座標換算，門扇法向為 (0.95394, −0.30)。正面視角可看銀灰窗帶、藍玻璃梯塔及圓柱雨棚。參考 [康寧台灣](https://www.corning.com/tw/zh_tw/about-us/company-profile/corning-in-taiwan.html) 和 [台中廠外觀攝影](https://www.behance.net/gallery/245294943/Corning-Taiwan-Taichung-Plant-)。
 
 [國聚之赫實景與配置](https://www.dajuteam.com.tw/tw/about/guo-ju-zhi-he) 呈現福順路折面玻璃、白色挑空框架及橘色直條。[國聚之悅實景與街廓圖](https://www.dajuteam.com.tw/tw/about/guo-ju-zhi-yue) 及 [建商實績](https://www.guo-ju.com.tw/achievement) 用於區分 526 巷西側之悅 A、B 棟與東側之幸，以及比對交錯陽台、金屬格柵和入口雨棚。本站使用自行繪製的網格，未附載第三方攝影。
 
 國聚兩案的正立面特寫暫隱正前方的簡模。街道仰視、入口、街景與飛行保留兩側建築。門牌石、植栽、窗材與屋頂細節均為視覺重建。V4 擴充材質數，西屯路網與建物層使用獨立檔名，材質索引改用 16 位元。舊版保留快取相容性。
+
+## V5 平地版
+
+[總部與探索館合景](https://pc007ya.github.io/CTSP/?place=giant&view=street) · [國聚之赫背面](https://pc007ya.github.io/CTSP/?place=he&view=district) · [國聚之悅福順路側](https://pc007ya.github.io/CTSP/?place=yue&view=front) · [國安二路](https://pc007ya.github.io/CTSP/?place=traffic) · [中科路口](https://pc007ya.github.io/CTSP/?place=zhongke)
+
+國聚之赫正面保留，兩側參考[社區斜角外觀及基地圖](https://www.dajuteam.com.tw/tw/about/guo-ju-zhi-he/)與[模型照](https://www.leju.com.tw/community/L3251148771cffa)，北側窗格、陽台深度為推估。國聚之悅福順路方向加入挑出及退縮的陽台、露台花台和女兒牆。總部與探索館南向依使用者提供的照片重繪，未散布原照。
+
+參考[國安好宅](https://www.reiju.com.tw/product/detail/79)、[太子雲世紀](https://www.prince.com.tw/classic-projects/case/taichung-taizi-yun-century-monet.html)、[福科國中配置](https://school.tc.edu.tw/open-message/193650/get-file/6784633fde37cb2db22db23b)、[福科空拍](https://n.sfs.tw/content/index/10434)、[附小配置](https://www.estu.tc.edu.tw/estu-about-dorm)及[水堀頭公園](https://filmtaichung.org.tw/scenesContent/490)。校舍依圖資及照片估算高度、立面與連廊。附中共用設施與附小分開，未含東海大學全部院系。社宅後期施工量體只表達用地範圍。
+
+路線與道路資料 lanes.js、streets5.json © OpenStreetMap contributors，ODbL 1.0。16 條路線使用靠右行駛、獨立進出車道與保護時相。依假設到車量分配綠燈時間，另按穿越距離與速度估算清空時間，上一相位車輛未離開時延長全紅。顯示的是模擬秒數，未取得現場號誌計畫。只模擬指定路線一般小客車，不涉及行人、機車或全區即時交通。於 Node.js 24 執行 `node traffic.test.mjs` 可重跑一小時的 20 Hz 矩形車身分離軸和號誌測試。
+

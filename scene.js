@@ -1,6 +1,6 @@
 import {quality} from './quality.js?v=10'
-import {ground,relief,loadGround,slopeScene} from './terrain.js?v=15'
-import {traffic} from './traffic.js?v=15'
+import {ground,relief,loadGround,slopeScene} from './terrain.js?v=16'
+import {traffic} from './traffic.js?v=16'
 import * as T from './three.js'
 export async function start(canvas,bytes){
  async function decode(packed,extra){
@@ -30,9 +30,9 @@ export async function start(canvas,bytes){
  const parts=segments.map(([layer,n,f,scale])=>({layer,n,f,scale,v:delta(n*3,n),indices:delta(f*3,f*3),m:extra?new Uint16Array(take(2*f).slice().buffer):take(f)}))
  return {parts,colors,trees,glass:extra?-1:palette.findIndex(p=>p[0]==='G06')}
  }
- const [old,district,guoan]=await Promise.all(['park11.bin','xitun91.bin','xitun15.bin'].map(async(file,i)=>decode(bytes?.[i]??await (await fetch(new URL(file,location.href))).arrayBuffer(),i)))
- // V15 reuses the V9 palette prefix and replaces entire affected batches.
- const replaced=new Set([574,575,924,944,945,946,947,948,586,587,598,599,589,590,602,603])
+ const [old,district,guoan]=await Promise.all(['park11.bin','xitun91.bin','xitun16.bin'].map(async(file,i)=>decode(bytes?.[i]??await (await fetch(new URL(file,location.href))).arrayBuffer(),i)))
+ // V16 reuses the V9 palette prefix and replaces entire affected batches.
+ const replaced=new Set([26,600,601,574,575,924,944,945,946,947,948,586,587,598,599,589,590,602,603])
  district.parts=district.parts.filter(p=>!replaced.has(p.layer)).concat(guoan.parts)
  district.colors=guoan.colors
  district.trees=guoan.trees
@@ -48,7 +48,7 @@ export async function start(canvas,bytes){
  await loadGround();slopeScene(parts,colors,T)
  const gl=canvas.getContext('webgl2',{antialias:true,powerPreference:'high-performance',alpha:true})
  if(!gl){
-  const {software}=await import('./raster.js?v=15')
+  const {software}=await import('./raster.js?v=16')
   return software(canvas,parts,trees,colors,T)
  }
  const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true,powerPreference:'high-performance',alpha:true})
@@ -69,6 +69,7 @@ export async function start(canvas,bytes){
  sun.shadow.camera.updateProjectionMatrix()
  sun.shadow.normalBias=.16;sun.shadow.bias=-.00012
  const neighbors={}
+ let currentRoom=0
  const clickable=[],material=new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide})
  for(let {layer,n,f,scale,v,indices,m} of parts){
   // Share vertices within a material. Flat shading uses face derivatives.
@@ -106,6 +107,7 @@ export async function start(canvas,bytes){
   if(layer===799||layer===798)neighbors[layer-791]=mesh
   mesh.castShadow=![4,5,10,999].includes(layer)&&!(layer>=100&&layer<300||layer>=1000&&layer<1200);mesh.receiveShadow=true
   mesh.userData.poi=({1:0,2:0,3:1,7:3,17:3,8:2,18:2,9:4,25:5,26:6,27:7,28:8,29:9,30:10,31:11,32:12,33:13,34:14,35:15,36:16,37:17,38:18})[layer]??(layer>=1300?Math.floor(layer/100):undefined)
+  if(layer>=6100&&layer%100===88){mesh.userData.room=mesh.userData.poi;mesh.visible=false}
   if(mesh.userData.poi!==undefined)clickable.push(mesh)
   scene.add(mesh)
  }
@@ -194,7 +196,13 @@ export async function start(canvas,bytes){
     Object.assign(vertical,{left:-w,right:w,top:h,bottom:-h})
     vertical.updateProjectionMatrix()
    }
-   for(const [id,node] of Object.entries(neighbors))if(node.visible===(cam.facade===+id)){node.visible=cam.facade!==+id;renderer.shadowMap.needsUpdate=true}
+   const room=cam.room||0
+   if(currentRoom!==room){
+    currentRoom=room
+    for(const child of scene.children)if(child.isMesh&&child!==sky)child.visible=(child.userData.room||0)===room
+    renderer.shadowMap.needsUpdate=true
+   }
+   if(!room)for(const [id,node] of Object.entries(neighbors))if(node.visible===(cam.facade===+id)){node.visible=cam.facade!==+id;renderer.shadowMap.needsUpdate=true}
    if(!sample&&Math.hypot(cam.x-sun.target.position.x,cam.z-sun.target.position.z)>410){
     sun.target.position.set(Math.round(cam.x/320)*320,ground(cam.x,cam.z),Math.round(cam.z/320)*320)
     sun.target.updateMatrixWorld()
@@ -209,6 +217,6 @@ export async function start(canvas,bytes){
    cars(cam);if(sample)still.sample(scene,camera,sample);else renderer.render(scene,camera)
   },
   project(x,y,z){point.set(x,y,z).project(camera);return point.z>1||point.z< -1?null:[(point.x+1)*innerWidth/2,(1-point.y)*innerHeight/2]},
-  pick(x,y){ray.setFromCamera({x:2*x/innerWidth-1,y:1-2*y/innerHeight},camera);return ray.intersectObjects(clickable,false)[0]?.object.userData.poi}
+  pick(x,y){ray.setFromCamera({x:2*x/innerWidth-1,y:1-2*y/innerHeight},camera);return ray.intersectObjects(clickable.filter(mesh=>mesh.visible),false)[0]?.object.userData.poi}
  }
 }

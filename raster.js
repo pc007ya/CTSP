@@ -1,5 +1,5 @@
-import {ground,relief,loadGround,slopeScene} from './terrain.js?v=15'
-import {traffic} from './traffic.js?v=15'
+import {ground,relief,loadGround,slopeScene} from './terrain.js?v=16'
+import {traffic} from './traffic.js?v=16'
 // Canvas fallback for browsers without WebGL. Uses identical indexed triangles and camera.
 export function software(canvas,parts,trees,colors,T){
  const ctx=canvas.getContext('2d',{alpha:false})
@@ -35,7 +35,7 @@ export function software(canvas,parts,trees,colors,T){
   for(let i=0;i<n;i++){coords[3*i]=v[i]/scale;coords[3*i+1]=v[i+n]/scale;coords[3*i+2]=v[i+n*2]/scale}
   for(let i=0;i<f;i++)cols[i]=palette[m[i]]
   let id=({1:0,2:0,3:1,7:3,17:3,8:2,18:2,9:4,25:5,26:6,27:7,28:8,29:9,30:10,31:11,32:12,33:13,34:14,35:15,36:16,37:17,38:18})[layer]??(layer>=1300?Math.floor(layer/100):undefined)
-  batch(coords,indices,cols,id,layer===799||layer===798?layer-791:0)
+  batch(coords,indices,cols,id,layer>=6100&&layer%100===88?-id:layer===799||layer===798?layer-791:0)
   if(id!==undefined)for(let i=0;i<coords.length;i+=12){
    let x=coords[i],y=coords[i+1],z=coords[i+2]
    if(y>2)for(let h=0;h<y-ground(x,z);h+=3)cast(x-h*.65,z-h*.29,2)
@@ -83,7 +83,7 @@ export function software(canvas,parts,trees,colors,T){
  for(let [k,[v,f,c]] of groups)batch(new Float32Array(v),new Uint32Array(f),c,-1,1)
  groups.clear()
  let fixed=null,frame=-1
- function vehicles(){
+ function vehicles(){if(cam.room)return ctx.putImageData(img,0,0)
   traffic(cam,(x,y,z,w,h,d,c,a,pitch)=>{
    let X=x-cam.x,G=z-cam.z,F=-sa*X-ca*G,D=ce*F-se*(y-cam.y)
    if(!cam.span&&(D< -3||abs(ca*X-sa*G)>D*.5*W/focal+4||abs(ce*(y-cam.y)+se*F)>D*.5*H/focal+4))return
@@ -182,7 +182,7 @@ export function software(canvas,parts,trees,colors,T){
  return {
   resize(){last=null;high=false;alloc()},
   render(current,time,wide,sample=0){
-   let still=last&&['x','y','z','a','e','facade','fov','span'].every(k=>last[k]===current[k])
+   let still=last&&['x','y','z','a','e','room','facade','fov','span'].every(k=>last[k]===current[k])
    if(still&&high&&!sample){
     if(!fixed||Math.floor(time*15)===frame)return
     frame=Math.floor(time*15);bits.set(fixed[0]);Z.set(fixed[1]);ids.set(fixed[2]);vehicles();return
@@ -193,8 +193,8 @@ export function software(canvas,parts,trees,colors,T){
    if(high!==!!best){high=!!best;alloc()}
    cam=last={...current};focal=.5*H/Math.tan((cam.fov||(innerWidth<innerHeight?54:44))*Math.PI/360);sa=sin(cam.a);ca=cos(cam.a);se=sin(cam.e);ce=cos(cam.e);fade=wide||cam.y>750?min(1.05e-7,.25/(cam.y*cam.y)):9e-7
    if(cam.span)fade=0;Z.fill(0);ids.fill(0);horizon()
-   for(const b of batches)if(b.group!==cam.facade||!cam.facade)draw(b)
-   if(!relief&&!cam.span)shadows()
+   for(const b of batches)if(cam.room?b.group===-cam.room:b.group>=0&&(b.group!==cam.facade||!cam.facade))draw(b)
+   if(!cam.room&&!relief&&!cam.span)shadows()
    fixed=high&&cam.y-ground(cam.x,cam.z)<630?[bits.slice(),Z.slice(),ids.slice()]:null
    vehicles()
   },

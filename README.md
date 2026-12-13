@@ -8,7 +8,7 @@ Central Taiwan Science Park MAP
 ## 操作
 
 - 2D 地圖可拖曳、雙指縮放、點選建築與地標。
-- 3D 探索用左鍵旋轉，右鍵或雙指平移，滾輪縮放。選取建物可換景，開始導覽會依序環繞三十站。按取景框切到正上方的平行投影，再按一次還原取景。2D 模式下同一按鈕切換全區與原圖。
+- 3D 探索用左鍵旋轉，右鍵或雙指平移，滾輪縮放。選取建物可換景，開始導覽會依序瀏覽 109 站。按取景框切到正上方的平行投影，再按一次還原取景。2D 模式下同一按鈕切換全區與原圖。
 - 自由飛翔用 WASD 或方向鍵移動，Q、E 升降，Shift 加速，拖曳轉向，Esc 退出。觸控裝置使用搖桿與升降按鈕。
 
 ## 專案
@@ -202,4 +202,22 @@ V13 保留在 b0269ae。V14 載入 streets14.json 和 xitun14.bin。執行 node 
 延伸福科路雙向車流，增加八條直行路徑及四組模擬號誌。福安路端留出過街時相。車速、流量與時制皆為模擬，未重現所有轉向與實際時刻。建築與橋面採固定高程基準，臨地入口與梯腳逐漸貼合地形。
 
 前版保留於 969f4ec。V15 使用 streets15.json、xitun15.bin 及更新的 lanes.js。執行 node check9.mjs、node terrain.test.mjs、node traffic.test.mjs 可檢查地標、操作、高程與車流。
+
+
+## V16 商場與連鎖門市
+
+在「地標列表」選品牌，或搜尋店名和路名。支援 711、７１１、FamilyMart、Starbucks 和 McDonald's。109 個地標包含兩座商場與 54 個門市點位。
+
+- [米平方](https://pc007ya.github.io/CTSP/?v=16&place=msquare&view=street&pins=0) 可從紅色 M² 走向中庭、樓梯塔與水景，沿國安一路看星巴克。
+- [J-Mall](https://pc007ya.github.io/CTSP/?v=16&place=jmall&pins=0) 可切換騎樓、外梯、二樓和車道。二樓停車區與地面道路分開，麥當勞為鄰棟。
+- 35 間臨街門市包含 3 間星巴克、19 間 7-ELEVEN、10 間全家、3 間麥當勞。按門牌與街廓近似定位，沿街面寬、招牌、門窗和街道設施採簡化模型。
+- 19 間館內門市包含 3 間星巴克、13 間 7-ELEVEN、3 間全家。前三個視角獨立顯示店面示意。選「位置」回到所在建物或園區。位置與室內空間未經測量，不供找路。
+- 收錄範圍以這版地圖可定位的門市為準，無法保證涵蓋當日全部營業中分店。
+
+### 資料與圖像參照
+
+- [米平方建築攝影](https://minarc.com.tw/project/米平方商場/) 與 [寶輝國際莊園星巴克](https://paohuei-village.com.tw/en/news/starbucks-arrived-ph-village.html)
+- J-Mall [外觀](https://j-mall.tw/about/)、[一樓](https://j-mall.tw/restaurent/1f/)、[二樓](https://j-mall.tw/restaurent/2f/) 與 [交通動線](https://j-mall.tw/traffic/)
+- [便利商店名錄](https://github.com/Minato1123/taiwan-cvs-map/tree/3d514e1007371f478360f873fac4332ca710d56f/src/assets/json)、[星巴克](https://www.starbucks.com.tw/stores/storesearch.jspx)、[麥當勞](https://www.mcdonalds.com/tw/zh-tw/restaurant-locator.html)、[7-ELEVEN](https://emap.pcsc.com.tw/) 與 [全家](https://www.family.com.tw/marketing/StoreMap.aspx)
+- 路網與建物參照 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，沿用前版相同的局部地形座標。立面由程式建立，未嵌入參考照片。
 

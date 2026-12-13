@@ -146,3 +146,25 @@ park11.bin 保留原塔樓和鄰近建物，替換裙樓和探索館兩批模型
 - 平地與地形共用 xitun12.bin。載入時替換 xitun91.bin 的 12 組舊網格及樹木資料，沿用原色盤前段。地形版依各棟中心取高程，讓高樓窗帶保持水平。streets12.json 同步更新 2D 選取和飛行高度查詢。
 - 圖資 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，依 ODbL。位置與屋頂對照 [國土測繪圖資服務雲](https://maps.nlsc.gov.tw/) 正射影像。立面參考 [富宇天瀚](https://www.0424526767.com/article_detail/富宇天瀚)、[富宇新杜拜](https://www.0424526767.com/article_detail/富宇新杜拜)、好房網社區照片 [新杜拜](https://buy.housefun.com.tw/Buy/Building/12703/)、[藍海帝國](https://buy.housefun.com.tw/Buy/Building/12705/)、[領袖特區](https://buy.housefun.com.tw/Buy/Building/12706/)。未將參考照片或航照瓦片打包入站。
 
+
+## V13 國安一路實景修訂
+
+[從國安一路看住宅](https://pc007ya.github.io/CTSP/?v=13&place=guoan1&view=district&pins=0) · [西屯路三段橘磚街屋](https://pc007ya.github.io/CTSP/?v=13&place=xitun-shops&view=street&pins=0)
+
+選取下列住宅後，按「？」可前往相對應的 591 社區相簿及 Google 地圖或街景。這些連結僅供目視比對，網站與 Blender 檔均不含第三方照片或街景貼圖。
+
+|由玉門路往福林路|模型地上層數|主要外觀|導覽參數|
+|---|---:|---|---|
+|[總太如來](https://market.591.com.tw/22626/overview)|23|灰石基座、內凹陽台與短遮簷|rulai|
+|[總太觀闊](https://market.591.com.tw/38622/overview)|15|橘色磚牆、分段橫簷與側邊格柵|guankuo|
+|[新杜拜](https://market.591.com.tw/30757/overview)|24|石材直柱、雙層欄杆和半圓入口雨棚|dubai|
+|[世紀凱悅](https://market.591.com.tw/22629/overview)|22|兩側外挑小陽台與頂層框架|hyatt|
+|[藍海帝國](https://market.591.com.tw/30759/overview)|15|灰石基座、淺色豎框和深窗洞|blueocean|
+|[領袖特區](https://market.591.com.tw/22628/overview)|15|中間兩列陽台和對稱側窗|leader|
+|[新貴特區](https://market.591.com.tw/22627/overview)|15|粉褐色磚牆和成對凸窗|noble|
+|[天瀚](https://market.591.com.tw/22703/overview)|25|連續量體、直柱和分段橫梁|tianhan|
+
+本版依 591 社區概況、外觀相簿與 2024–2025 年街景修訂，沿用前版地圖輪廓。西屯路三段連棟街屋的臨街面改成橘磚、分戶柱、局部外挑窗台和露台欄杆。內院、未見的立面、各戶裝修、棚架、屋面設備與部分招牌位置是推估，店名不代表即時營業資訊。建築輪廓沿用 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，ODbL。
+
+前版保留在 Git 版本 df097fd。平地與地形版共用 xitun13.bin、streets13.json。住宅各自依中心取高程。執行 node check9.mjs、node terrain.test.mjs、node traffic.test.mjs 分別測試畫面及地標、道路高程與車流。
+

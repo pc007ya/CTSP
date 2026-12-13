@@ -1,6 +1,6 @@
 import {readFileSync as read} from 'node:fs'
 import {strict as assert} from 'node:assert'
-const {points,locate,drawMap,loadDistrict,clearance}=await import('./atlas.js?v=12')
+const {points,locate,drawMap,loadDistrict,clearance}=await import('./atlas.js?v=13')
 const slugs=['fuke','pxmart','guoan-es','guoan-park2','ritz','ctsp-admin',"thu", "thu-farm", "thu-horse", "luce", "xitun3", "guoan2"]
 let params='?terrain=1&place=fuke'
 globalThis.innerWidth=390;globalThis.innerHeight=844;globalThis.devicePixelRatio=1
@@ -23,13 +23,13 @@ globalThis.document={querySelector:el,querySelectorAll:sel=>sel==='[data-shot]'?
 globalThis.fetch=async path=>new Response(read(new URL(path,location).pathname.split('/').pop()))
 let errors=[]
 console.error=(e)=>{errors.push(e);console.log(e)}
-await import('./app.js?v=12')
+await import('./app.js?v=13')
 for(let i=0;i<300&&!ticks;i++)await new Promise(r=>setTimeout(r,25))
 assert.equal(errors.length,0)
 ticks(190)
 let canvas=el('#world')
 assert(canvas.pixels?.length)
-assert.equal(points.length,39)
+assert.equal(points.length,42)
 assert(!el('#shots').hidden)
 let tm=210
 for(let i=13;i<=29;i++){
@@ -49,7 +49,7 @@ for(let i=13;i<=29;i++){
  }
  el('#next').onclick()
 }
-for(const [index,slug] of ["guoan1","rulai","dubai","hyatt","blueocean","tianhan","xitun-shops","yumen-parking","fushun"].entries()){
+for(const [index,slug] of ["guoan1","rulai","dubai","hyatt","blueocean","tianhan","xitun-shops","yumen-parking","fushun","guankuo","leader","noble"].entries()){
  assert.equal(location.searchParams.get('place'),slug)
  assert.equal(el('#name').textContent,points[30+index].name)
  for(const b of shots.filter(b=>!b.hidden)){b.onclick();assert.equal(b['aria-pressed'],true)}
@@ -67,6 +67,16 @@ modes[2].onclick();tm+=150;ticks(tm);assert.equal(document.body.className,'fly')
 for(let [id,x,z] of [[13,1021,2117],[19,1018,2348],[20,135,1787],[21,641,2016],[22,773,1510],[23,701,-251],[24,36,3186],[25,692,3311],[26,655,3234],[27,-40,3622],[28,552,2029],[29,575,1768]]){
  assert.equal(locate(x,z),id)
  assert(Number.isFinite(clearance(x,z)))
+}
+for(const [i,list] of Object.entries(JSON.parse(read('streets13.json')).landmarks)){
+ if(+i<31||+i>36&&+i<39)continue
+ for(const [poly] of list){
+  let hit=false
+  for(const [x,z] of poly)for(const dx of [-.2,.2])for(const dz of [-.2,.2]){
+   if(locate(x+dx,z+dz)===+i && clearance(x+dx,z+dz)>4)hit=true
+  }
+  assert(hit,'missing footprint '+i)
+ }
 }
 console.log('fly, map, clearance, POI lookup, navigation OK')
 // Verify reversible projection, pin visibility and progressive export.

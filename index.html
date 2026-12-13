@@ -4,12 +4,12 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="theme-color" content="#e7f3fe">
 <title>中科漫遊 · CTSP Explorer</title>
-<meta name="description" content="從東大路出發，以 2D 地圖、3D 建築和自由飛行，探索中部科學園區臺中園區。">
+<meta name="description" content="從東大路出發，以 2D 地圖、3D 建築和自由飛行，探索中科臺中園區與西屯街區的十一處地標。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%232559ef' d='M0 26 14 3 21 15 15 26Z'/%3E%3Cpath fill='%2327c5ad' d='M16 26 24 12 32 26Z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="./style.css?v=2">
+<link rel="stylesheet" href="./style.css?v=3">
 </head>
 <body>
-<main id="viewport" aria-label="臺中園區互動場景">
+<main id="viewport" aria-label="中科與西屯互動場景">
 <canvas id="world"></canvas><canvas id="plan" hidden></canvas><div id="pins"></div>
 </main>
 <header>
@@ -23,7 +23,7 @@
 <div class="tools"><button id="help" class="glass round" aria-label="操作說明" title="操作說明"><i data-i="help"></i></button><button id="full" class="glass round" aria-label="全螢幕" title="全螢幕"><i data-i="full"></i></button></div>
 </header>
 <section id="card" class="glass">
-<div class="row"><span id="category"></span><span class="count"><b id="num"></b> / 05</span><button id="prev" aria-label="上一個地標"><i data-i="left"></i></button><button id="next" aria-label="下一個地標"><i data-i="right"></i></button></div>
+<div class="row"><span id="category"></span><span class="count"><b id="num"></b> / 11</span><button id="prev" aria-label="上一個地標"><i data-i="left"></i></button><button id="next" aria-label="下一個地標"><i data-i="right"></i></button></div>
 <h1 id="name"></h1><p id="description"></p>
 <div class="row action"><button id="tour" class="primary"><i data-i="play"></i><span>開始導覽</span></button><button id="places"><i data-i="list"></i>地標列表</button></div><div id="progress"></div>
 </section>
@@ -38,8 +38,8 @@
 <div id="scale"></div>
 <div id="flight"><div id="stick" class="joystick"><div></div></div><div id="alt"><button data-key="KeyE" aria-label="上升"><i data-i="up"></i></button><button data-key="KeyQ" aria-label="下降"><i data-i="down"></i></button></div><button id="exit" class="glass"><i data-i="left"></i>退出飛行</button></div>
 <div id="credit">建築外觀示意　·　<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
-<div id="loading"><span></span>正在載入臺中園區</div>
+<div id="loading"><span></span>正在載入中科與西屯</div>
 <div role="status" id="toast"></div>
 <dialog id="panel" class="glass"><button id="close" aria-label="關閉"><i data-i="close"></i></button><div id="modal"></div></dialog>
-<script type="module" src="./app.js?v=2"></script>
+<script type="module" src="./app.js?v=3"></script>
 </body></html>

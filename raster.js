@@ -6,10 +6,10 @@ export function software(canvas,parts,trees,colors,T){
  const palette=colors.map(c=>bgr(c.getHex()))
  const rgb=(r,g,b)=>255<<24|min(255,r)|min(255,g)<<8|min(255,b)<<16
  let batches=[],W,H,img,bits,Z,ids,focal,sa,ca,se,ce,cam,fade,last=null,high=false,stopped=0,ph=0
- let shadow=new Uint8Array(2048*2048)
+ let shadow=new Uint8Array(3840*4608)
  function cast(x,z,r){
   let u=round(x+1024),v=round(z+1024)
-  for(let j=-r;j<=r;j++)for(let l=-r;l<=r;l++)if(l*l+j*j<=r*r)shadow[(v+j)*2048+u+l]=1
+  for(let j=-r;j<=r;j++)for(let l=-r;l<=r;l++)if(l*l+j*j<=r*r)shadow[(v+j)*3840+u+l]=1
  }
  function batch(v,f,cols,id=-1,group=0){
   let n=v.length/3,m=f.length/3,lit=new Int32Array(m),siz=new Float32Array(m)
@@ -32,7 +32,7 @@ export function software(canvas,parts,trees,colors,T){
   let coords=new Float32Array(n*3),cols=new Uint32Array(f)
   for(let i=0;i<n;i++){coords[3*i]=v[i]/scale;coords[3*i+1]=v[i+n]/scale;coords[3*i+2]=v[i+n*2]/scale}
   for(let i=0;i<f;i++)cols[i]=palette[m[i]]
-  let id=({1:0,2:0,3:1,7:3,17:3,8:2,18:2,9:4})[layer]
+  let id=({1:0,2:0,3:1,7:3,17:3,8:2,18:2,9:4,25:5,26:6,27:7,28:8,29:9,30:10})[layer]
   batch(coords,indices,cols,id)
   if(id!==undefined)for(let i=0;i<coords.length;i+=12){
    let x=coords[i],y=coords[i+1],z=coords[i+2]
@@ -72,8 +72,8 @@ export function software(canvas,parts,trees,colors,T){
   cast(x-h*.37,z-h*.17,round(h*.42))
  }
  for(let j=0;j<670;j++){
-  let a=rand()*6.283,r=930+rand()*850,h=18+rand()**3*92
-  stamp(2000+floor(a*4),box,r*cos(a),h/2,r*sin(a),45,h,48,0xb0c2ce)
+  let a=rand()*6.283,r=1020+rand()*850,h=18+rand()**3*92
+  let zz=r*sin(a),xx=r*cos(a);if(xx>-180&&zz>-235)zz+=3270;stamp(2000+floor(a*4),box,xx,h/2,zz,45,h,48,0xb0c2ce)
  }
  for(let [k,[v,f,c]] of groups)batch(new Float32Array(v),new Uint32Array(f),c,-1,1)
  function alloc(){
@@ -121,7 +121,7 @@ export function software(canvas,parts,trees,colors,T){
   const {v,f,sx,sy,depth,lit,siz,group}=b,id=b.id+1
   let x=b.cx-cam.x,y=b.cy-cam.y,z=b.cz-cam.z
   let back=-sa*x-ca*z,depthMid=ce*back-se*y
-  if(depthMid< -b.r||abs(ca*x-sa*z)>W*.5/focal*max(0,depthMid)+b.r*2)return
+  if(depthMid>1800+b.r&&cam.y<700||depthMid< -b.r||abs(ca*x-sa*z)>W*.5/focal*max(0,depthMid)+b.r*2)return
   for(let j=0,i=0;j<v.length;j+=3,i++){
    let X=v[j]-cam.x,Y=v[j+1]-cam.y,G=v[j+2]-cam.z,F=-sa*X-ca*G,D=ce*F-se*Y
    depth[i]=D
@@ -155,7 +155,7 @@ export function software(canvas,parts,trees,colors,T){
    if(d>1200)continue
    let f=d*(ce-t*se),dx=ca*d/focal,dz=-sa*d/focal,x=cam.x-sa*f-W*.5*dx+1024,z=cam.z-ca*f-W*.5*dz+1024
    for(let i=y*W,end=i+W;i<end;i++,x+=dx,z+=dz){
-    if(Z[i]*d<1.012&&shadow[(z|0)*2048+(x|0)]){
+    if(x>0&&x<3840&&Z[i]*d<1.012&&shadow[(z|0)*3840+(x|0)]){
      let c=bits[i];bits[i]=rgb((c&255)*.61,(c>>8&255)*.68,(c>>16&255)*.79)
     }
    }
@@ -170,7 +170,7 @@ export function software(canvas,parts,trees,colors,T){
    let best=still&&performance.now()-stopped>160
    if(still&&!best)return
    if(high!==!!best){high=!!best;alloc()}
-   cam=last={...current};sa=sin(cam.a);ca=cos(cam.a);se=sin(cam.e);ce=cos(cam.e);fade=wide?1.05e-7:9e-7
+   cam=last={...current};sa=sin(cam.a);ca=cos(cam.a);se=sin(cam.e);ce=cos(cam.e);fade=wide?min(1.05e-7,.25/(cam.y*cam.y)):9e-7
    Z.fill(0);ids.fill(0);horizon()
    for(const b of batches)draw(b)
    shadows();ctx.putImageData(img,0,0)

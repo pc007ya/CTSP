@@ -1,10 +1,11 @@
 import * as T from './three.js'
 export async function start(canvas,bytes){
- const packed=bytes||await (await fetch(new URL('park.bin',location.href))).arrayBuffer()
+ async function decode(packed,extra){
+ 
  const raw=await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
  const end=4+new DataView(raw).getUint32(0,true)
  const [palette,trees,segments]=JSON.parse(new TextDecoder().decode(new Uint8Array(raw,4,end-4)))
- for(let tree of trees){let [x,z]=tree;if(Math.abs(z+44)<18&&x> -135)tree[1]=z> -44?-25:-64;if(Math.abs(x-75)<16)tree[0]=x>75?92:57}
+ if(!extra)for(let tree of trees){let [x,z]=tree;if(Math.abs(z+44)<18&&x> -135)tree[1]=z> -44?-25:-64;if(Math.abs(x-75)<16)tree[0]=x>75?92:57}
  let cursor=end
  const take=n=>{let d=new Uint8Array(raw,cursor,n);cursor+=n;return d}
  function delta(n,reset){
@@ -15,20 +16,28 @@ export async function start(canvas,bytes){
   }
   return out
  }
- const colors=palette.map(([key,r,g,b])=>{
+ const colors=palette.map(val=>{
+  if(extra)return new T.Color('#'+val)
+  let [key,r,g,b]=val
   let c=new T.Color(r,g,b)
   const swaps={G01:0x2a536f,G02:0x214866,G03:0x385e79,G04:0x1d4869,G05:0x29435f,G06:0x7196ae,G07:0x2d4259,L01:0x84aa66,L21:0x93b580,D02:0x83af6a,P05:0x5c6670,D06:0x596673,T09:0x346581}
   if(swaps[key])c.setHex(swaps[key])
   return c
  })
+
+ const parts=segments.map(([layer,n,f,scale])=>({layer,n,f,scale,v:delta(n*3,n),indices:delta(f*3,f*3),m:take(f)}))
+ return {parts,colors,trees}
+ }
+ const [old,district]=await Promise.all(['park.bin','south.bin'].map(async(file,i)=>decode(bytes?bytes[i]:await (await fetch(new URL(file,location.href))).arrayBuffer(),i)))
+ for(const part of district.parts)for(let i=0;i<part.m.length;i++)part.m[i]+=old.colors.length
+ const parts=old.parts.concat(district.parts),colors=old.colors.concat(district.colors),trees=old.trees.filter(([x,z])=>!(x>660||z>625&&x>0)).concat(district.trees)
  const gl=canvas.getContext('webgl2',{antialias:true,powerPreference:'high-performance',alpha:true})
  if(!gl){
-  const parts=segments.map(([layer,n,f,scale])=>({layer,n,f,scale,v:delta(n*3,n),indices:delta(f*3,f*3),m:take(f)}))
-  const {software}=await import('./raster.js')
+  const {software}=await import('./raster.js?v=3')
   return software(canvas,parts,trees,colors,T)
  }
  const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true,powerPreference:'high-performance',alpha:true})
- const scene=new T.Scene(),camera=new T.PerspectiveCamera(44,1,.55,5200)
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(44,1,.55,16000)
  const mobile=innerWidth<760
  const haze=0xd9edf8
  scene.fog=new T.FogExp2(haze,.00102)
@@ -43,8 +52,7 @@ export async function start(canvas,bytes){
  sun.shadow.camera.updateProjectionMatrix()
  sun.shadow.normalBias=.16;sun.shadow.bias=-.00012
  const clickable=[],material=new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide})
- for(let [layer,n,f,scale] of segments){
-  let v=delta(n*3,n),indices=delta(f*3,f*3),m=take(f)
+ for(let {layer,n,f,scale,v,indices,m} of parts){
   let xyz=new Float32Array(f*9),col=new Uint8Array(f*9)
   for(let j=0;j<f*3;j++){
    let index=indices[j],i=j*3,c=colors[m[Math.floor(j/3)]]
@@ -56,7 +64,7 @@ export async function start(canvas,bytes){
   geo.computeVertexNormals();geo.computeBoundingBox()
   let mesh=new T.Mesh(geo,material)
   mesh.castShadow=![4,5,10].includes(layer);mesh.receiveShadow=true
-  mesh.userData.poi=({1:0,2:0,3:1,7:3,17:3,8:2,18:2,9:4})[layer]
+  mesh.userData.poi=({1:0,2:0,3:1,7:3,17:3,8:2,18:2,9:4,25:5,26:6,27:7,28:8,29:9,30:10})[layer]
   if(mesh.userData.poi!==undefined)clickable.push(mesh)
   scene.add(mesh)
  }
@@ -86,10 +94,11 @@ export async function start(canvas,bytes){
  // A distant soft skyline outside the model boundary.
  let blocks=mesh(box,850,false)
  for(let i=0;i<850;i++){
-  let angle=rng()*6.283,r=955+rng()*1070,h=12+rng()**3* 90
-  place(blocks,i,Math.cos(angle)*r,h/2-1,Math.sin(angle)*r,25+52*rng(),h,23+64*rng(),[0xaec1ca,0xb3bbbc,0xe2ddce,0xd3e2e3][i%4])
+  let angle=rng()*6.283,r=1050+rng()*1170,h=12+rng()**3* 90
+  let xx=Math.cos(angle)*r,zz=Math.sin(angle)*r;if(xx>-180&&zz>-235){xx+=165;zz+=3370}
+  place(blocks,i,xx,h/2-1,zz,25+52*rng(),h,23+64*rng(),[0xaec1ca,0xb3bbbc,0xe2ddce,0xd3e2e3][i%4])
  }
- const sky=new T.Mesh(new T.SphereGeometry(4200,36,18),new T.ShaderMaterial({
+ const sky=new T.Mesh(new T.SphereGeometry(15000,36,18),new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 v; void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`varying vec3 v;
   void main(){vec3 d=normalize(v);float y=d.y;
@@ -116,10 +125,16 @@ export async function start(canvas,bytes){
  }
  let ray=new T.Raycaster(),point=new T.Vector3()
  return {
-  resize(w,h){renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.6:1.45));renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?54:44;camera.updateProjectionMatrix()},
+  resize(w,h){renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.6:1.4));renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?54:44;camera.updateProjectionMatrix()},
   render(cam,t,wide){
+   if(Math.hypot(cam.x-sun.target.position.x,cam.z-sun.target.position.z)>410){
+    sun.target.position.set(Math.round(cam.x/320)*320,0,Math.round(cam.z/320)*320)
+    sun.target.updateMatrixWorld()
+    sun.position.copy(sun.target.position).add(new T.Vector3(390,610,175))
+    renderer.shadowMap.needsUpdate=true
+   }
    camera.position.set(cam.x,cam.y,cam.z);camera.rotation.order='YXZ';camera.rotation.set(-cam.e,cam.a,0)
-   scene.fog.density=wide?.00044:.00091
+   scene.fog.density=wide?Math.min(.00046,.53/cam.y):.00091
    sky.position.copy(camera.position)
    cars(t);renderer.render(scene,camera)
   },

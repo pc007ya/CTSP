@@ -1,23 +1,25 @@
-import {icon} from './icons.js'
-import {points,footprints,drawMap} from './atlas.js?v=2'
+import {icon} from './icons.js?v=3'
+import {points,footprints,drawMap,loadDistrict,locate,clearance} from './atlas.js?v=3'
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,f)=>a+(b-a)*f,lerpAngle=(a,b,t)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t
 const world=$('#world'),plan=$('#plan'),map=plan.getContext('2d'),mini=$('#mini').getContext('2d'),panel=$('#panel'),pad=$('#stick')
 const phone=()=>innerWidth<751&&innerHeight>530
 
-let mode='orbit',selected=0,showPins=true,view,ready=false,flight,seenMinimap=0
+const slugs=['giant','museum','15b','15a','auo','corning','msquare','he','yue','carrefour','hospital']
+const query=new URLSearchParams(location.search)
+let mode='orbit',selected=Math.max(0,slugs.indexOf(query.get('place'))),showPins=true,view,ready=false,flight,seenMinimap=0
 let path=null,touring=false,elapsed=0,time=0,t0=0,dirty=true,alertId,zoom=1,px=0,pz=0,cam={},keys={},joy=[0,0],touches=new Map(),moved=false
 function standard(i){
  let p=points[i],n=phone()
- return {x:p.x,y:p.y*(i===0?.39:.46),z:p.z+(i===0?10:0),a:p.a,e:p.e,r:p.r*(n?(i<2?1.27:1.71):1)}
+ return {x:p.x,y:p.y*(i===0?.39:.46),z:p.z+(i===0?10:0),a:p.a,e:n&&i===6?.6:p.e,r:p.r*(n?[1.27,1.27,1.71,1.71,1.71,2,1.10,1.55,1.73,1.95,1.85][i]:1)}
 }
-let o=standard(0)
+let o=standard(selected)
 function orbitCam(){
  let {x,y,z,a,e,r}=o
- return {x:x+r*Math.sin(a)*Math.cos(e),z:z+r*Math.cos(a)*Math.cos(e),y:y+r*Math.sin(e),a,e:e+(phone()?.045:0)}
+ return {x:x+r*Math.sin(a)*Math.cos(e),z:z+r*Math.cos(a)*Math.cos(e),y:y+r*Math.sin(e),a,e:e+(phone()?(selected<5?.045:.012):0)}
 }
 function say(msg){let t=$('#toast');clearTimeout(alertId);t.innerText=msg;t.classList.add('show');alertId=setTimeout(()=>t.classList.remove('show'),2800)}
-function bounds(){px=clamp(px,-720,757);pz=clamp(pz,-730,743);zoom=clamp(zoom,Math.min(innerWidth/1650,innerHeight/1600),6)}
+function bounds(){px=clamp(px,-800,2330);pz=clamp(pz,-780,3280);zoom=clamp(zoom,Math.min(innerWidth/3450,innerHeight/5300),6)}
 function resize(){
  let w=innerWidth,h=innerHeight,k=Math.min(2,devicePixelRatio)
  plan.width=w*k;plan.height=h*k;view?.resize(w,h)
@@ -31,12 +33,12 @@ const pins=points.map((p,i)=>{
 })
 function card(){
  const p=points[selected]
- $('#category').textContent='臺中園區 · '+p.kind;$('#name').textContent=p.name;$('#description').textContent=p.copy
- $('#num').textContent='0'+(selected+1)
+ $('#category').textContent=(selected<6?'臺中園區':'西屯街區')+' · '+p.kind;$('#name').textContent=p.name;$('#description').textContent=p.copy
+ $('#num').textContent=String(selected+1).padStart(2,'0')
  pins.forEach((el,i)=>el.classList.toggle('selected',selected===i))
 }
 function moveTo(dest,seconds=1.32){
- path={from:{...o},dest,sec:seconds,t:0,lift:Math.min(280,Math.hypot(o.x-dest.x,o.z-dest.z)*.27)}
+ path={from:{...o},dest,sec:seconds,t:0,lift:Math.min(540,Math.hypot(o.x-dest.x,o.z-dest.z)*.27)}
 }
 function stop(){
  touring=false;path=null;$('#tour').innerHTML=icon('play')+'開始導覽';$('#progress').style.width='0%'
@@ -47,20 +49,26 @@ function setMode(next){
  stop();touches.clear();keys={};resetPad()
  if(next==='map'){
   let p=mode==='fly'?flight:o
-  px=p.x;pz=p.z;zoom=Math.min(innerWidth,innerHeight)/Math.max(550,mode==='fly'?650:Math.max(o.r*1.6,phone()?950:1110));bounds()
+  px=p.x;pz=p.z;zoom=Math.min(innerWidth,innerHeight)/(mode==='fly'?650:Math.max(o.r*1.6,selected<5?880:390));bounds()
  }else if(mode==='map'){
-  o.x=px;o.z=pz;o.r=clamp(Math.min(innerWidth,innerHeight)/zoom*.85,60,1640);o.e=.73;o.y=16
+  if(Math.hypot(px-points[selected].x,pz-points[selected].z)<2&&zoom>.35)o=standard(selected)
+  else{o.x=px;o.z=pz;o.r=clamp(Math.min(innerWidth,innerHeight)/zoom*1.07,85,9000);o.e=o.r>950?1.39:.83;o.y=17;o.a=0}
  }else if(mode==='fly'){
   let r=clamp((flight.y-16)/Math.max(.16,Math.sin(flight.e)),55,600)
   o={x:flight.x-r*Math.sin(flight.a)*Math.cos(flight.e),y:16,z:flight.z-r*Math.cos(flight.a)*Math.cos(flight.e),a:flight.a,e:clamp(flight.e,.19,1.31),r}
-  o.x=clamp(o.x,-740,740);o.z=clamp(o.z,-740,740)
+  o.x=clamp(o.x,-800,2330);o.z=clamp(o.z,-780,3280)
  }
  if(next==='fly'){
   flight=orbitCam()
-  if(flight.y>410){flight.y=320;flight.e=.55;flight.x=clamp(flight.x,-750,750);flight.z=clamp(flight.z,-750,750)}
+  if(flight.y>410){flight={...flight,x:o.x,z:o.z,y:320,e:.95};flight.x=clamp(flight.x,-800,2330);flight.z=clamp(flight.z,-780,3280)}
   say(matchMedia('(pointer:coarse)').matches?'左側搖桿移動，右側升降，滑動畫面轉向':'WASD 移動 · Q / E 升降 · 拖曳轉向')
  }
  mode=next;modeUI()
+ if(ready){
+  if(next==='map')query.set('mode','map')
+  else query.delete('mode')
+  history.replaceState(null,'','?'+query)
+ }
 }
 function modeUI(){
  document.body.className=mode
@@ -71,8 +79,10 @@ function modeUI(){
 }
 function choose(i,auto=false){
  if(!auto)stop()
- selected=(i+points.length)%points.length;card();const p=points[selected]
- if(mode==='map'){px=p.x;pz=p.z;zoom=clamp(Math.min(innerWidth,innerHeight)/(selected<2?245:750),.4,4);dirty=true}
+ selected=(i+points.length)%points.length;card()
+ if(!auto){query.set('place',slugs[selected]);if(mode==='map')query.set('mode','map');else query.delete('mode');history.replaceState(null,'','?'+query)}
+ const p=points[selected]
+ if(mode==='map'){px=p.x;pz=p.z;zoom=clamp(Math.min(innerWidth,innerHeight)/[245,245,750,750,750,690,182,230,230,288,495][selected],.28,6);dirty=true}
  else{if(mode==='fly')setMode('orbit');moveTo(standard(selected),auto?2.7:1.4)}
 }
 function startTour(){
@@ -90,8 +100,8 @@ $('#exit').onclick=()=>setMode('orbit')
 $('#expand').onclick=()=>setMode('map')
 $('#home').onclick=()=>{
  stop()
- if(mode==='map'){px=0;pz=0;zoom=Math.min(innerWidth/1600,(innerHeight-(phone()?325:170))/1490);pz+=phone()?45/zoom:0;dirty=true}
- else{if(mode==='fly')setMode('orbit');moveTo({x:0,y:5,z:0,r:phone()?2180:1660,a:.18,e:1.12})}
+ if(mode==='map'){px=790;pz=1270;zoom=Math.min(innerWidth/3390,(innerHeight-(phone()?390:180))/4180);pz+=phone()?30/zoom:0;dirty=true}
+ else{if(mode==='fly')setMode('orbit');moveTo({x:790,y:5,z:1270,r:Math.min(11900,Math.max(6400,4100*innerHeight/innerWidth)),a:0,e:1.45})}
 }
 $('#compass').onclick=()=>{stop();if(mode==='fly')flight.a=0;else moveTo({...o,a:0},.65)}
 $('#tags').onclick=()=>{showPins=!showPins;$('#tags').setAttribute('aria-pressed',showPins);dirty=true}
@@ -101,20 +111,20 @@ $('#full').onclick=async()=>{
 }
 if(!document.fullscreenEnabled)$('#full').hidden=true
 $('#places').onclick=()=>{
- $('#modal').innerHTML='<h2>園區地標</h2>'+points.map((p,i)=>'<button data-index="'+i+'" class="'+(i===selected?'current':'')+'">'+icon(p.icon)+'<span>'+p.name+'<small>'+p.kind+'</small></span>'+icon('right')+'</button>').join('')
+ $('#modal').innerHTML='<h2>中科與西屯 · 11 站</h2>'+points.map((p,i)=>'<button data-index="'+i+'" class="'+(i===selected?'current':'')+'">'+icon(p.icon)+'<span>'+p.name+'<small>'+p.kind+'</small></span>'+icon('right')+'</button>').join('')
  all('[data-index]').forEach(b=>b.onclick=()=>{panel.close();choose(+b.dataset.index)})
- panel.showModal()
+ panel.showModal();panel.scrollTop=0;panel.querySelector('.current')?.scrollIntoView({block:'nearest'})
 }
 $('#help').onclick=()=>{
- $('#modal').innerHTML='<h2>探索中科臺中園區</h2><p>東大路與中科路交會一帶，聚集了自行車、半導體與光電產業。點選地標，或按「開始導覽」依序飛越五處建築。</p><h3>2D 地圖</h3><p>拖曳平移、兩指或滾輪縮放。點選地標，再按 3D 探索，從同一區域進入立體視圖。</p><h3>3D 探索</h3><p>拖曳旋轉，右鍵或雙指平移。點建築或標籤拉近。按取景框查看全區，按左上標誌回到總部。</p><h3>自由飛行</h3><p>拖曳轉向，WASD 或方向鍵移動，E 上升、Q 下降，Shift 加速，Esc 退出。觸控裝置可用左側搖桿及右側升降鈕。</p><p>本頁呈現臺中園區局部街廓。建築依公開圖面和照片估算，友達、遠景與車流均為示意。圖面以東大路為軸，僅供虛擬導覽。<br><a href="https://www.ctsp.gov.tw/" target="_blank" rel="noopener">中科管理局</a>　·　<a href="https://cyclingmuseum.com.tw/" target="_blank" rel="noopener">自行車文化探索館</a>　·　<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">地圖來源</a></p>'
- panel.showModal()
+ $('#modal').innerHTML='<h2>探索中科與西屯</h2><p>沿東大路從中科出發，經過康寧、國安一路與福順路，抵達臺灣大道旁的臺中榮總。從地標列表選擇起點，按「開始導覽」依序飛越十一站。</p><h3>2D 地圖</h3><p>拖曳平移、兩指或滾輪縮放。點選地標，再按 3D 探索，從同一區域進入立體視圖。</p><h3>3D 探索</h3><p>拖曳旋轉，右鍵或雙指平移。點建築或標籤拉近。按取景框查看全區，按左上標誌回到總部。</p><h3>自由飛行</h3><p>拖曳轉向，WASD 或方向鍵移動，E 上升、Q 下降，Shift 加速，Esc 退出。觸控裝置可用左側搖桿及右側升降鈕。</p><p>本頁呈現中科臺中園區與西屯部分街廓。周邊量體包含推估補景。建築依公開圖面和照片估算，友達、遠景與車流均為示意。圖面以東大路為軸，僅供虛擬導覽。<br><a href="https://www.ctsp.gov.tw/" target="_blank" rel="noopener">中科管理局</a>　·　<a href="https://cyclingmuseum.com.tw/" target="_blank" rel="noopener">自行車文化探索館</a>　·　<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">地圖來源</a></p>'
+ panel.showModal();panel.scrollTop=0;panel.querySelector('.current')?.scrollIntoView({block:'nearest'})
 }
 $('#close').onclick=()=>panel.close();panel.onclick=e=>{if(e.target===panel&&e.clientX<panel.getBoundingClientRect().left||e.target===panel&&e.clientX>panel.getBoundingClientRect().right)panel.close()}
 function zoomBy(f,x=innerWidth/2,y=innerHeight/2){
  stop()
  if(mode==='map'){
   let was=zoom;zoom*=f;bounds();px+=(x-innerWidth/2)*(1/was-1/zoom);pz+=(y-innerHeight/2)*(1/was-1/zoom);bounds();dirty=true
- }else if(mode==='orbit')o.r=clamp(o.r/f,26,2300)
+ }else if(mode==='orbit')o.r=clamp(o.r/f,26,11900)
  else flyMove(0,Math.log(f)*99,0)
 }
 $('#plus').onclick=()=>zoomBy(1.35);$('#minus').onclick=()=>zoomBy(1/1.35)
@@ -122,8 +132,8 @@ function pan(dx,dy){
  if(mode==='map'){px-=dx/zoom;pz-=dy/zoom;bounds();dirty=true}
  else if(mode==='orbit'){
   let f=o.r/innerHeight*.9
-  o.x=clamp(o.x-f*(dx*Math.cos(o.a)+dy*Math.sin(o.a)),-786,786)
-  o.z=clamp(o.z-f*(dy*Math.cos(o.a)-dx*Math.sin(o.a)),-786,786)
+  o.x=clamp(o.x-f*(dx*Math.cos(o.a)+dy*Math.sin(o.a)),-800,2330)
+  o.z=clamp(o.z-f*(dy*Math.cos(o.a)-dx*Math.sin(o.a)),-780,3280)
  }else flyMove(-dx*.3,dy*.3,0)
 }
 const viewport=$('#viewport')
@@ -160,7 +170,7 @@ viewport.onpointerup=e=>{
  let i
  if(mode==='map'){
   let x=px+(e.clientX-innerWidth/2)/zoom,z=pz+(e.clientY-innerHeight/2)/zoom
-  i=footprints.findIndex(list=>list.some(([a,b,w,h])=>x>=a&&x<=a+w&&z>=b&&z<=b+h))
+  i=locate(x,z);if(i<0)i=footprints.findIndex(list=>list.some(([a,b,w,h])=>x>=a&&x<=a+w&&z>=b&&z<=b+h))
  }else if(mode==='orbit')i=view?.pick(e.clientX,e.clientY)
  if(i>=0)choose(i)
 }
@@ -185,9 +195,9 @@ addEventListener('keyup',e=>keys[e.code]=0)
 addEventListener('blur',()=>{keys={};touches.clear();resetPad()})
 function flyMove(side,front,up){
  let f=flight,s=Math.sin(f.a),c=Math.cos(f.a)
- f.x=clamp(f.x+c*side-s*front*Math.cos(f.e),-950,950)
- f.z=clamp(f.z-s*side-c*front*Math.cos(f.e),-950,950)
- let low=3
+ f.x=clamp(f.x+c*side-s*front*Math.cos(f.e),-950,2470)
+ f.z=clamp(f.z-s*side-c*front*Math.cos(f.e),-950,3400)
+ let low=clearance(f.x,f.z)
  footprints.forEach((rects,j)=>rects.forEach(([x,z,w,d],i)=>{if(f.x>x-4&&f.x<x+w+4&&f.z>z-4&&f.z<z+d+4)low=Math.max(low,j===0&&i>1?20:points[j].y+5)}))
  f.y=clamp(f.y+up-front*Math.sin(f.e),low,650)
 }
@@ -197,9 +207,9 @@ function labels(){
  for(let i of [selected,...points.map((_,i)=>i).filter(i=>i!==selected)]){
   let el=pins[i],p=points[i]
   let pt=isMap?[w/2+(p.x-px)*zoom,h/2+(p.z-pz)*zoom]:view?.project(p.x,p.y,p.z)
-  if(!showPins||!pt||mode==='fly'&&Math.hypot(cam.x-p.x,cam.z-p.z)<35){el.hidden=true;continue}
+  if(!showPins||!pt||(!isMap&&i!==selected&&cam.y<640&&Math.hypot(cam.x-p.x,cam.z-p.z)>(cam.y<120?480:1050))||mode==='fly'&&Math.hypot(cam.x-p.x,cam.z-p.z)<35){el.hidden=true;continue}
   let [x,y]=pt,stem=isMap?17:i===selected?30:20
-  let a=phone()?57:73
+  let a=phone()?60:78
   let ok=x>a&&x<w-a&&y>stem+(phone()?145:78)&&y<h-15
   if(mode!=='fly'&&x-a<cardBox.right&&y>cardBox.top-6)ok=false
   if(!phone()&&!isMap&&x>w-275&&y>h-165)ok=false
@@ -213,13 +223,14 @@ function labels(){
   if(ok){used.push([x,y-stem]);el.style.left=x+'px';el.style.top=(y-stem)+'px';el.style.setProperty('--stem',stem+'px')}
  }
 }
-const ms=.097
+const ms=.074
+let mx=0,mz=0
 $('#mini').onclick=e=>{
- let r=e.target.getBoundingClientRect(),x=((e.clientX-r.left)/r.width-.5)*200/ms,z=((e.clientY-r.top)/r.height-.5)*124/ms
+ let r=e.target.getBoundingClientRect(),x=mx+((e.clientX-r.left)/r.width-.5)*200/ms,z=mz+((e.clientY-r.top)/r.height-.5)*124/ms
  if(mode==='fly')setMode('orbit')
  let index=points.findIndex(p=>Math.hypot(x-p.x,z-p.z)<67)
  if(index>=0)choose(index)
- else{stop();moveTo({...o,x:clamp(x,-750,750),z,e:.75,r:455})}
+ else{stop();moveTo({...o,x:clamp(x,-800,2330),z:clamp(z,-780,3280),e:.75,r:455})}
 }
 function animate(now){
  let dt=clamp((now-t0)/1000,0,.15);t0=now
@@ -236,7 +247,11 @@ function animate(now){
   if(touring){
    elapsed+=dt;$('#progress').style.width=elapsed/12*100+'%'
    if(elapsed>12){elapsed=0;choose(selected+1,true)}
-   else if(!path)o.a+=dt*.112
+   else if(!path){
+    if(selected===6){o.a-=dt*.041;o.e+=dt*.032}
+    else if(selected>=5){o.a+=dt*(selected===8?-.062:.067);o.e+=dt*.027}
+    else o.a+=dt*.112
+   }
   }
   if(path){
    let p=path,t=Math.min(1,(p.t+=dt)/p.sec),q=t*t*(3-2*t)
@@ -254,16 +269,19 @@ function animate(now){
   $('#compass svg').style.transform='rotate('+(-cam.a)+'rad)'
   labels()
   if(now-seenMinimap>90&&!phone()){
-   drawMap(mini,200,124,0,0,ms,selected,true,cam);seenMinimap=now
+   mx=clamp(cam.x,250,1370);mz=clamp(cam.z,40,2630)
+   drawMap(mini,200,124,mx,mz,ms,selected,true,cam);seenMinimap=now
   }
  }
  requestAnimationFrame(animate)
 }
 resize();card();modeUI()
 async function init(){
+ await loadDistrict().catch(err=>{console.error(err);say("西屯底圖載入失敗，請重新整理")})
  try{
-  const {start}=await import('./scene.js?v=2')
+  const {start}=await import('./scene.js?v=3')
   view=await start(world);ready=true;resize();view.render(orbitCam(),0,false)
+  if(query.get('mode')==='map'){setMode('map');if(!query.has('place'))$('#home').click();else choose(selected)}
  }catch(err){
   console.error(err);ready=false;view=null;setMode('map');$('#home').click()
   say('3D 未能載入，已切換至 2D 地圖')

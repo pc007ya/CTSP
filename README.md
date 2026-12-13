@@ -113,3 +113,6 @@ Contains modified Copernicus DEM data (2021). © DLR e.V. 2010–2014 and © Air
 - [國安二路](https://pc007ya.github.io/CTSP/?terrain=1&place=guoan2)　玉門路、街景、國安國小、福林路、住宅區、國安好宅
 
 執行 `node check9.mjs` 驗證導覽與軟體繪圖，`node terrain.test.mjs` 檢查車道坡度，`node traffic.test.mjs` 以每秒 20 次取樣進行一小時的車體與號誌檢查。
+
+### V9.1 路面接縫
+把西屯區道路、校園步道與標線依毫米格線共同切割，合計 147,976 個水平投影三角面，以平面相交面積檢查重疊。新版地景為 xitun91.bin。

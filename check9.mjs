@@ -23,7 +23,7 @@ globalThis.document={querySelector:el,querySelectorAll:sel=>sel==='[data-shot]'?
 globalThis.fetch=async path=>new Response(read(new URL(path,location).pathname.split('/').pop()))
 let errors=[]
 console.error=(e)=>{errors.push(e);console.log(e)}
-await import('./app.js?v=9')
+await import('./app.js?v=91')
 for(let i=0;i<300&&!ticks;i++)await new Promise(r=>setTimeout(r,25))
 assert.equal(errors.length,0)
 ticks(190)

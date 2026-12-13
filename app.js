@@ -409,7 +409,7 @@ resize();card();modeUI()
 async function init(){
  await loadGround().catch(e=>{console.error(e);say('高程載入失敗，可切回平地版')});await loadDistrict().catch(err=>{console.error(err);say("西屯底圖載入失敗，請重新整理")})
  try{
-  const {start}=await import('./scene.js?v=9')
+  const {start}=await import('./scene.js?v=91')
   view=await start(world);ready=true;resize();view.render(absolutePose(orbitCam()),0,false)
   if(query.get('mode')==='map'){setMode('map');if(!query.has('place'))$('#home').click();else choose(selected)}
  }catch(err){

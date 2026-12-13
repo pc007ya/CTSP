@@ -1,5 +1,5 @@
-import {ground,relief,loadGround,slopeScene} from './terrain.js?v=13'
-import {traffic} from './traffic.js?v=13'
+import {ground,relief,loadGround,slopeScene} from './terrain.js?v=14'
+import {traffic} from './traffic.js?v=14'
 // Canvas fallback for browsers without WebGL. Uses identical indexed triangles and camera.
 export function software(canvas,parts,trees,colors,T){
  const ctx=canvas.getContext('2d',{alpha:false})

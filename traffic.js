@@ -1,4 +1,4 @@
-import {ground,relief,loadGround,slopeScene} from './terrain.js?v=13'
+import {ground,relief,loadGround,slopeScene} from './terrain.js?v=14'
 import {routes,lamps} from './lanes.js?v=9'
 // Fixed-step, one queue per path. Each movement has its own receiving lane.
 const dt=.05, half=2.27, gap=2*half+2.1

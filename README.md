@@ -168,3 +168,21 @@ park11.bin 保留原塔樓和鄰近建物，替換裙樓和探索館兩批模型
 
 前版保留在 Git 版本 df097fd。平地與地形版共用 xitun13.bin、streets13.json。住宅各自依中心取高程。執行 node check9.mjs、node terrain.test.mjs、node traffic.test.mjs 分別測試畫面及地標、道路高程與車流。
 
+
+## V14 福科路兩側與福林公園
+
+[福科路街廓](https://pc007ya.github.io/CTSP/?v=14&place=fuke-north&view=district&pins=0) · [教會與診所](https://pc007ya.github.io/CTSP/?v=14&place=yongfu&view=street&pins=0) · [南側店屋](https://pc007ya.github.io/CTSP/?v=14&place=fuke-south&view=street&pins=0) · [福林公園](https://pc007ya.github.io/CTSP/?v=14&place=fulin-park&pins=0)
+
+西屯路三段以南的模型沿玉門路、福林路延伸至福順路。保留原有的福科國中、停車場、全聯和國聚之赫。福林公園在福林路東側，與台灣大道四段 1200 巷旁的林地分開呈現。原福順路站更新，另增七站。按問號可從當前站開啟對照資料。
+
+| 地段 | 重建內容與資料範圍 |
+|---|---|
+| 北側西段 | [永福教會入口](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=24.1871039,120.6106951&heading=28&pitch=22)的磚牆、拱廊和階梯，以及 [702 號診所](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=24.1870692,120.6110844&heading=33&pitch=20)的石材基座、窗帶及退縮入口。|
+| 北側中段及內巷 | [臨街格柵、玻璃欄板](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=24.1869329,120.6126669&heading=345&pitch=12)和車庫。以 591 [620 巷 1 號](https://market.591.com.tw/2779672)、[9 弄 23 號](https://market.591.com.tw/2779291)、[658 巷 39 號](https://market.591.com.tw/2776857)、[23 弄 32 號](https://market.591.com.tw/2778674)核對門牌與住宅型態。|
+| 南側及東段 | [玉門路口店屋](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=24.1871039,120.6106951&heading=192&pitch=13)、[豐毅一帶](https://market.591.com.tw/22740)、[福林路口](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=24.1867992,120.6141548&heading=174&pitch=6)的騎樓、冷氣機、窗台、遮簷和分段招牌。|
+| 公園及溪溝 | [東入口](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=24.1851552,120.6160152&heading=275&pitch=0)與[西入口](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=24.1854146,120.6153561&heading=95&pitch=0)之間的磨石滑梯、步道、座椅與樹籬。水堀頭坑及竹林採概略植栽與斷面。|
+
+224 個建物輪廓包含分戶及後棟。此數量用於模型檢查，並非實際戶數。街景與 591 僅作參考，未嵌入相片。部分住宅只有門牌資料。分戶、側背面、樓高、店招、遊具尺寸、內巷與植栽依可見特徵及空照估算，影像拍攝時間不同。車流沿用模擬時制。全區底圖與高程來源見前文。
+
+V13 保留在 b0269ae。V14 載入 streets14.json 和 xitun14.bin。執行 node check9.mjs、node terrain.test.mjs、node traffic.test.mjs 可檢查地標、視角、高程與車流。
+

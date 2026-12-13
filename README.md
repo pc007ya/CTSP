@@ -31,8 +31,8 @@ Central Taiwan Science Park MAP
 
 沿東大路由中科路往臺灣大道延伸，納入福順路沿線、福科路、國安一路與榮總。範圍依街廓與地標裁切。家樂福西屯店保留舊招牌。地標模型呈現外觀，部分樓高、立面細節、顏色和棟距由公開影像推估，非工程測量或即時街景。部分空白街區有推估補景。各站網址可直接分享。
 
-- `streets5.json` 為西屯路網、綠地、建物平面和估計高度的衍生資料，依 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供，© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。座標原點基準為經緯度 120.61245、24.21016 對應圖面 (75, −44)，東向與北向公尺位移分別投影至 (0.95394, −0.30) 與 (−0.30, −0.95394)。
-- `xitun5.bin` 與 Blender 延伸版使用同一份幾何。圖層 25 至 30 依列表順序為六個地標，100 起為道路，300 起為地景，500 起為周邊簡模。
+- `streets7.json` 為西屯路網、綠地、建物平面和估計高度的衍生資料，依 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供，© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。座標原點基準為經緯度 120.61245、24.21016 對應圖面 (75, −44)，東向與北向公尺位移分別投影至 (0.95394, −0.30) 與 (−0.30, −0.95394)。
+- `xitun7.bin` 與 Blender 延伸版使用同一份幾何。圖層 25 至 30 依列表順序為六個地標，100 起為道路，300 起為地景，500 起為周邊簡模。
 - 外觀參考包含 [國聚建設](https://www.guo-ju.com.tw/achievement)、[康寧廠房](https://www.behance.net/gallery/245294943/Corning-Taiwan-Taichung-Plant-) 與 [米平方商場](https://minarc.com.tw/project/米平方商場/)、[臺中榮總](https://www.vghtc.gov.tw/)。
 
 ## 立面校正 V4
@@ -53,7 +53,7 @@ Central Taiwan Science Park MAP
 
 參考[國安好宅](https://www.reiju.com.tw/product/detail/79)、[太子雲世紀](https://www.prince.com.tw/classic-projects/case/taichung-taizi-yun-century-monet.html)、[福科國中配置](https://school.tc.edu.tw/open-message/193650/get-file/6784633fde37cb2db22db23b)、[福科空拍](https://n.sfs.tw/content/index/10434)、[附小配置](https://www.estu.tc.edu.tw/estu-about-dorm)及[水堀頭公園](https://filmtaichung.org.tw/scenesContent/490)。校舍依圖資及照片估算高度、立面與連廊。附中共用設施與附小分開，未含東海大學全部院系。社宅後期施工量體只表達用地範圍。
 
-路線與道路資料 lanes.js、streets5.json © OpenStreetMap contributors，ODbL 1.0。16 條路線使用靠右行駛、獨立進出車道與保護時相。依假設到車量分配綠燈時間，另按穿越距離與速度估算清空時間，上一相位車輛未離開時延長全紅。顯示的是模擬秒數，未取得現場號誌計畫。只模擬指定路線一般小客車，不涉及行人、機車或全區即時交通。於 Node.js 24 執行 `node traffic.test.mjs` 可重跑一小時的 20 Hz 矩形車身分離軸和號誌測試。
+路線與道路資料 lanes.js、streets7.json © OpenStreetMap contributors，ODbL 1.0。16 條路線使用靠右行駛、獨立進出車道與保護時相。依假設到車量分配綠燈時間，另按穿越距離與速度估算清空時間，上一相位車輛未離開時延長全紅。顯示的是模擬秒數，未取得現場號誌計畫。只模擬指定路線一般小客車，不涉及行人、機車或全區即時交通。於 Node.js 24 執行 `node traffic.test.mjs` 可重跑一小時的 20 Hz 矩形車身分離軸和號誌測試。
 
 
 ## V6 大肚山地形預覽
@@ -66,3 +66,11 @@ dadu.bin 為 431 × 521、步距 10 公尺的局部高程網格。起點 (−130
 
 Contains modified Copernicus DEM data (2021). © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2021 provided under COPERNICUS by the European Union and ESA, all rights reserved.
 
+
+## V7 · 福順路與臺灣大道
+
+[國聚之赫西側](?place=he&view=west) · [北側](?place=he&view=district) · [福林路側](?place=he&view=east) · [家樂福西屯店](?place=carrefour) · [入口](?place=carrefour&view=door)
+
+- 保留兩組福順路折面窗、銅橘色直飾條與入口。依 [大橘團隊外觀與戶別](https://www.dajuteam.com.tw/tw/about/guo-ju-zhi-he)、[一二樓與標準層平面](https://0908364505.com/中科國聚之赫社區-介紹/) 和 [樂居模型](https://www.leju.com.tw/community/L3251148771cffa) 重建西側雙跨、北側 B5/B6 與 A2/A3、福林路側 A1/A2 陽台及轉角店面。缺少完整正投影資料，北面與東面窗位、遮板、顏色及屋頂構件是推估。
+- 家樂福西屯店採 [2020 街角](https://commons.wikimedia.org/wiki/File:Carrefour_Xitun_Store_20200815.jpg)、[2022 立面](https://commons.wikimedia.org/wiki/File:Carrefour_Xitun_Store_20220219.jpg) 與 [街區照片](https://www.rtube.com.tw/articles/9329) 所示家樂福時期外觀。以幾何重畫招牌與廣告，並非同日實景。停車層、屋頂、後勤面及廣告細部為示意。外部照片僅供比對。
+- 平地與高程模式共用 V7 建物。保留 V6 的地形資料與交通模擬。

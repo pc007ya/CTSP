@@ -1,5 +1,5 @@
-import {ground,relief,loadGround,slopeScene} from './terrain.js?v=6'
-import {traffic} from './traffic.js?v=6'
+import {ground,relief,loadGround,slopeScene} from './terrain.js?v=8'
+import {traffic} from './traffic.js?v=8'
 import * as T from './three.js'
 export async function start(canvas,bytes){
  async function decode(packed,extra){
@@ -29,13 +29,13 @@ export async function start(canvas,bytes){
  const parts=segments.map(([layer,n,f,scale])=>({layer,n,f,scale,v:delta(n*3,n),indices:delta(f*3,f*3),m:extra?new Uint16Array(take(2*f).slice().buffer):take(f)}))
  return {parts,colors,trees}
  }
- const [old,district]=await Promise.all(['park5.bin','xitun7.bin'].map(async(file,i)=>decode(bytes?bytes[i]:await (await fetch(new URL(file,location.href))).arrayBuffer(),i)))
+ const [old,district]=await Promise.all(['park5.bin','xitun8.bin'].map(async(file,i)=>decode(bytes?bytes[i]:await (await fetch(new URL(file,location.href))).arrayBuffer(),i)))
  for(const part of district.parts)for(let i=0;i<part.m.length;i++)part.m[i]+=old.colors.length
  const parts=old.parts.concat(district.parts),colors=old.colors.concat(district.colors),trees=old.trees.filter(([x,z])=>!(x>660||z>625&&x>0)).concat(district.trees)
  await loadGround();slopeScene(parts,colors,T)
  const gl=canvas.getContext('webgl2',{antialias:true,powerPreference:'high-performance',alpha:true})
  if(!gl){
-  const {software}=await import('./raster.js?v=6')
+  const {software}=await import('./raster.js?v=8')
   return software(canvas,parts,trees,colors,T)
  }
  const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true,powerPreference:'high-performance',alpha:true})

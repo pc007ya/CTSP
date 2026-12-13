@@ -2,8 +2,8 @@ import {readFileSync} from 'node:fs'
 import {routes} from './lanes.js?v=6'
 import {strict as assert} from 'node:assert'
 globalThis.location=new URL('https://pc007ya.github.io/CTSP/?terrain=1')
-globalThis.fetch=async()=>new Response(readFileSync('dadu.bin'))
-const {ground,loadGround}=await import('./terrain.js?v=6')
+globalThis.fetch=async()=>new Response(readFileSync('dadu8.bin'))
+const {ground,loadGround}=await import('./terrain.js?v=8')
 await loadGround()
 let samples=0,max=0
 for(const [v] of routes){

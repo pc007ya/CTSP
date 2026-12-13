@@ -1,4 +1,6 @@
 const paths={
+ school:'M2 9l10-6 10 6M4 8v13h16V8M10 21v-6h4v6M7 11h1m8 0h1M12 7v4',
+ grove:'M7 18v3M16 16v5M2 21h20M7 5L2 16h10zM16 2l-5 12h10z',
  factory:'M3 21V10l7-4v5l6-4v4h2V3h3v18zM7 15v2m5-2v2m5-2v2',
  shop:'M4 12v9h16v-9M2 9l3-6h14l3 6a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0M10 21v-6h4v6',
  hospital:'M4 21V3h16v18H4ZM9 9h6m-3-3v6m-3 9v-6h6v6',

@@ -4,7 +4,7 @@ const width=431,height=521
 let grid
 export async function loadGround(){
  if(!relief||grid)return
- let r=await fetch('./dadu.bin')
+ let r=await fetch('./dadu8.bin')
  if(!r.ok)throw Error('高程資料載入失敗')
  const g=new Int16Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
  if(g.length!==width*height)throw Error('高程資料長度異常')

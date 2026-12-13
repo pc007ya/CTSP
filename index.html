@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="theme-color" content="#e7f3fe">
 <title>中科漫遊 · CTSP Explorer</title>
-<meta name="description" content="從東大路出發，以 2D 地圖、3D 建築和自由飛行，探索中科臺中園區與西屯街區的十九處地標。">
+<meta name="description" content="從東大路出發，以 2D 地圖、3D 建築和自由飛行，探索中科臺中園區與西屯街區的二十四處地標。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%232559ef' d='M0 26 14 3 21 15 15 26Z'/%3E%3Cpath fill='%2327c5ad' d='M16 26 24 12 32 26Z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="./style.css?v=6">
 </head>
@@ -23,7 +23,7 @@
 <div class="tools"><button id="help" class="glass round" aria-label="操作說明" title="操作說明"><i data-i="help"></i></button><button id="full" class="glass round" aria-label="全螢幕" title="全螢幕"><i data-i="full"></i></button></div>
 </header>
 <section id="card" class="glass">
-<div class="row"><span id="category"></span><span class="count"><b id="num"></b> / 19</span><button id="prev" aria-label="上一個地標"><i data-i="left"></i></button><button id="next" aria-label="下一個地標"><i data-i="right"></i></button></div>
+<div class="row"><span id="category"></span><span class="count"><b id="num"></b> / 24</span><button id="prev" aria-label="上一個地標"><i data-i="left"></i></button><button id="next" aria-label="下一個地標"><i data-i="right"></i></button></div>
 <h1 id="name"></h1><p id="description"></p>
 <button hidden id="signal" title="暫停或繼續車流模擬" aria-pressed="false"></button><div id="shots" hidden><div class="views" aria-label="建築視角"><button data-shot="0">正立面</button><button data-shot="1">街道仰視</button><button data-shot="2">入口</button><button data-shot="3">街景</button><button data-shot="4" hidden>西側</button><button data-shot="5" hidden>東側</button></div><small id="omitted"></small></div>
 <div class="row action"><button id="tour" class="primary"><i data-i="play"></i><span>開始導覽</span></button><button id="places"><i data-i="list"></i>地標列表</button></div><div id="progress"></div>
@@ -43,5 +43,5 @@
 <div id="loading"><span></span>正在載入中科與西屯</div>
 <div role="status" id="toast"></div>
 <dialog id="panel" class="glass"><button id="close" aria-label="關閉"><i data-i="close"></i></button><div id="modal"></div></dialog>
-<script type="module" src="./app.js?v=7"></script>
+<script type="module" src="./app.js?v=8"></script>
 </body></html>

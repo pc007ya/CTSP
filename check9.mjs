@@ -1,0 +1,59 @@
+import {readFileSync as read} from 'node:fs'
+import {strict as assert} from 'node:assert'
+const {points,locate,drawMap,loadDistrict,clearance}=await import('./atlas.js?v=9')
+const slugs=['fuke','pxmart','guoan-es','guoan-park2','ritz','ctsp-admin',"thu", "thu-farm", "thu-horse", "luce", "xitun3", "guoan2"]
+let params='?terrain=1&place=fuke'
+globalThis.innerWidth=390;globalThis.innerHeight=844;globalThis.devicePixelRatio=1
+globalThis.location=new URL('https://pc007ya.github.io/CTSP/'+params)
+globalThis.history={replaceState(a,b,c){location.search=c}}
+globalThis.addEventListener=()=>{}
+globalThis.matchMedia=()=>({matches:false})
+globalThis.Path2D=class{moveTo(){}lineTo(){}closePath(){}}
+let ticks
+globalThis.requestAnimationFrame=fn=>{ticks=fn}
+const elements={}
+function elem(id){
+ let el={id,dataset:{},firstElementChild:{style:{}},hidden:false,style:{setProperty(){}},classList:{toggle(){},add(){},remove(){}},setAttribute(k,v){this[k]=v},append(){},getBoundingClientRect(){return {top:608,right:380}},getContext(k){if(k==='webgl2')return null;return new Proxy({canvas:this,createImageData(w,h){return {data:new Uint8Array(w*h*4)}},putImageData(img){el.pixels=img.data}},{get:(t,p)=>t[p]||(()=>{})})}}
+ return el
+}
+let el=id=>elements[id]??=elem(id)
+let shots=Array.from({length:6},(_,i)=>elem('shot'+i))
+let modes=['orbit','map','fly'].map(mode=>Object.assign(elem(mode),{dataset:{mode}}))
+globalThis.document={querySelector:el,querySelectorAll:sel=>sel==='[data-shot]'?shots:sel==='[data-mode]'||sel==='nav button'?modes:[],body:{},createElement:elem}
+globalThis.fetch=async path=>new Response(read(new URL(path,location).pathname.split('/').pop()))
+let errors=[]
+console.error=(e)=>{errors.push(e);console.log(e)}
+await import('./app.js?v=9')
+for(let i=0;i<300&&!ticks;i++)await new Promise(r=>setTimeout(r,25))
+assert.equal(errors.length,0)
+ticks(190)
+let canvas=el('#world')
+assert(canvas.pixels?.length)
+assert.equal(points.length,30)
+assert(!el('#shots').hidden)
+let tm=210
+for(let i=13;i<=29;i++){
+ if([13,19,20,21,22,23,24,25,26,27,28,29].includes(i)){
+  let id=[13,19,20,21,22,23,24,25,26,27,28,29].indexOf(i)
+  assert(location.search.includes(slugs[id]))
+  assert.equal(el('#name').textContent,points[i].name)
+  let k=0
+  for(let s of shots.filter(v=>!v.hidden)){
+   s.onclick();assert.equal(s['aria-pressed'],true);assert(location.search.includes('view='+['front','street','door','district','west','east'][k++]));tm+=120;ticks(tm)
+  }
+  assert.equal(k,[6,4,6,4,6,6,6,6,6,6,6,6][id])
+  modes[1].onclick();tm+=220;ticks(tm);assert.equal(document.body.className,'map')
+  drawMap(el('#plan').getContext('2d'),390,844,points[i].x,points[i].z,3,i)
+  modes[0].onclick();shots[0].onclick();tm+=150;ticks(tm)
+  console.log(i,k,points[i].name,'OK')
+ }
+ el('#next').onclick()
+}
+assert(location.search.includes('place=giant'))
+modes[2].onclick();tm+=150;ticks(tm);assert.equal(document.body.className,'fly')
+for(let [id,x,z] of [[13,1021,2117],[19,1018,2348],[20,135,1787],[21,641,2016],[22,773,1510],[23,701,-251],[24,36,3186],[25,692,3311],[26,655,3234],[27,-40,3622],[28,552,2029],[29,575,1768]]){
+ assert.equal(locate(x,z),id)
+ assert(Number.isFinite(clearance(x,z)))
+}
+console.log('fly, map, clearance, POI lookup, navigation OK')
+process.exit(0)

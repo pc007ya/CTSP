@@ -4,7 +4,7 @@ const width=431,height=521
 let grid
 export async function loadGround(){
  if(!relief||grid)return
- let r=await fetch('./dadu8.bin')
+ let r=await fetch('./dadu9.bin')
  if(!r.ok)throw Error('高程資料載入失敗')
  const g=new Int16Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
  if(g.length!==width*height)throw Error('高程資料長度異常')
@@ -23,7 +23,7 @@ export function slopeScene(parts,colors,T){
  // Long triangles on roads and paths must follow the same height function as the car centres.
  for(let part of parts){
   let {layer:k,n,f,scale:s,v,indices,m}=part
-  if(k===4||k===10||k>=33&&k<500||k===793){
+  if(k===4||k===10||k>=33&&k<100||k>=300&&k<500||k===793){
    let xyz=[],faces=[],mats=[]
    function split(a,b,c,color,limit){
     const d=(u,w)=>(u[0]-w[0])**2+(u[2]-w[2])**2

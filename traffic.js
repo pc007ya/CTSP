@@ -1,5 +1,5 @@
-import {ground,relief,loadGround,slopeScene} from './terrain.js?v=8'
-import {routes,lamps} from './lanes.js?v=6'
+import {ground,relief,loadGround,slopeScene} from './terrain.js?v=9'
+import {routes,lamps} from './lanes.js?v=9'
 // Fixed-step, one queue per path. Each movement has its own receiving lane.
 const dt=.05, half=2.27, gap=2*half+2.1
 const paths=routes.map(([v,s,g,h])=>{
@@ -14,7 +14,7 @@ const paths=routes.map(([v,s,g,h])=>{
  return {d:d.at(-1),s,g,h,at}
 })
 // Estimated arrivals per hour, protected phases and distance-dependent clearance.
-export const plans=[[720,400,360],[580,270],[640,450]].map((flow,node)=>{
+export const plans=[[720,400,360],[580,270],[640,450],...Array.from({length:10},(_,i)=>i===0||i===1?[700,380]:[530,460])].map((flow,node)=>{
  const times=flow.map((q,i)=>{
   const runs=paths.flatMap(p=>p.g.filter(([n,k])=>n===node&&k===i).map(a=>(a[3]-a[2]+2*half)/p.s))
   return [Math.max(10,Math.ceil(49*q/flow.reduce((a,b)=>a+b))),3,Math.max(2,Math.ceil(Math.max(...runs))-2)]
@@ -59,7 +59,7 @@ export function network(){
   for(let i=0;i<paths.length;i++){
    const p=paths[i],q=queues[i]
    if(tick>=next[i]&&(!q.length||q.at(-1).s>16)){
-    add(i,0);next[i]=tick+(i<4?132:i<8?251:i<12?124:165)+serial*7%48
+    add(i,0);next[i]=tick+(i<4?132:i<8?251:i<12?124:i<16?165:i<18?118:160)+serial*7%48
    }
    let leader
    for(const c of q){

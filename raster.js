@@ -1,5 +1,5 @@
-import {ground,relief,loadGround,slopeScene} from './terrain.js?v=8'
-import {traffic} from './traffic.js?v=8'
+import {ground,relief,loadGround,slopeScene} from './terrain.js?v=9'
+import {traffic} from './traffic.js?v=9'
 // Canvas fallback for browsers without WebGL. Uses identical indexed triangles and camera.
 export function software(canvas,parts,trees,colors,T){
  const ctx=canvas.getContext('2d',{alpha:false})
@@ -78,7 +78,7 @@ export function software(canvas,parts,trees,colors,T){
  }
  for(let j=0;j<670;j++){
   let a=rand()*6.283,r=1020+rand()*850,h=18+rand()**3*92
-  let zz=r*sin(a),xx=r*cos(a);if(xx>-180&&zz>-235)zz+=3270;stamp(2000+floor(a*4),box,xx,ground(xx,zz)+h/2,zz,45,h,48,0xb0c2ce)
+  let zz=r*sin(a),xx=r*cos(a);if(xx>-180&&zz>-235)zz+=3270;if(zz>2600&&zz<4010&&xx>-1100&&xx<1550)zz+=1700;stamp(2000+floor(a*4),box,xx,ground(xx,zz)+h/2,zz,45,h,48,0xb0c2ce)
  }
  for(let [k,[v,f,c]] of groups)batch(new Float32Array(v),new Uint32Array(f),c,-1,1)
  groups.clear()
@@ -191,7 +191,7 @@ export function software(canvas,parts,trees,colors,T){
    let best=still&&performance.now()-stopped>160
    if(still&&!best)return
    if(high!==!!best){high=!!best;alloc()}
-   cam=last={...current};focal=.5*H/Math.tan((cam.fov||(innerWidth<innerHeight?54:44))*Math.PI/360);sa=sin(cam.a);ca=cos(cam.a);se=sin(cam.e);ce=cos(cam.e);fade=wide?min(1.05e-7,.25/(cam.y*cam.y)):9e-7
+   cam=last={...current};focal=.5*H/Math.tan((cam.fov||(innerWidth<innerHeight?54:44))*Math.PI/360);sa=sin(cam.a);ca=cos(cam.a);se=sin(cam.e);ce=cos(cam.e);fade=wide||cam.y>750?min(1.05e-7,.25/(cam.y*cam.y)):9e-7
    Z.fill(0);ids.fill(0);horizon()
    for(const b of batches)if(b.group!==cam.facade||!cam.facade)draw(b)
    if(!relief)shadows()

@@ -8,7 +8,7 @@ Central Taiwan Science Park MAP
 ## 操作
 
 - 2D 地圖可拖曳、雙指縮放、點選建築與地標。
-- 3D 探索用左鍵旋轉，右鍵或雙指平移，滾輪縮放。選取建物可換景，開始導覽會依序環繞二十四站。取景框可回到全區。
+- 3D 探索用左鍵旋轉，右鍵或雙指平移，滾輪縮放。選取建物可換景，開始導覽會依序環繞三十站。取景框可回到全區。
 - 自由飛行用 WASD 或方向鍵移動，Q、E 升降，Shift 加速，拖曳轉向，Esc 退出。觸控裝置使用搖桿與升降按鈕。
 
 ## 專案
@@ -31,8 +31,8 @@ Central Taiwan Science Park MAP
 
 沿東大路由中科路往臺灣大道延伸，納入福順路沿線、福科路、國安一路與榮總。範圍依街廓與地標裁切。家樂福西屯店保留舊招牌。地標模型呈現外觀，部分樓高、立面細節、顏色和棟距由公開影像推估，非工程測量或即時街景。部分空白街區有推估補景。各站網址可直接分享。
 
-- `streets8.json` 為西屯路網、綠地、建物平面和估計高度的衍生資料，依 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供，© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。座標原點基準為經緯度 120.61245、24.21016 對應圖面 (75, −44)，東向與北向公尺位移分別投影至 (0.95394, −0.30) 與 (−0.30, −0.95394)。
-- `xitun8.bin` 與 Blender 延伸版使用同一份幾何。圖層 25 至 30 依列表順序為六個地標，100 起為道路，300 起為地景，500 起為周邊簡模。
+- `streets9.json` 為西屯路網、綠地、建物平面和估計高度的衍生資料，依 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供，© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。座標原點基準為經緯度 120.61245、24.21016 對應圖面 (75, −44)，東向與北向公尺位移分別投影至 (0.95394, −0.30) 與 (−0.30, −0.95394)。
+- `xitun9.bin` 與 Blender 延伸版使用同一份幾何。圖層 25 至 30 依列表順序為六個地標，100 起為道路，300 起為地景，500 起為周邊簡模。
 - 外觀參考包含 [國聚建設](https://www.guo-ju.com.tw/achievement)、[康寧廠房](https://www.behance.net/gallery/245294943/Corning-Taiwan-Taichung-Plant-) 與 [米平方商場](https://minarc.com.tw/project/米平方商場/)、[臺中榮總](https://www.vghtc.gov.tw/)。
 
 ## 立面校正 V4
@@ -53,7 +53,7 @@ Central Taiwan Science Park MAP
 
 參考[國安好宅](https://www.reiju.com.tw/product/detail/79)、[太子雲世紀](https://www.prince.com.tw/classic-projects/case/taichung-taizi-yun-century-monet.html)、[福科國中配置](https://school.tc.edu.tw/open-message/193650/get-file/6784633fde37cb2db22db23b)、[福科空拍](https://n.sfs.tw/content/index/10434)、[附小配置](https://www.estu.tc.edu.tw/estu-about-dorm)及[水堀頭公園](https://filmtaichung.org.tw/scenesContent/490)。校舍依圖資及照片估算高度、立面與連廊。附中共用設施與附小分開，未含東海大學全部院系。社宅後期施工量體只表達用地範圍。
 
-路線與道路資料 lanes.js、streets8.json © OpenStreetMap contributors，ODbL 1.0。16 條路線使用靠右行駛、獨立進出車道與保護時相。依假設到車量分配綠燈時間，另按穿越距離與速度估算清空時間，上一相位車輛未離開時延長全紅。顯示的是模擬秒數，未取得現場號誌計畫。只模擬指定路線一般小客車，不涉及行人、機車或全區即時交通。於 Node.js 24 執行 `node traffic.test.mjs` 可重跑一小時的 20 Hz 矩形車身分離軸和號誌測試。
+路線與道路資料 lanes.js、streets9.json © OpenStreetMap contributors，ODbL 1.0。16 條路線使用靠右行駛、獨立進出車道與保護時相。依假設到車量分配綠燈時間，另按穿越距離與速度估算清空時間，上一相位車輛未離開時延長全紅。顯示的是模擬秒數，未取得現場號誌計畫。只模擬指定路線一般小客車，不涉及行人、機車或全區即時交通。於 Node.js 24 執行 `node traffic.test.mjs` 可重跑一小時的 20 Hz 矩形車身分離軸和號誌測試。
 
 
 ## V6 大肚山地形預覽
@@ -62,7 +62,7 @@ Central Taiwan Science Park MAP
 
 來源為 [Copernicus GLO-30](https://registry.opendata.aws/copernicus-dem/) N24 E120 的 1 弧秒地表高程，約 30 公尺，原始資料含建物與植被。使用局部低分位、平滑、主要基地整平及坡度過渡後，內插為 10 公尺渲染網格。沿途高程與路面坡度為近似值，不代表實際測量或道路設計。地形模式使用與平地相同的路線、號誌模擬與建物資料，依高程網格對齊地面並調整車輛俯仰。尚未依地籍、擋土牆、橋梁或屋址逐一校核。
 
-dadu8.bin 為 431 × 521、步距 10 公尺的局部高程網格。起點 (−1300, −1300)，每列先沿 X 遞增，再沿 Z 遞增。以公分為單位，每列由 15000 開始累加小端有號 16 位元差分，gzip 壓縮。執行 `node terrain.test.mjs` 可檢查路線採樣與最大坡度。
+dadu9.bin 為 431 × 521、步距 10 公尺的局部高程網格。起點 (−1300, −1300)，每列先沿 X 遞增，再沿 Z 遞增。以公分為單位，每列由 15000 開始累加小端有號 16 位元差分，gzip 壓縮。執行 `node terrain.test.mjs` 可檢查路線採樣與最大坡度。
 
 Contains modified Copernicus DEM data (2021). © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2021 provided under COPERNICUS by the European Union and ESA, all rights reserved.
 
@@ -77,7 +77,7 @@ Contains modified Copernicus DEM data (2021). © DLR e.V. 2010–2014 and © Air
 
 ## V8 · 福科國中與五處地標
 
-福科國中依[校園位置示意圖](https://school.tc.edu.tw/open-message/193650/get-file/6784633fde37cb2db22db23b)與[校園空拍](https://n.sfs.tw/uploads/content/16/161215153696/a74b76436cd62dc0b6a20931896a1a98.jpg)重新配置。國安國小參考[教育局校園圖](https://www.tc.edu.tw/page/d61c396e-63a3-4286-ac38-9874ac4092fe/school-content?id=712)。其餘參考[麗喆雙語中小學](https://www.ritz-academy.org/)、[中科管理局](https://www.ctsp.gov.tw/)、[國安二號公園步道](https://www.tripadvisor.fr/Attraction_Review-g13808534-d20063425-Reviews-Guo_an_No_2_Park-Xitun_Taichung.html)及國土測繪中心正射影像圖進行位置與量體比對，外部圖片不打包。圖資衍生自 © OpenStreetMap contributors，依 [ODbL](https://www.openstreetmap.org/copyright) 提供 streets8.json。
+福科國中依[校園位置示意圖](https://school.tc.edu.tw/open-message/193650/get-file/6784633fde37cb2db22db23b)與[校園空拍](https://n.sfs.tw/uploads/content/16/161215153696/a74b76436cd62dc0b6a20931896a1a98.jpg)重新配置。國安國小參考[教育局校園圖](https://www.tc.edu.tw/page/d61c396e-63a3-4286-ac38-9874ac4092fe/school-content?id=712)。其餘參考[麗喆雙語中小學](https://www.ritz-academy.org/)、[中科管理局](https://www.ctsp.gov.tw/)、[國安二號公園步道](https://www.tripadvisor.fr/Attraction_Review-g13808534-d20063425-Reviews-Guo_an_No_2_Park-Xitun_Taichung.html)及國土測繪中心正射影像圖進行位置與量體比對，外部圖片不打包。圖資衍生自 © OpenStreetMap contributors，依 [ODbL](https://www.openstreetmap.org/copyright) 提供 streets9.json。
 
 建物為外觀導覽模型。全聯依福科路 562、570 號一帶的雙棟屋頂配置，招牌、門窗、店面分界為示意。部分校舍層高、屋頂、步道、景觀配置和建築顏色推估自不同年份資料。地形以 V6 高程網格為基礎，在六處基地整平並與周圍地形漸變，並非工程測量值。保留原版本於 Git 歷史。
 
@@ -92,3 +92,24 @@ Contains modified Copernicus DEM data (2021). © DLR e.V. 2010–2014 and © Air
 - [麗喆雙語中小學](https://pc007ya.github.io/CTSP/?place=ritz&terrain=1)　全校、校門、教學樓、田徑場、草坪、屋頂
 
 - [中部科學園區管理局](https://pc007ya.github.io/CTSP/?place=ctsp-admin&terrain=1)　雙塔、正門、局名牌、全區、綠屋頂、紅環
+
+## V9 · 東海大學、國安二路與西屯路三段
+
+沿線採用 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 的道路、圍牆、建築與校地輪廓，streets9.json、lanes.js 依 ODbL 1.0 開放。參考[東海校園圖](https://exam2.thu.edu.tw/EXAM/download_doc_33/115_regulations.pdf)、[馬場介紹](https://www.dcard.tw/f/thu/p/241780886)、[牧場與乳品小棧](https://taiwan17go.com/tunghaidairy/)和國土測繪中心正射影像。實景照片未打包。
+
+地圖為外觀導覽。校園依圖資配置，牆面、校舍高度、教堂曲率、入口細節與動物為近似表現。店面以沿街建物為基準，空缺區依影像街廓補繪推估量體，不保證每一間商店或每棟建築均符合現況。西屯路三段僅涵蓋本圖範圍。
+西屯區道路先合併再依高程三角網分割。標線直接分割路面，沿線兩向靠右行駛。24 條模擬路徑與 13 組分相號誌採假設流量，不等於即時車流或路口實際秒數。按號誌暫停，重按恢復。舊版 194eb87 保存於 Git 歷史。
+
+- [東海大學](https://pc007ya.github.io/CTSP/?terrain=1&place=thu)　正門、校名牆、側門、全校、第二校門、約農路
+
+- [東海大學牧場](https://pc007ya.github.io/CTSP/?terrain=1&place=thu-farm)　牛舍群、牛棚、乳品小棧、放牧場、牛群、欄舍
+
+- [東海大學馬場](https://pc007ya.github.io/CTSP/?terrain=1&place=thu-horse)　全景、白欄、馬房、東海湖、障礙、力行路
+
+- [路思義教堂](https://pc007ya.github.io/CTSP/?terrain=1&place=luce)　教堂、草坪、十字架、文理大道、鐘塔、教學區
+
+- [西屯路三段](https://pc007ya.github.io/CTSP/?terrain=1&place=xitun3)　玉門路、街景、福林路、東大路、沿街商店、東段
+
+- [國安二路](https://pc007ya.github.io/CTSP/?terrain=1&place=guoan2)　玉門路、街景、國安國小、福林路、住宅區、國安好宅
+
+執行 `node check9.mjs` 驗證導覽與軟體繪圖，`node terrain.test.mjs` 檢查車道坡度，`node traffic.test.mjs` 以每秒 20 次取樣進行一小時的車體與號誌檢查。

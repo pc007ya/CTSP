@@ -1,5 +1,17 @@
+import {routes} from './lanes.js?v=9'
 import {network,plans} from './traffic.js'
 import assert from 'node:assert/strict'
+assert.equal(routes.length,24)
+assert.equal(plans.length,13)
+for(const [path,speed,signals] of routes){
+ let prev=0
+ const length=path.slice(1).reduce((sum,[x,z],i)=>sum+Math.hypot(x-path[i][0],z-path[i][1]),0)
+ for(const [node,phase,start,end] of signals){
+  assert(plans[node].times[phase])
+  assert(start>prev+2.27 && start<end && end<length, 'stop line outside available approach')
+  prev=end
+ }
+}
 const net=network()
 const issues={}
 let pairs=0,count=0,max=0,min=1000

@@ -25,15 +25,15 @@ export async function start(canvas,bytes){
   return c
  })
 
- const parts=segments.map(([layer,n,f,scale])=>({layer,n,f,scale,v:delta(n*3,n),indices:delta(f*3,f*3),m:take(f)}))
+ const parts=segments.map(([layer,n,f,scale])=>({layer,n,f,scale,v:delta(n*3,n),indices:delta(f*3,f*3),m:extra?new Uint16Array(take(2*f).slice().buffer):take(f)}))
  return {parts,colors,trees}
  }
- const [old,district]=await Promise.all(['park.bin','south.bin'].map(async(file,i)=>decode(bytes?bytes[i]:await (await fetch(new URL(file,location.href))).arrayBuffer(),i)))
+ const [old,district]=await Promise.all(['park.bin','xitun4.bin'].map(async(file,i)=>decode(bytes?bytes[i]:await (await fetch(new URL(file,location.href))).arrayBuffer(),i)))
  for(const part of district.parts)for(let i=0;i<part.m.length;i++)part.m[i]+=old.colors.length
  const parts=old.parts.concat(district.parts),colors=old.colors.concat(district.colors),trees=old.trees.filter(([x,z])=>!(x>660||z>625&&x>0)).concat(district.trees)
  const gl=canvas.getContext('webgl2',{antialias:true,powerPreference:'high-performance',alpha:true})
  if(!gl){
-  const {software}=await import('./raster.js?v=3')
+  const {software}=await import('./raster.js?v=4')
   return software(canvas,parts,trees,colors,T)
  }
  const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true,powerPreference:'high-performance',alpha:true})
@@ -51,6 +51,7 @@ export async function start(canvas,bytes){
  Object.assign(sun.shadow.camera,{left:-575,right:575,top:575,bottom:-575,near:1,far:1750})
  sun.shadow.camera.updateProjectionMatrix()
  sun.shadow.normalBias=.16;sun.shadow.bias=-.00012
+ const neighbors={}
  const clickable=[],material=new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide})
  for(let {layer,n,f,scale,v,indices,m} of parts){
   let xyz=new Float32Array(f*9),col=new Uint8Array(f*9)
@@ -63,6 +64,7 @@ export async function start(canvas,bytes){
   geo.setAttribute('position',new T.BufferAttribute(xyz,3));geo.setAttribute('color',new T.BufferAttribute(col,3,true))
   geo.computeVertexNormals();geo.computeBoundingBox()
   let mesh=new T.Mesh(geo,material)
+  if(layer===799||layer===798)neighbors[layer-791]=mesh
   mesh.castShadow=![4,5,10].includes(layer);mesh.receiveShadow=true
   mesh.userData.poi=({1:0,2:0,3:1,7:3,17:3,8:2,18:2,9:4,25:5,26:6,27:7,28:8,29:9,30:10})[layer]
   if(mesh.userData.poi!==undefined)clickable.push(mesh)
@@ -127,12 +129,14 @@ export async function start(canvas,bytes){
  return {
   resize(w,h){renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.6:1.4));renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?54:44;camera.updateProjectionMatrix()},
   render(cam,t,wide){
+   for(const [id,node] of Object.entries(neighbors))if(node.visible===(cam.facade===+id)){node.visible=cam.facade!==+id;renderer.shadowMap.needsUpdate=true}
    if(Math.hypot(cam.x-sun.target.position.x,cam.z-sun.target.position.z)>410){
     sun.target.position.set(Math.round(cam.x/320)*320,0,Math.round(cam.z/320)*320)
     sun.target.updateMatrixWorld()
     sun.position.copy(sun.target.position).add(new T.Vector3(390,610,175))
     renderer.shadowMap.needsUpdate=true
    }
+   let fov=cam.fov||(innerWidth<innerHeight?54:44);if(fov!==camera.fov){camera.fov=fov;camera.updateProjectionMatrix()}
    camera.position.set(cam.x,cam.y,cam.z);camera.rotation.order='YXZ';camera.rotation.set(-cam.e,cam.a,0)
    scene.fog.density=wide?Math.min(.00046,.53/cam.y):.00091
    sky.position.copy(camera.position)

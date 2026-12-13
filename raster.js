@@ -33,7 +33,7 @@ export function software(canvas,parts,trees,colors,T){
   for(let i=0;i<n;i++){coords[3*i]=v[i]/scale;coords[3*i+1]=v[i+n]/scale;coords[3*i+2]=v[i+n*2]/scale}
   for(let i=0;i<f;i++)cols[i]=palette[m[i]]
   let id=({1:0,2:0,3:1,7:3,17:3,8:2,18:2,9:4,25:5,26:6,27:7,28:8,29:9,30:10})[layer]
-  batch(coords,indices,cols,id)
+  batch(coords,indices,cols,id,layer===799||layer===798?layer-791:0)
   if(id!==undefined)for(let i=0;i<coords.length;i+=12){
    let x=coords[i],y=coords[i+1],z=coords[i+2]
    if(y>2)for(let h=0;h<y;h+=3)cast(x-h*.65,z-h*.29,2)
@@ -164,15 +164,15 @@ export function software(canvas,parts,trees,colors,T){
  return {
   resize(){last=null;high=false;alloc()},
   render(current,time,wide){
-   let still=last&&['x','y','z','a','e'].every(k=>last[k]===current[k])
+   let still=last&&['x','y','z','a','e','facade','fov'].every(k=>last[k]===current[k])
    if(still&&high)return
    if(!still)stopped=performance.now()
    let best=still&&performance.now()-stopped>160
    if(still&&!best)return
    if(high!==!!best){high=!!best;alloc()}
-   cam=last={...current};sa=sin(cam.a);ca=cos(cam.a);se=sin(cam.e);ce=cos(cam.e);fade=wide?min(1.05e-7,.25/(cam.y*cam.y)):9e-7
+   cam=last={...current};focal=.5*H/Math.tan((cam.fov||(innerWidth<innerHeight?54:44))*Math.PI/360);sa=sin(cam.a);ca=cos(cam.a);se=sin(cam.e);ce=cos(cam.e);fade=wide?min(1.05e-7,.25/(cam.y*cam.y)):9e-7
    Z.fill(0);ids.fill(0);horizon()
-   for(const b of batches)draw(b)
+   for(const b of batches)if(b.group!==cam.facade||!cam.facade)draw(b)
    shadows();ctx.putImageData(img,0,0)
   },
   pick(x,y){return ids[floor(x*W/innerWidth)+W*floor(y*H/innerHeight)]-1},

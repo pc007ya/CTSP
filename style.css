@@ -96,3 +96,18 @@ nav svg{width:18px!important}.tools{gap:8px}
 #modal button{padding:10px 11px}
 #modal button:not(.current):hover{background:#f1f5fc}
 @media(max-width:450px){#category{font-size:12px;letter-spacing:.2px}#modal h2{font-size:17px}}
+
+#shots{margin-top:12px}
+.views{display:flex;gap:4px;border-radius:11px;background:#eef2fa;padding:4px}
+.views button{flex:1;font-size:13px;color:#415570;border-radius:8px;height:32px}
+.views button[aria-pressed=true]{background:#fff;box-shadow:0 1px 5px #27385922;color:var(--blue)}
+#omitted{font-size:11px;font-weight:500;color:#606f82;margin:5px 0 0}
+#shots:not([hidden])+.action{margin-top:10px}
+@media(max-width:750px){
+ #card:has(#shots:not([hidden])) #description{display:none}
+ #shots{margin-top:5px}
+ .views button{height:28px}
+ body.orbit:has(#shots:not([hidden])) #controls{bottom:calc(254px + env(safe-area-inset-bottom))}
+}
+@media(max-height:650px){body.orbit:has(#shots:not([hidden])) #controls{top:135px;bottom:auto;gap:4px}.orbit:has(#shots:not([hidden])) #compass{display:none}}
+@media(max-height:530px){body.orbit:has(#shots:not([hidden])) #controls{top:84px}.views button{font-size:12px}#card:has(#shots:not([hidden])){width:300px}}

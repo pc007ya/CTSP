@@ -31,6 +31,16 @@ Central Taiwan Science Park MAP
 
 沿東大路由中科路往臺灣大道延伸，納入福順路沿線、福科路、國安一路與榮總。範圍依街廓與地標裁切。家樂福西屯店保留舊招牌。地標模型呈現外觀，部分樓高、立面細節、顏色和棟距由公開影像推估，非工程測量或即時街景。部分空白街區有推估補景。各站網址可直接分享。
 
-- `streets.json` 為西屯路網、綠地、建物平面和估計高度的衍生資料，依 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供，© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。座標原點基準為經緯度 120.61245、24.21016 對應圖面 (75, −44)，東向與北向公尺位移分別投影至 (0.95394, −0.30) 與 (−0.30, −0.95394)。
-- `south.bin` 與 Blender 延伸版使用同一份幾何。圖層 25 至 30 依列表順序為六個地標，100 起為道路，300 起為地景，500 起為周邊簡模。
+- `streets4.json` 為西屯路網、綠地、建物平面和估計高度的衍生資料，依 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供，© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。座標原點基準為經緯度 120.61245、24.21016 對應圖面 (75, −44)，東向與北向公尺位移分別投影至 (0.95394, −0.30) 與 (−0.30, −0.95394)。
+- `xitun4.bin` 與 Blender 延伸版使用同一份幾何。圖層 25 至 30 依列表順序為六個地標，100 起為道路，300 起為地景，500 起為周邊簡模。
 - 外觀參考包含 [國聚建設](https://www.guo-ju.com.tw/achievement)、[康寧廠房](https://www.behance.net/gallery/245294943/Corning-Taiwan-Taichung-Plant-) 與 [米平方商場](https://minarc.com.tw/project/米平方商場/)、[臺中榮總](https://www.vghtc.gov.tw/)。
+
+## 立面校正 V4
+
+[康寧東面入口](https://pc007ya.github.io/CTSP/?place=corning&view=door) · [之赫福順路仰視](https://pc007ya.github.io/CTSP/?place=he&view=street) · [之悅 526 巷仰視](https://pc007ya.github.io/CTSP/?place=yue&view=street)
+
+康寧東向入口已移到廠區山下側。圖面以東大路為軸，依本地座標換算，門扇法向為 (0.95394, −0.30)。正面視角可看銀灰窗帶、藍玻璃梯塔及圓柱雨棚。參考 [康寧台灣](https://www.corning.com/tw/zh_tw/about-us/company-profile/corning-in-taiwan.html) 和 [台中廠外觀攝影](https://www.behance.net/gallery/245294943/Corning-Taiwan-Taichung-Plant-)。
+
+[國聚之赫實景與配置](https://www.dajuteam.com.tw/tw/about/guo-ju-zhi-he) 呈現福順路折面玻璃、白色挑空框架及橘色直條。[國聚之悅實景與街廓圖](https://www.dajuteam.com.tw/tw/about/guo-ju-zhi-yue) 及 [建商實績](https://www.guo-ju.com.tw/achievement) 用於區分 526 巷西側之悅 A、B 棟與東側之幸，以及比對交錯陽台、金屬格柵和入口雨棚。本站使用自行繪製的網格，未附載第三方攝影。
+
+國聚兩案的正立面特寫暫隱正前方的簡模。街道仰視、入口、街景與飛行保留兩側建築。門牌石、植栽、窗材與屋頂細節均為視覺重建。V4 擴充材質數，西屯路網與建物層使用獨立檔名，材質索引改用 16 位元。舊版保留快取相容性。

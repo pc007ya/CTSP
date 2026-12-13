@@ -6,10 +6,10 @@ export const points=[
  {name:'台積電十五 A 廠',short:'台積電 15A',kind:'半導體',icon:'chip',x:308,z:-305,y:46,r:555,a:-.86,e:.47,copy:'從中科路口望向科雅六路，兩座淺灰廠房前後錯開。轉動視角，看看辦公棟如何沿街角轉彎。'},
  {name:'友達光電台中廠',short:'友達光電',kind:'光電產業',icon:'screen',x:318,z:209,y:34,r:589,a:-2.36,e:.6,copy:'東大路另一側是友達光電。這片街廓以簡化量體呈現，從空中可以比較面板廠與總部的建築尺度。'}
 ,
- {name:'台灣康寧台中廠',short:'台灣康寧',kind:'顯示玻璃',icon:'factory',x:551,z:956,y:31,r:294,a:-1.09,e:.26,copy:'科園路 1 號。沿著銀灰色辦公棟飛行，可以看見長條窗帶、藍色玻璃樓梯間和後方平行排列的廠房。'},
+ {name:'台灣康寧台中廠',short:'台灣康寧',kind:'顯示玻璃',icon:'factory',x:901,z:991,y:40,r:315,a:1.62,e:.074,copy:'科園路 1 號。從山下往西看，東側大門外有三支旗桿。圓柱托起長雨棚，左側是玻璃梯塔，右上方有 CORNING 字樣。'},
  {name:'米平方商場',short:'米平方',kind:'商業空間',icon:'shop',x:624,z:1873,y:17,r:69,a:-.29,e:.46,copy:'國安一路與玉門路口。從紅色 M 進入開放中庭，兩側的玻璃立面、露台與連橋圍出一座戶外客廳。'},
- {name:'國聚之赫',kind:'住宅建築',icon:'tower',x:1022,z:2491,y:55,r:128,a:-.34,e:.32,copy:'福順路 566 號。兩棟 15 層住宅以入口雨棚相連，深色牆面配上白色直框，轉角陽台逐層堆疊。'},
- {name:'國聚之悅',kind:'住宅建築',icon:'tower',x:1129,z:2316,y:52,r:148,a:.32,e:.385,copy:'福科路 526 巷。四座 14 層住宅圍繞中庭，陽台深淺交錯。拉高視角可以看見樓棟間的綠地。'},
+ {name:'國聚之赫',kind:'住宅建築',icon:'tower',x:1022,z:2496,y:55,r:104,a:.288,e:-.088,copy:'福順路 566、568 號。兩道白框沿著折面玻璃上升，銅橘色直條在不同樓層交錯。從側面看，屋頂白框延伸成挑空構架。'},
+ {name:'國聚之悅',kind:'住宅建築',icon:'tower',x:1111,z:2314,y:51,r:101,a:1.57,e:-.089,copy:'福科路 526 巷 1、3 號。巷子西側的 A、B 棟以折線飾帶、格柵陽台和開放屋冠相互呼應。弧形雨棚下是社區入口。'},
  {name:'家樂福西屯店',short:'家樂福',kind:'量販商場',icon:'shop',x:1175,z:2634,y:25,r:137,a:.36,e:.265,copy:'臺灣大道四段 1086 號，現為萬家福量販。模型保留家樂福時期的街角招牌、紅色雨棚與大型廣告牆。'},
  {name:'臺中榮民總醫院',short:'臺中榮總',kind:'醫療院區',icon:'hospital',x:131,z:2994,y:36,r:209,a:.84,e:.28,copy:'臺灣大道四段 1650 號。從主入口看門診大樓的弧形轉角，再升高視角，沿著空橋看向後方醫療大樓。'}
 
@@ -25,7 +25,7 @@ export const footprints=[
 let layers=[],buildingGrid=new Map()
 const cell=(x,z)=>Math.floor(x/80)+100*Math.floor(z/80)
 export async function loadDistrict(){
- const response=await fetch('./streets.json')
+ const response=await fetch('./streets4.json')
  if(!response.ok)throw new Error('District data unavailable')
  const {roads,lots,green,landmarks}=await response.json()
  const group=(color,width=0,id=-1)=>{
@@ -76,7 +76,7 @@ export function locate(x,z){
  // The entrance plazas and courtyards also belong to their complexes.
  for(let i of [6,7,8]){
   const p=points[i]
-  if(Math.abs(x-p.x)<(i===8?20:12)&&Math.abs(z-p.z)<(i===8?25:15))return i
+  if(Math.abs(x-p.x)<(i===8?22:12)&&Math.abs(z-p.z)<(i===8?16:15))return i
  }
  return -1
 }
@@ -106,7 +106,7 @@ function district(ctx,id,mini,s){
 const streetNames=[
  [91,1520,'東大路一段',-1.52],[84,2280,'東大路一段',-1.56],[440,654,'科園路'],[423,1892,'國安一路',.125],[753,2059,'西屯路三段',.13],
  [740,2433,'福科路',-.215],[750,2565,'福順路',-.215],[1470,2592,'福順路',.155],[469,2886,'臺灣大道四段',-.57],[1430,2771,'臺灣大道四段',.18],
- [1074,2225,'福林路',-1.49],[1450,-69,'中科路',-.05],[577,1742,'玉門路',-1.49]
+ [1136,2342,'福科路526巷',-1.52],[1074,2225,'福林路',-1.49],[1450,-69,'中科路',-.05],[577,1742,'玉門路',-1.49]
 ]
 
 export function drawMap(ctx,w,h,cx,cz,s,id,mini=false,cam=null){

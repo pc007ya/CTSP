@@ -1,6 +1,6 @@
 import {readFileSync as read} from 'node:fs'
 import {strict as assert} from 'node:assert'
-const {points,locate,drawMap,loadDistrict,clearance}=await import('./atlas.js?v=14')
+const {points,locate,drawMap,loadDistrict,clearance}=await import('./atlas.js?v=15')
 const slugs=['fuke','pxmart','guoan-es','guoan-park2','ritz','ctsp-admin',"thu", "thu-farm", "thu-horse", "luce", "xitun3", "guoan2"]
 let params='?terrain=1&place=fuke'
 globalThis.innerWidth=390;globalThis.innerHeight=844;globalThis.devicePixelRatio=1
@@ -23,13 +23,13 @@ globalThis.document={querySelector:el,querySelectorAll:sel=>sel==='[data-shot]'?
 globalThis.fetch=async path=>new Response(read(new URL(path,location).pathname.split('/').pop()))
 let errors=[]
 console.error=(e)=>{errors.push(e);console.log(e)}
-await import('./app.js?v=14')
+await import('./app.js?v=15')
 for(let i=0;i<300&&!ticks;i++)await new Promise(r=>setTimeout(r,25))
 assert.equal(errors.length,0)
 ticks(190)
 let canvas=el('#world')
 assert(canvas.pixels?.length)
-assert.equal(points.length,49)
+assert.equal(points.length,54)
 assert(!el('#shots').hidden)
 let tm=210
 for(let i=13;i<=29;i++){
@@ -49,7 +49,7 @@ for(let i=13;i<=29;i++){
  }
  el('#next').onclick()
 }
-for(const [index,slug] of ["guoan1","rulai","dubai","hyatt","blueocean","tianhan","xitun-shops","yumen-parking","fushun","guankuo","leader","noble","yongfu","fuke-north","fuke-south","fuke-east","fulin-park","fuke-lanes","shuitou"].entries()){
+for(const [index,slug] of ["guoan1","rulai","dubai","hyatt","blueocean","tianhan","xitun-shops","yumen-parking","fushun","guankuo","leader","noble","yongfu","fuke-north","fuke-south","fuke-east","fulin-park","fuke-lanes","shuitou","garden","park-estate","village","yongfu-cross","fuan-bridge"].entries()){
  assert.equal(location.searchParams.get('place'),slug)
  assert.equal(el('#name').textContent,points[30+index].name)
  for(const b of shots.filter(b=>!b.hidden)){b.onclick();assert.equal(b['aria-pressed'],true)}
@@ -68,7 +68,7 @@ for(let [id,x,z] of [[13,1021,2117],[19,1018,2348],[20,135,1787],[21,641,2016],[
  assert.equal(locate(x,z),id)
  assert(Number.isFinite(clearance(x,z)))
 }
-for(const [i,list] of Object.entries(JSON.parse(read('streets14.json')).landmarks)){
+for(const [i,list] of Object.entries(JSON.parse(read('streets15.json')).landmarks)){
  if(+i<31||+i===37)continue
  for(const [poly] of list){
   let hit=false

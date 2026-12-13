@@ -1,5 +1,5 @@
-import {ground,relief,loadGround,slopeScene} from './terrain.js?v=14'
-import {routes,lamps} from './lanes.js?v=9'
+import {ground,relief,loadGround,slopeScene} from './terrain.js?v=15'
+import {routes,lamps} from './lanes.js?v=15'
 // Fixed-step, one queue per path. Each movement has its own receiving lane.
 const dt=.05, half=2.27, gap=2*half+2.1
 const paths=routes.map(([v,s,g,h])=>{
@@ -14,7 +14,7 @@ const paths=routes.map(([v,s,g,h])=>{
  return {d:d.at(-1),s,g,h,at}
 })
 // Estimated arrivals per hour, protected phases and distance-dependent clearance.
-export const plans=[[720,400,360],[580,270],[640,450],...Array.from({length:10},(_,i)=>i===0||i===1?[700,380]:[530,460])].map((flow,node)=>{
+export const plans=[[720,400,360],[580,270],[640,450],...Array.from({length:14},(_,i)=>i===0||i===1?[700,380]:[530,460])].map((flow,node)=>{
  const times=flow.map((q,i)=>{
   const runs=paths.flatMap(p=>p.g.filter(([n,k])=>n===node&&k===i).map(a=>(a[3]-a[2]+2*half)/p.s))
   return [Math.max(10,Math.ceil(49*q/flow.reduce((a,b)=>a+b))),3,Math.max(2,Math.ceil(Math.max(...runs))-2)]
@@ -128,7 +128,7 @@ export function traffic(cam,emit){
   const box=(i,j,h,w,t,d,col)=>emit(x+dx*i-dz*j,y+h+ground(x,z),z+dz*i+dx*j,w,t,d,col,Math.PI/2-a)
   box(1,0,6.06,2.03,.84,.51,0x202934)
   box(1,0,6.91,.13,1,.13,0x49525b)
-  const normal=n===0?(Math.abs(dx)>.7?18-Math.abs(z+40):16.5-Math.abs(x-75)):7.64-((n===1&&k===1&&dx<-.6)?4.78:2.02)
+  const normal=n>=13&&k===1?(n===14?1.96:2.57):n===0?(Math.abs(dx)>.7?18-Math.abs(z+40):16.5-Math.abs(x-75)):7.64-((n===1&&k===1&&dx<-.6)?4.78:2.02)
   box(1,(normal-1.7)/2,7.4,normal+1.7,.18,.18,0x49525b)
   box(1,normal,3.7,.19,7.4,.19,0x596574)
   for(let r=0;r<3;r++)box(.704,(r-1)*.61,6.06,.49,.49,.13,r===state?[0x13ff90,0xffc824,0xff2317][r]:0x3a4441)

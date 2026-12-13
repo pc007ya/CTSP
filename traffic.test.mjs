@@ -1,8 +1,8 @@
-import {routes} from './lanes.js?v=9'
+import {routes} from './lanes.js?v=15'
 import {network,plans} from './traffic.js'
 import assert from 'node:assert/strict'
-assert.equal(routes.length,24)
-assert.equal(plans.length,13)
+assert.equal(routes.length,32)
+assert.equal(plans.length,17)
 for(const [path,speed,signals] of routes){
  let prev=0
  const length=path.slice(1).reduce((sum,[x,z],i)=>sum+Math.hypot(x-path[i][0],z-path[i][1]),0)

@@ -186,3 +186,20 @@ park11.bin 保留原塔樓和鄰近建物，替換裙樓和探索館兩批模型
 
 V13 保留在 b0269ae。V14 載入 streets14.json 和 xitun14.bin。執行 node check9.mjs、node terrain.test.mjs、node traffic.test.mjs 可檢查地標、視角、高程與車流。
 
+
+## V15 寶輝 VILLAGE 與福科路
+
+[國際莊園](https://pc007ya.github.io/CTSP/?v=15&place=garden&pins=0) · [世紀莊園](https://pc007ya.github.io/CTSP/?v=15&place=park-estate&pins=0) · [雙塔與商場](https://pc007ya.github.io/CTSP/?v=15&place=village&pins=0) · [永福路口](https://pc007ya.github.io/CTSP/?v=15&place=yongfu-cross&pins=0) · [福安路天橋](https://pc007ya.github.io/CTSP/?v=15&place=fuan-bridge&pins=0)
+
+五個地標各有六個鏡位。按問號可打開對應街景。沿線建物、店面與階梯採程序建模，沒有嵌入原始照片。模型用於示意探索。外牆色彩、樓高分配、陽台深度、庭院配置、植栽和橋梁尺寸都含推估，現況可能與拍攝時不同。
+
+| 地段 | 對照資料 |
+| --- | --- |
+| 福科路 377 巷 | [591 國際莊園](https://market.591.com.tw/5970489/overview)、[591 世紀莊園](https://market.591.com.tw/3516234/overview)、[莊園資料](https://www.taichung-residences.com/tw/about/110)及[街景](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=24.1832737,120.6220882&heading=225&pitch=28)。模型分為三棟及兩棟住宅主體，另建低樓層與入口。|
+| 福科路與永福路 | [寶輝 VILLAGE](https://www.paohuei.com/locationmap.html?uuid=paohueivillage)、[THE TOWER 規劃資料](https://www.taichung-residences.com/tw/about/112)和[路口街景](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=24.1840287,120.6206421&heading=52&pitch=20)。雙塔及五層商場使用規劃外觀，並非實測竣工模型。|
+| 福科路與福安路 | [路口街景](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=24.1827535,120.6232168&heading=141&pitch=8)。轉折天橋含三段樓梯、平台、護欄與斜撐。周邊店屋依街廓重複配置。|
+
+延伸福科路雙向車流，增加八條直行路徑及四組模擬號誌。福安路端留出過街時相。車速、流量與時制皆為模擬，未重現所有轉向與實際時刻。建築與橋面採固定高程基準，臨地入口與梯腳逐漸貼合地形。
+
+前版保留於 969f4ec。V15 使用 streets15.json、xitun15.bin 及更新的 lanes.js。執行 node check9.mjs、node terrain.test.mjs、node traffic.test.mjs 可檢查地標、操作、高程與車流。
+

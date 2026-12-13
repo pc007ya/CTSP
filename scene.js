@@ -1,6 +1,6 @@
 import {quality} from './quality.js?v=10'
-import {ground,relief,loadGround,slopeScene} from './terrain.js?v=14'
-import {traffic} from './traffic.js?v=14'
+import {ground,relief,loadGround,slopeScene} from './terrain.js?v=15'
+import {traffic} from './traffic.js?v=15'
 import * as T from './three.js'
 export async function start(canvas,bytes){
  async function decode(packed,extra){
@@ -30,9 +30,9 @@ export async function start(canvas,bytes){
  const parts=segments.map(([layer,n,f,scale])=>({layer,n,f,scale,v:delta(n*3,n),indices:delta(f*3,f*3),m:extra?new Uint16Array(take(2*f).slice().buffer):take(f)}))
  return {parts,colors,trees,glass:extra?-1:palette.findIndex(p=>p[0]==='G06')}
  }
- const [old,district,guoan]=await Promise.all(['park11.bin','xitun91.bin','xitun14.bin'].map(async(file,i)=>decode(bytes?.[i]??await (await fetch(new URL(file,location.href))).arrayBuffer(),i)))
- // V14 reuses the V9 palette prefix and replaces entire affected batches.
- const replaced=new Set([574,575,924,944,945,946,947,948,586,587,598,599])
+ const [old,district,guoan]=await Promise.all(['park11.bin','xitun91.bin','xitun15.bin'].map(async(file,i)=>decode(bytes?.[i]??await (await fetch(new URL(file,location.href))).arrayBuffer(),i)))
+ // V15 reuses the V9 palette prefix and replaces entire affected batches.
+ const replaced=new Set([574,575,924,944,945,946,947,948,586,587,598,599,589,590,602,603])
  district.parts=district.parts.filter(p=>!replaced.has(p.layer)).concat(guoan.parts)
  district.colors=guoan.colors
  district.trees=guoan.trees
@@ -48,7 +48,7 @@ export async function start(canvas,bytes){
  await loadGround();slopeScene(parts,colors,T)
  const gl=canvas.getContext('webgl2',{antialias:true,powerPreference:'high-performance',alpha:true})
  if(!gl){
-  const {software}=await import('./raster.js?v=14')
+  const {software}=await import('./raster.js?v=15')
   return software(canvas,parts,trees,colors,T)
  }
  const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true,powerPreference:'high-performance',alpha:true})

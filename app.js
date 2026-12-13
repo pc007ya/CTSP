@@ -1,15 +1,15 @@
 import {icon} from './icons.js'
-import {points,footprints,drawMap} from './atlas.js'
+import {points,footprints,drawMap} from './atlas.js?v=2'
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,f)=>a+(b-a)*f,lerpAngle=(a,b,t)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t
 const world=$('#world'),plan=$('#plan'),map=plan.getContext('2d'),mini=$('#mini').getContext('2d'),panel=$('#panel'),pad=$('#stick')
 const phone=()=>innerWidth<751&&innerHeight>530
-const narrow=()=>innerHeight/innerWidth
+
 let mode='orbit',selected=0,showPins=true,view,ready=false,flight,seenMinimap=0
 let path=null,touring=false,elapsed=0,time=0,t0=0,dirty=true,alertId,zoom=1,px=0,pz=0,cam={},keys={},joy=[0,0],touches=new Map(),moved=false
 function standard(i){
  let p=points[i],n=phone()
- return {x:p.x,y:p.y*(i===0?.39:.46),z:p.z+(i===0?16:0),a:p.a,e:p.e,r:p.r*(n?(i<2?1.27:1.71):1)}
+ return {x:p.x,y:p.y*(i===0?.39:.46),z:p.z+(i===0?10:0),a:p.a,e:p.e,r:p.r*(n?(i<2?1.27:1.71):1)}
 }
 let o=standard(0)
 function orbitCam(){
@@ -47,7 +47,7 @@ function setMode(next){
  stop();touches.clear();keys={};resetPad()
  if(next==='map'){
   let p=mode==='fly'?flight:o
-  px=p.x;pz=p.z;zoom=Math.min(innerWidth,innerHeight)/Math.max(550,mode==='fly'?650:o.r*1.6);bounds()
+  px=p.x;pz=p.z;zoom=Math.min(innerWidth,innerHeight)/Math.max(550,mode==='fly'?650:Math.max(o.r*1.6,phone()?950:1110));bounds()
  }else if(mode==='map'){
   o.x=px;o.z=pz;o.r=clamp(Math.min(innerWidth,innerHeight)/zoom*.85,60,1640);o.e=.73;o.y=16
  }else if(mode==='fly'){
@@ -77,7 +77,7 @@ function choose(i,auto=false){
 }
 function startTour(){
  if(touring){stop();return}
- if(!ready){say('自動飛行需要 WebGL 2');return}
+ if(!ready){say('3D 場景尚未載入');return}
  if(mode!=='orbit')setMode('orbit')
  touring=true;elapsed=0;choose(selected,true)
  $('#tour').innerHTML=icon('pause')+'暫停導覽'
@@ -199,12 +199,14 @@ function labels(){
   let pt=isMap?[w/2+(p.x-px)*zoom,h/2+(p.z-pz)*zoom]:view?.project(p.x,p.y,p.z)
   if(!showPins||!pt||mode==='fly'&&Math.hypot(cam.x-p.x,cam.z-p.z)<35){el.hidden=true;continue}
   let [x,y]=pt,stem=isMap?17:i===selected?30:20
-  let a=phone()?54:73
+  let a=phone()?57:73
   let ok=x>a&&x<w-a&&y>stem+(phone()?145:78)&&y<h-15
   if(mode!=='fly'&&x-a<cardBox.right&&y>cardBox.top-6)ok=false
   if(!phone()&&!isMap&&x>w-275&&y>h-165)ok=false
   if(ok){
-   while(used.some(([u,v])=>Math.abs(u-x)<a*2&&Math.abs(v-y+stem)<50)&&stem<130)stem+=52
+   if(isMap&&i===1&&Math.abs(87*zoom)<65){el.classList.add("below");y+=74}
+   else el.classList.remove("below")
+   while(used.some(([u,v])=>Math.abs(u-x)<a*2&&Math.abs(v-y+stem)<46)&&stem<130)stem+=52
    ok=stem<130&&y-stem>(phone()?150:76)
   }
   el.hidden=!ok
@@ -220,7 +222,7 @@ $('#mini').onclick=e=>{
  else{stop();moveTo({...o,x:clamp(x,-750,750),z,e:.75,r:455})}
 }
 function animate(now){
- let dt=clamp((now-t0)/1000,0,.09);t0=now
+ let dt=clamp((now-t0)/1000,0,.15);t0=now
  if(panel.open||document.hidden)dt=0
  time+=dt
  if(mode==='map'){
@@ -260,7 +262,7 @@ function animate(now){
 resize();card();modeUI()
 async function init(){
  try{
-  const {start}=await import('./scene.js')
+  const {start}=await import('./scene.js?v=2')
   view=await start(world);ready=true;resize();view.render(orbitCam(),0,false)
  }catch(err){
   console.error(err);ready=false;view=null;setMode('map');$('#home').click()

@@ -83,3 +83,8 @@ nav svg{width:18px!important}.tools{gap:8px}
 @media(max-height:690px){#description,#radar,#hints{display:none}#card{padding:10px 15px 13px}.action{margin-top:8px}#controls,.map #controls{bottom:160px}}
 @media(max-height:530px){#card{width:280px}#controls,.map #controls{bottom:34px}nav{top:0;left:51%}#brand span,#tags{display:none}.fly #controls{display:none}.tools{gap:3px}#full{display:none}#card h1{font-size:18px;margin:1px}#help{height:36px;width:36px}}
 
+
+.pin.below:before{top:auto;bottom:100%;height:20px}
+.pin.below:after{top:-20px}
+@media(max-width:370px){nav button{padding:0 8px}.action button{height:34px}#exit{font-size:12px;padding:9px}#card{padding:10px 13px}#description{font-size:12px}}
+@media(max-width:750px) and (min-height:691px){#controls,.map #controls{bottom:calc(236px + env(safe-area-inset-bottom))}}

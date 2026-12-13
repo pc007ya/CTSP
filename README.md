@@ -13,7 +13,7 @@ Central Taiwan Science Park MAP
 
 ## 專案
 
-純靜態網站，使用瀏覽器原生 ES 模組、WebGL 與 Canvas。執行 `python3 -m http.server 8000` 後開啟 http://localhost:8000/ 。無須金鑰、建置步驟或外部圖磚。無法載入 3D 時保留 2D 地圖。
+純靜態網站，使用瀏覽器原生 ES 模組、WebGL 與 Canvas。執行 `python3 -m http.server 8000` 後開啟 http://localhost:8000/ 。無須金鑰、建置步驟或外部圖磚。無 WebGL 2 時自動切換到 Canvas 軟體光柵化，沿用相同的建物網格與飛行控制。軟體模式為維持速度而簡化光影及車流。若模型載入失敗則保留 2D 地圖。
 
 - `atlas.js` 包含地標說明、平面輪廓及圖面座標。
 - `scene.js` 解碼 Blender 建築幾何並描繪場景。模型 +X 對應網頁 −Z，模型 −Y 對應網頁 +X，高程在網頁 +Y。

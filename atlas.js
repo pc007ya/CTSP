@@ -1,6 +1,6 @@
 // East to the right, along Dongda Road towards the top. Local model metres.
 export const points=[
- {name:'巨大集團全球總部',short:'巨大集團總部',kind:'企業總部',icon:'tower',x:18,z:21,y:78,r:205,a:2.09,e:.365,copy:'從東大路仰望，銀白外牆逐層退縮。沿著弧形裙樓繞行，可以看見斜切的屋冠與深藍窗帶。'},
+ {name:'巨大集團全球總部',short:'巨大集團總部',kind:'企業總部',icon:'tower',x:18,z:21,y:78,r:216,a:1.93,e:.273,copy:'從東大路仰望，銀白外牆逐層退縮。沿著弧形裙樓繞行，可以看見斜切的屋冠與深藍窗帶。'},
  {name:'自行車文化探索館',kind:'文化地標',icon:'bike',x:24,z:108,y:22,r:120,a:1.08,e:.31,copy:'總部南側的白色展館，以互動展覽介紹自行車文化。從空中俯瞰，弧形屋頂圍出一道細長天窗。'},
  {name:'台積電十五 B 廠',short:'台積電 15B',kind:'半導體',icon:'chip',x:-213,z:167,y:50,r:505,a:2.26,e:.48,copy:'跨過新科路，五期廠房的黃綠格柵映入眼簾。沿立面向北看，弧形辦公棟與後排廠房相互交疊。'},
  {name:'台積電十五 A 廠',short:'台積電 15A',kind:'半導體',icon:'chip',x:308,z:-305,y:46,r:555,a:-.86,e:.47,copy:'從中科路口望向科雅六路，兩座淺灰廠房前後錯開。轉動視角，看看辦公棟如何沿街角轉彎。'},
@@ -28,6 +28,16 @@ export function drawMap(ctx,w,h,cx,cz,s,id,mini=false,cam=null){
  rect(-57,-733,105,667,'#c3e1bf',10)
  rect(94,-750,65,1490,'#b6dbb4',8);rect(-102,41,47,252,'#bfdfb8',5)
  rect(49,-17,7,161,'#9acedf')
+ if(!mini){
+  let seed=36
+  const rng=()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296
+  const grove=(x,z,b,h,n)=>{for(let i=0;i<n;i++){
+   const xx=x+b*rng(),zz=z+h*rng(),r=3+5*rng()
+   if(Math.abs(xx-cx)*s>w/2+14||Math.abs(zz-cz)*s>ctx.canvas.height/2+14)continue
+   rect(xx,zz,r*2,r*2,rng()>.5?'#b2d4ac':'#c2e0bf',r)
+  }}
+  grove(100,-810,45,745,420);grove(100,-9,45,810,420);grove(-102,48,30,230,85);grove(-350,-750,315,530,315);grove(-630,-700,240,460,152)
+ }
  let roads=[['M75 -1740 V1820',27],['M-166 -44 H1612',22],['M-630 -162 H-276 C-149 -150 -178 -12 -115 -12 Q-50 -12 -50 36 V257 Q-50 299 -7 299 H75',14],['M526 -1600 V-44 M75 -638 H526',20],['M707 -44 V1600 M-88 299 V1600 M-630 538 H-88',16]]
  for(let [d,t] of roads)path(d,'#c6d2cc',t+2)
  for(let [d,t] of roads)path(d,'#fff',t)

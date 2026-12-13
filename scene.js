@@ -1,24 +1,10 @@
 import * as T from './three.js'
 export async function start(canvas,bytes){
- const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance',alpha:true})
- const scene=new T.Scene(),camera=new T.PerspectiveCamera(44,1,.55,5200)
- const mobile=innerWidth<760
- const haze=0xd9edf8
- scene.fog=new T.FogExp2(haze,.00102)
- const hemi=new T.HemisphereLight(0xe4f1ff,0xd7daca,1.98)
- const sun=new T.DirectionalLight(0xfff1dc,2.19)
- sun.position.set(390,610,175)
- scene.add(sun,hemi)
- renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
- renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true
- sun.castShadow=true;sun.shadow.mapSize.setScalar(mobile?2048:4096)
- Object.assign(sun.shadow.camera,{left:-575,right:575,top:575,bottom:-575,near:1,far:1750})
- sun.shadow.camera.updateProjectionMatrix()
- sun.shadow.normalBias=.16;sun.shadow.bias=-.00012
  const packed=bytes||await (await fetch(new URL('park.bin',location.href))).arrayBuffer()
  const raw=await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
  const end=4+new DataView(raw).getUint32(0,true)
  const [palette,trees,segments]=JSON.parse(new TextDecoder().decode(new Uint8Array(raw,4,end-4)))
+ for(let tree of trees){let [x,z]=tree;if(Math.abs(z+44)<18&&x> -135)tree[1]=z> -44?-25:-64;if(Math.abs(x-75)<16)tree[0]=x>75?92:57}
  let cursor=end
  const take=n=>{let d=new Uint8Array(raw,cursor,n);cursor+=n;return d}
  function delta(n,reset){
@@ -35,6 +21,27 @@ export async function start(canvas,bytes){
   if(swaps[key])c.setHex(swaps[key])
   return c
  })
+ const gl=canvas.getContext('webgl2',{antialias:true,powerPreference:'high-performance',alpha:true})
+ if(!gl){
+  const parts=segments.map(([layer,n,f,scale])=>({layer,n,f,scale,v:delta(n*3,n),indices:delta(f*3,f*3),m:take(f)}))
+  const {software}=await import('./raster.js')
+  return software(canvas,parts,trees,colors,T)
+ }
+ const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true,powerPreference:'high-performance',alpha:true})
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(44,1,.55,5200)
+ const mobile=innerWidth<760
+ const haze=0xd9edf8
+ scene.fog=new T.FogExp2(haze,.00102)
+ const hemi=new T.HemisphereLight(0xe4f1ff,0xd7daca,1.98)
+ const sun=new T.DirectionalLight(0xfff1dc,2.19)
+ sun.position.set(390,610,175)
+ scene.add(sun,hemi)
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
+ renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true
+ sun.castShadow=true;sun.shadow.mapSize.setScalar(mobile?2048:4096)
+ Object.assign(sun.shadow.camera,{left:-575,right:575,top:575,bottom:-575,near:1,far:1750})
+ sun.shadow.camera.updateProjectionMatrix()
+ sun.shadow.normalBias=.16;sun.shadow.bias=-.00012
  const clickable=[],material=new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide})
  for(let [layer,n,f,scale] of segments){
   let v=delta(n*3,n),indices=delta(f*3,f*3),m=take(f)

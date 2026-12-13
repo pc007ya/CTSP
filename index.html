@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#e7f3fe">
+<title>中科漫遊 · CTSP Explorer</title>
+<meta name="description" content="從東大路出發，以 2D 地圖、3D 建築和自由飛行，探索中部科學園區臺中園區。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%232559ef' d='M0 26 14 3 21 15 15 26Z'/%3E%3Cpath fill='%2327c5ad' d='M16 26 24 12 32 26Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main id="viewport" aria-label="臺中園區互動場景">
+<canvas id="world"></canvas><canvas id="plan" hidden></canvas><div id="pins"></div>
+</main>
+<header>
+<button id="brand" class="glass" title="回到初始視角"><svg viewBox="0 0 46 40" width="40" height="40"><path d="M0 34 18 3l8 14-10 17Z" fill="#245ef4"/><path d="M19 34 32 12l13 22Z" fill="#1ac2a3"/><path d="m18 3 18 31H19l7-17Z" fill="#133bb9"/></svg>
+<span>中科漫遊<small>CTSP EXPLORER</small></span></button>
+<nav class="glass" aria-label="探索模式">
+<button data-mode="map"><i data-i="map"></i>2D 地圖</button>
+<button data-mode="orbit" class="active"><i data-i="cube"></i>3D 探索</button>
+<button data-mode="fly"><i data-i="drone"></i>自由飛行</button>
+</nav>
+<div class="tools"><button id="help" class="glass round" aria-label="操作說明" title="操作說明"><i data-i="help"></i></button><button id="full" class="glass round" aria-label="全螢幕" title="全螢幕"><i data-i="full"></i></button></div>
+</header>
+<section id="card" class="glass">
+<div class="row"><span id="category"></span><span class="count"><b id="num"></b> / 05</span><button id="prev" aria-label="上一個地標"><i data-i="left"></i></button><button id="next" aria-label="下一個地標"><i data-i="right"></i></button></div>
+<h1 id="name"></h1><p id="description"></p>
+<div class="row action"><button id="tour" class="primary"><i data-i="play"></i><span>開始導覽</span></button><button id="places"><i data-i="list"></i>地標列表</button></div><div id="progress"></div>
+</section>
+<div id="hints" class="glass"></div>
+<aside id="controls">
+<button class="glass round" id="compass" title="朝向圖面上方" aria-label="朝向圖面上方"><svg viewBox="0 0 36 36"><path d="M18 1 26 20 18 17 10 20Z" fill="#f05455"/><path d="M18 35 26 20 18 17 10 20Z" fill="#72849f"/></svg></button>
+<button class="glass round" id="tags" aria-label="切換地標標籤" title="切換地標標籤" aria-pressed="true"><i data-i="pin"></i></button>
+<button class="glass round" id="home" aria-label="園區全景" title="園區全景"><i data-i="focus"></i></button>
+<div class="glass zoom"><button id="plus" aria-label="放大"><i data-i="plus"></i></button><button id="minus" aria-label="縮小"><i data-i="minus"></i></button></div>
+</aside>
+<div id="radar" class="glass"><canvas id="mini" width="400" height="248" aria-label="園區縮圖，點擊前往"></canvas><button id="expand" title="切換 2D 地圖" aria-label="切換 2D 地圖"><i data-i="expand"></i></button></div>
+<div id="scale"></div>
+<div id="flight"><div id="stick" class="joystick"><div></div></div><div id="alt"><button data-key="KeyE" aria-label="上升"><i data-i="up"></i></button><button data-key="KeyQ" aria-label="下降"><i data-i="down"></i></button></div><button id="exit" class="glass"><i data-i="left"></i>退出飛行</button></div>
+<div id="credit">建築外觀示意　·　<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
+<div id="loading"><span></span>正在載入臺中園區</div>
+<div role="status" id="toast"></div>
+<dialog id="panel" class="glass"><button id="close" aria-label="關閉"><i data-i="close"></i></button><div id="modal"></div></dialog>
+<script type="module" src="./app.js"></script>
+</body></html>

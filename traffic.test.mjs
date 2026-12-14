@@ -1,7 +1,7 @@
-import {routes} from './lanes.js?v=15'
+import {routes} from './lanes.js?v=17'
 import {network,plans} from './traffic.js'
 import assert from 'node:assert/strict'
-assert.equal(routes.length,32)
+assert.equal(routes.length,36)
 assert.equal(plans.length,17)
 for(const [path,speed,signals] of routes){
  let prev=0

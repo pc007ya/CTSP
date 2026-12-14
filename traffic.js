@@ -1,5 +1,5 @@
-import {ground,relief,loadGround,slopeScene} from './terrain.js?v=16'
-import {routes,lamps} from './lanes.js?v=15'
+import {ground,relief,loadGround,slopeScene} from './terrain.js?v=17'
+import {routes,lamps} from './lanes.js?v=17'
 // Fixed-step, one queue per path. Each movement has its own receiving lane.
 const dt=.05, half=2.27, gap=2*half+2.1
 const paths=routes.map(([v,s,g,h])=>{
@@ -90,7 +90,7 @@ export function network(){
   let a=[]
   for(let i=0;i<paths.length;i++)for(let c of queues[i]){
    const p=paths[i],[x,z]=p.at(c.s),[u,v]=p.at(c.s-1.2),[r,s]=p.at(c.s+1.2)
-   c.x=x;c.z=z;c.y=p.h+.035;c.a=Math.atan2(r-u,s-v)
+   c.x=x;c.z=z;c.y=(p.h<0?.38+10*Math.max(0,Math.min(1,(x-3562)/210,(252-z)/111)):p.h)+.035;c.a=Math.atan2(r-u,s-v)
    a.push(c)
   }
   return a
@@ -107,7 +107,9 @@ export function traffic(cam,emit){
   let d=Math.hypot(cam.x-x,cam.z-z,cam.y-ground(x,z))
   if(d>630)continue
   const u=Math.cos(a),v=Math.sin(a),paint=colors[id%colors.length],h=id%4===2?.77:.61
-  const pitch=relief?-Math.atan((ground(x+1.42*v,z+1.42*u)-ground(x-1.42*v,z-1.42*u))/2.84):0
+  const ramp=(x,z)=>c.i<34?0:10*Math.max(0,Math.min(1,(x-3562)/210,(252-z)/111))
+  const H=(x,z)=>ground(x,z)+ramp(x,z)
+  const pitch=relief||c.i>=34?-Math.atan((H(x+1.42*v,z+1.42*u)-H(x-1.42*v,z-1.42*u))/2.84):0
   function part(dx,dy,dz,w,h,l,color){emit(x+dx*u+dz*v,y+dy+ground(x+dx*u+dz*v,z-dx*v+dz*u),z-dx*v+dz*u,w,h,l,color,a,pitch)}
   part(0,.605,0,1.85,.73,4.46,paint)
   part(0,.93+h/2,-.16,1.71,h,2.78,0x243745)

@@ -8,7 +8,7 @@ Central Taiwan Science Park MAP
 ## 操作
 
 - 2D 地圖可拖曳、雙指縮放、點選建築與地標。
-- 3D 探索用左鍵旋轉，右鍵或雙指平移，滾輪縮放。選取建物可換景，開始導覽會依序瀏覽 109 站。按取景框切到正上方的平行投影，再按一次還原取景。2D 模式下同一按鈕切換全區與原圖。
+- 3D 探索用左鍵旋轉，右鍵或雙指平移，滾輪縮放。選取建物可換景，開始導覽會依序瀏覽 118 站。按取景框切到正上方的平行投影，再按一次還原取景。2D 模式下同一按鈕切換全區與原圖。
 - 自由飛翔用 WASD 或方向鍵移動，Q、E 升降，Shift 加速，拖曳轉向，Esc 退出。觸控裝置使用搖桿與升降按鈕。
 
 ## 專案
@@ -220,4 +220,14 @@ V13 保留在 b0269ae。V14 載入 streets14.json 和 xitun14.bin。執行 node 
 - J-Mall [外觀](https://j-mall.tw/about/)、[一樓](https://j-mall.tw/restaurent/1f/)、[二樓](https://j-mall.tw/restaurent/2f/) 與 [交通動線](https://j-mall.tw/traffic/)
 - [便利商店名錄](https://github.com/Minato1123/taiwan-cvs-map/tree/3d514e1007371f478360f873fac4332ca710d56f/src/assets/json)、[星巴克](https://www.starbucks.com.tw/stores/storesearch.jspx)、[麥當勞](https://www.mcdonalds.com/tw/zh-tw/restaurant-locator.html)、[7-ELEVEN](https://emap.pcsc.com.tw/) 與 [全家](https://www.family.com.tw/marketing/StoreMap.aspx)
 - 路網與建物參照 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，沿用前版相同的局部地形座標。立面由程式建立，未嵌入參考照片。
+
+
+## V17 澄清醫院與水湳
+
+- 從[澄清醫院](https://pc007ya.github.io/CTSP/?v=17&place=chengching&pins=0)到[福科路](https://pc007ya.github.io/CTSP/?v=17&place=fuke-east&pins=0)，福安橋跨筏子溪，福墩橋至黎明路三段，接往中央公園。福科路未直線延伸穿過公園。
+- 北線由[廣福陸橋](https://pc007ya.github.io/CTSP/?v=17&place=guangfu&pins=0)至[科湳愛琴橋](https://pc007ya.github.io/CTSP/?v=17&place=harp&pins=0)，再到[臺中國際會展中心](https://pc007ya.github.io/CTSP/?v=17&place=ticec&pins=0)。橋面以分段坡道銜接中科路。高度與索距為近似。
+- [綠美圖](https://pc007ya.github.io/CTSP/?v=17&place=greenmuseum&pins=0)、[月牙灣](https://pc007ya.github.io/CTSP/?v=17&place=crescent&pins=0)、[中央公園](https://pc007ya.github.io/CTSP/?v=17&place=central&pins=0)、[流行影音中心](https://pc007ya.github.io/CTSP/?v=17&place=film&pins=0)可在「水湳」分類切換。月牙灣以文商段六案的規劃樓層建模，平面、立面及完工效果是示意。綠美圖為七組圖資外框拆成八個視覺量體。
+- V16 基底為 c1bef5e。新增 shuinan17.bin 以同一材質表擴充舊版，替換 601 號簡模。dadu17.bin 為 911 × 521 格，舊區沿用原高程。東側使用 Copernicus GLO-30 N24 E120，濾除部分地物並插值至 10 公尺網格，非 10 公尺精度測量。
+- 路線由 32 增至 36 條，新增福科路東段及高架雙向車流。原 17 組模擬號誌繼續使用，未建立水湳各街口的實際號誌時制。其餘路網與建物為簡化背景，不包含每條車道、每棟房屋或室內。測試請執行 node check9.mjs、node terrain.test.mjs、node traffic.test.mjs。
+- 圖資 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，[Geofabrik 台灣摘錄](https://download.geofabrik.de/asia/taiwan.html)，資料適用 ODbL。建築參照臺中市政府[科湳愛琴橋](https://www.taichung.gov.tw/1535345/post)、[綠美圖](https://www.taichung.gov.tw/8868/8872/9962/3190138)、[影音中心建築攝影](https://www.kcce.com.tw/work_detail.php?Key=78&On=0)、[澄清醫院資料](https://nursing.nutc.edu.tw/var/file/70/1070/img/169/173194421.pdf)、建商及 591 公開資訊。未嵌入參照照片。
 

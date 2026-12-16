@@ -27,15 +27,20 @@ export async function start(canvas,bytes){
   return c
  })
 
- const parts=segments.map(([layer,n,f,scale])=>({layer,n,f,scale,v:delta(n*3,n),indices:delta(f*3,f*3),m:extra?new Uint16Array(take(2*f).slice().buffer):take(f)}))
+ const parts=segments.map(([layer,n,f,scale,anchor,glass])=>({layer,n,f,scale,anchor,glass,v:delta(n*3,n),indices:delta(f*3,f*3),m:extra?new Uint16Array(take(2*f).slice().buffer):take(f)}))
  return {parts,colors,trees,glass:extra?-1:palette.findIndex(p=>p[0]==='G06')}
  }
- const [old,district,guoan,east,hospital]=await Promise.all(['park11.bin','xitun91.bin','xitun16.bin','shuinan17.bin','chengching181.bin'].map(async(file,i)=>decode(bytes?.[i]??await (await fetch(new URL(file,location.href))).arrayBuffer(),i)))
+ const [old,district,guoan,east,hospital,store]=await Promise.all(['park11.bin','xitun91.bin','xitun16.bin','shuinan17.bin','chengching181.bin','giant-liv182.bin'].map(async(file,i)=>decode(bytes?.[i]??await (await fetch(new URL(file,location.href))).arrayBuffer(),i)))
  // V16 reuses the V9 palette prefix and replaces entire affected batches.
  const replaced=new Set([26,600,601,574,575,924,944,945,946,947,948,586,587,598,599,589,590,602,603])
  district.parts=district.parts.filter(p=>!replaced.has(p.layer)).concat(guoan.parts.filter(p=>p.layer!==601),east.parts.filter(p=>p.layer!==10900))
  district.colors=east.colors
  district.trees=east.trees
+ // Only the prefix of batch 927 is the old J Town mass. Keep adjacent shops and layer 7400.
+ const host=district.parts.find(p=>p.layer===927)
+ if(host?.f===16425&&host.n===16006){
+  host.indices=host.indices.slice(3708*3);host.m=host.m.slice(3708);host.f-=3708
+ }
  for(const part of district.parts)for(let i=0;i<part.m.length;i++)part.m[i]+=old.colors.length
  const parts=old.parts.concat(district.parts),colors=old.colors.concat(district.colors),trees=old.trees.filter(([x,z])=>!(x>660||z>625&&x>0)).concat(district.trees)
  // In terrain mode the ground mesh replaces the old site-wide grass quad.
@@ -51,10 +56,18 @@ export async function start(canvas,bytes){
  for(let i=0;i<building.m.length;i++)building.m[i]+=colors.length
  colors.push(...hospital.colors)
  parts.push(building)
+ const offset=colors.length
+ colors.push(...store.colors)
+ for(const p of store.parts){
+  const {n,v,scale,anchor}=p,base=anchor?ground(...anchor):null
+  for(let i=0;i<n;i++)v[n+i]+=Math.round(scale*(base??ground(v[i]/scale,v[i+2*n]/scale)))
+  for(let i=0;i<p.f;i++)p.m[i]+=offset
+  parts.push(p)
+ }
  const gl=canvas.getContext('webgl2',{antialias:true,powerPreference:'high-performance',alpha:true})
  if(!gl){
   const {software}=await import('./raster.js?v=17')
-  return software(canvas,parts,trees,colors,T)
+  return software(canvas,parts.filter(p=>!p.glass),trees,colors,T)
  }
  const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true,powerPreference:'high-performance',alpha:true})
  const scene=new T.Scene(),perspective=new T.PerspectiveCamera(44,1,.55,16000)
@@ -76,7 +89,7 @@ export async function start(canvas,bytes){
  const neighbors={}
  let currentRoom=0
  const clickable=[],material=new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide})
- for(let {layer,n,f,scale,v,indices,m} of parts){
+ for(let {layer,n,f,scale,v,indices,m,glass:pane} of parts){
   // Share vertices within a material. Flat shading uses face derivatives.
   const used=new Map(),idx=new Uint32Array(f*3)
   for(let j=0;j<idx.length;j++){
@@ -96,6 +109,10 @@ export async function start(canvas,bytes){
   geo.setAttribute('position',new T.BufferAttribute(xyz,3));geo.setAttribute('color',new T.BufferAttribute(col,3,true))
   geo.computeVertexNormals();geo.computeBoundingBox()
   let paint=material
+  if(pane){
+   paint=new T.MeshLambertMaterial({color:0x74b7cd,transparent:true,opacity:.21,depthWrite:false,side:T.DoubleSide})
+   paint.forceSinglePass=true
+  }
   if((layer===2||layer===3)&&m.includes(old.glass)){
    // Give guard glazing its own transparent draw pass. Keep the frames opaque.
    const solid=[],glass=[]
@@ -110,13 +127,13 @@ export async function start(canvas,bytes){
   }
   let mesh=new T.Mesh(geo,paint)
   if(layer===799||layer===798)neighbors[layer-791]=mesh
-  mesh.castShadow=![4,5,10,999].includes(layer)&&!(layer>=100&&layer<300||layer>=1000&&layer<1200);mesh.receiveShadow=true
+  mesh.castShadow=!pane&&![4,5,10,999].includes(layer)&&!(layer>=100&&layer<300||layer>=1000&&layer<1200);mesh.receiveShadow=true
   mesh.userData.poi=({1:0,2:0,3:1,7:3,17:3,8:2,18:2,9:4,25:5,26:6,27:7,28:8,29:9,30:10,31:11,32:12,33:13,34:14,35:15,36:16,37:17,38:18})[layer]??(layer>=1300?Math.floor(layer/100):undefined)
   if(layer>=6100&&layer%100===88){mesh.userData.room=mesh.userData.poi;mesh.visible=false}
   if(mesh.userData.poi!==undefined)clickable.push(mesh)
   scene.add(mesh)
  }
- const floor=new T.Mesh(new T.PlaneGeometry(16500,12500),new T.MeshLambertMaterial({color:0x87ad73}))
+ const floor=new T.Mesh(new T.PlaneGeometry(16500,12500,132,100),new T.MeshLambertMaterial({color:0x87ad73}))
  floor.rotation.x=-Math.PI/2;floor.position.y=-.11;floor.receiveShadow=true;scene.add(floor)
  let seed=35;function rng(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
  const temp=new T.Object3D(),color=new T.Color()
@@ -214,6 +231,8 @@ export async function start(canvas,bytes){
     sun.position.copy(sun.target.position).add(new T.Vector3(390,610,175))
     renderer.shadowMap.needsUpdate=true
    }
+   const near=cam.walk ? .075 : .55
+   if(!cam.span&&camera.near!==near){camera.near=near;camera.updateProjectionMatrix()}
    let fov=cam.fov||(innerWidth<innerHeight?54:44);if(!cam.span&&fov!==camera.fov){camera.fov=fov;camera.updateProjectionMatrix()}
    camera.position.set(cam.x,cam.y,cam.z);camera.rotation.order='YXZ';camera.rotation.set(-cam.e,cam.a,0)
    scene.fog.density=cam.span?0:wide||cam.y>750?Math.min(.00046,.53/Math.max(1,cam.y-ground(cam.x,cam.z))):.00091

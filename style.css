@@ -153,3 +153,15 @@ nav svg{width:18px!important}.tools{gap:8px}
 #close{z-index:4}
 #modal [data-index] span{line-height:1.5}
 @media(max-width:480px){#modal #brands button{padding:7px 8px;font-size:12px}#brands{gap:4px}#modal{padding:0 14px 16px}}
+
+#walk{margin-top:8px;width:100%;height:36px;font-size:14px;border-radius:10px}
+#walk[hidden],#turn[hidden],#alt[hidden]{display:none}
+#turn{position:absolute;bottom:calc(37px + env(safe-area-inset-bottom));left:calc(var(--pad) + 140px);padding:11px 17px;border-radius:24px}
+@media(max-width:750px),(pointer:coarse){
+ #turn{left:auto;right:var(--pad);bottom:calc(65px + env(safe-area-inset-bottom))}
+ body.orbit:has(#walk:not([hidden])) #controls{bottom:calc(294px + env(safe-area-inset-bottom))}
+}
+
+#walking{position:absolute;bottom:calc(40px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);border-radius:22px;padding:8px 16px;font-size:13px;pointer-events:none}
+@media(max-width:750px),(pointer:coarse){#walking{bottom:calc(89px + env(safe-area-inset-bottom));font-size:12px;padding:6px 12px}}
+@media(max-height:490px){#walking{display:none}}

@@ -1,6 +1,6 @@
 import {readFileSync as read} from 'node:fs'
 import {strict as assert} from 'node:assert'
-const {points,locate,drawMap,loadDistrict,clearance}=await import('./atlas.js?v=181')
+const {points,locate,drawMap,loadDistrict,clearance}=await import('./atlas.js?v=182')
 const slugs=['fuke','pxmart','guoan-es','guoan-park2','ritz','ctsp-admin',"thu", "thu-farm", "thu-horse", "luce", "xitun3", "guoan2"]
 let params='?terrain=1&place=fuke'
 globalThis.innerWidth=390;globalThis.innerHeight=844;globalThis.devicePixelRatio=1
@@ -23,13 +23,13 @@ globalThis.document={querySelector:el,querySelectorAll:sel=>sel==='[data-shot]'?
 globalThis.fetch=async path=>new Response(read(new URL(path,location).pathname.split('/').pop()))
 let errors=[]
 console.error=(e)=>{errors.push(e);console.log(e)}
-await import('./app.js?v=181')
+await import('./app.js?v=182')
 for(let i=0;i<300&&!ticks;i++)await new Promise(r=>setTimeout(r,25))
 assert.equal(errors.length,0)
 ticks(190)
 let canvas=el('#world')
 assert(canvas.pixels?.length)
-assert.equal(points.length,118)
+assert.equal(points.length,119)
 assert(!el('#shots').hidden)
 let tm=210
 for(let i=13;i<=29;i++){
@@ -49,7 +49,7 @@ for(let i=13;i<=29;i++){
  }
  el('#next').onclick()
 }
-for(const [index,slug] of ["guoan1","rulai","dubai","hyatt","blueocean","tianhan","xitun-shops","yumen-parking","fushun","guankuo","leader","noble","yongfu","fuke-north","fuke-south","fuke-east","fulin-park","fuke-lanes","shuitou","garden","park-estate","village","yongfu-cross","fuan-bridge","jmall","star-msquare","star-fukang","star-village","mc-jmall","mc-xitun","mc-zhonggang","seven-61","seven-62","seven-63","seven-64","seven-65","seven-66","seven-67","seven-68","seven-69","seven-70","seven-71","seven-72","seven-73","seven-74","seven-75","seven-76","seven-77","seven-78","family-79","family-80","family-81","family-82","family-83","family-84","family-85","family-86","family-87","family-88","seven-89","seven-90","seven-91","seven-92","seven-93","seven-94","seven-95","family-96","star-97","star-98","star-99","seven-100","seven-101","seven-102","seven-103","seven-104","seven-105","family-106","family-107","seven-108","chengching","fuke-east","crescent","ticec","greenmuseum","film","harp","guangfu","central"].entries()){
+for(const [index,slug] of ["guoan1","rulai","dubai","hyatt","blueocean","tianhan","xitun-shops","yumen-parking","fushun","guankuo","leader","noble","yongfu","fuke-north","fuke-south","fuke-east","fulin-park","fuke-lanes","shuitou","garden","park-estate","village","yongfu-cross","fuan-bridge","jmall","star-msquare","star-fukang","star-village","mc-jmall","mc-xitun","mc-zhonggang","seven-61","seven-62","seven-63","seven-64","seven-65","seven-66","seven-67","seven-68","seven-69","seven-70","seven-71","seven-72","seven-73","seven-74","seven-75","seven-76","seven-77","seven-78","family-79","family-80","family-81","family-82","family-83","family-84","family-85","family-86","family-87","family-88","seven-89","seven-90","seven-91","seven-92","seven-93","seven-94","seven-95","family-96","star-97","star-98","star-99","seven-100","seven-101","seven-102","seven-103","seven-104","seven-105","family-106","family-107","seven-108","chengching","fuke-east","crescent","ticec","greenmuseum","film","harp","guangfu","central","giant-liv"].entries()){
  assert.equal(location.searchParams.get('place'),slug)
  assert.equal(el('#name').textContent,points[30+index].name)
  for(const b of shots.filter(b=>!b.hidden)){b.onclick();assert.equal(b['aria-pressed'],true)}

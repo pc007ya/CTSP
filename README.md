@@ -8,7 +8,7 @@ Central Taiwan Science Park MAP
 ## 操作
 
 - 2D 地圖可拖曳、雙指縮放、點選建築與地標。
-- 3D 探索用左鍵旋轉，右鍵或雙指平移，滾輪縮放。選取建物可換景，開始導覽會依序瀏覽 118 站。按取景框切到正上方的平行投影，再按一次還原取景。2D 模式下同一按鈕切換全區與原圖。
+- 3D 探索用左鍵旋轉，右鍵或雙指平移，滾輪縮放。選取建物可換景，開始導覽會依序瀏覽 119 站。按取景框切到正上方的平行投影，再按一次還原取景。2D 模式下同一按鈕切換全區與原圖。
 - 自由飛翔用 WASD 或方向鍵移動，Q、E 升降，Shift 加速，拖曳轉向，Esc 退出。觸控裝置使用搖桿與升降按鈕。
 
 ## 專案
@@ -233,10 +233,20 @@ V13 保留在 b0269ae。V14 載入 streets14.json 和 xitun14.bin。執行 node 
 
 ## V18.1 澄清醫院中港院區
 
-[街角](https://pc007ya.github.io/CTSP/?v=181&terrain=1&place=chengching&view=front&pins=0) · [入口](https://pc007ya.github.io/CTSP/?v=181&terrain=1&place=chengching&view=street&pins=0) · [落客區](https://pc007ya.github.io/CTSP/?v=181&terrain=1&place=chengching&view=door&pins=0) · [鳥瞰](https://pc007ya.github.io/CTSP/?v=181&terrain=1&place=chengching&view=district&pins=0)
+[街角](https://pc007ya.github.io/CTSP/?v=182&terrain=1&place=chengching&view=front&pins=0) · [入口](https://pc007ya.github.io/CTSP/?v=182&terrain=1&place=chengching&view=street&pins=0) · [落客區](https://pc007ya.github.io/CTSP/?v=182&terrain=1&place=chengching&view=door&pins=0) · [鳥瞰](https://pc007ya.github.io/CTSP/?v=182&terrain=1&place=chengching&view=district&pins=0)
 
 中港大樓採用 [OpenStreetMap 建築輪廓](https://www.openstreetmap.org/way/336422171)，入口沿[既有車道](https://www.openstreetmap.org/way/336422174)配置。樓層、窗格、院名和雨棚參考[院舍外觀](https://health.ltn.com.tw/article/breakingnews/4367250)近似重建。敬義樓及附近建物維持原街廓簡模。圖資 © OpenStreetMap contributors，依 ODbL 提供。
 
 `chengching181.bin` 依序包含平地與大肚山兩份已定位的網格。載入時移除舊圖層 10900，依地形模式加入其中一份，避免重複套用海拔。二維地圖和自由飛行分別使用主樓及雨棚輪廓。
 
 本機測試可執行 `node chengching.test.mjs 1 390 844`。第一個參數為地形開關（0 或 1），後兩個參數為畫面寬高。測試涵蓋四個視角、2D 點選範圍及飛行淨空。
+
+## GIANT & Liv 捷安特中科店 · V18.2
+
+[店面正面](https://pc007ya.github.io/CTSP/?place=giant-liv) · [步行進店](https://pc007ya.github.io/CTSP/?place=giant-liv&mode=walk) · [2D 位置](https://pc007ya.github.io/CTSP/?place=giant-liv&mode=map)
+
+- 福林路 407 號 A 棟 A2 店鋪在景棠 J TOWN 的福林路側，北鄰 7-ELEVEN。地標索引 118 使用 `giant-liv`，原 `giant` 仍指巨大集團全球總部。地圖使用原本的 OSM 街廓和 Copernicus 地形，商場外框保留供定位與飛行淨空，新加的色塊為門市估計範圍。原模型第 927 層僅移除舊商場前 3,708 面，保留第 7400 層超商與既有醫院模型。
+- 點「從人行道步行進店」，用 W、A、S、D 或方向鍵移動，拖曳改變視線。手機使用左側搖桿。按 R 或「轉身」面向背後，從原門口走回人行道。Esc 或「結束步行」回到店面正視。步行限於門市和店前步道。玻璃、開啟的門框、牆柱、貨架和自行車都有阻擋範圍。室內外共用同一份場景及門檻高程。無 WebGL 時以 Canvas 呈現門框，省略玻璃的半透明著色。
+- [GIANT 門市表](https://www.giant-bicycles.com/tw/ebike-test-store)與 [J TOWN 商場](https://www.jtown.com.tw/store.php)的定位均指向 24.1907281, 120.6160986。對照[開幕活動影片](https://www.youtube.com/watch?v=b-3K_nrlVwk)、[建築實景](https://www.jtown.com.tw/images/availability-bg.jpg?t=0321)、[臺中市都市設計審議案 11207019 一樓平面](https://urbandesign.taichung.gov.tw/SB/web_script/WSA010800.jsp?PK01=SBA001%2F11207019&PK02=11207019D02_20230825151959.pdf)與[建築輪廓](https://www.openstreetmap.org/way/1155694755)。地上九層、含屋突 40.75 公尺取自設計資料。按現有門牌、定位與鄰舖順序判斷門市在福林路側由北數第二個店面。
+- 活動影像只顯示局部。[約 2 分 32 秒](https://www.youtube.com/watch?v=b-3K_nrlVwk&t=152s)可見藍色 GIANT、紫紅色 Liv、斜削柱和室內部分陳列。依照片將招牌配色分界設在約七成處。精確門位、雙扇推拉形式、開口約 2.22 公尺、玻璃分格、室內隔間及陳設為推估，未經測量。幾何和字樣以程式重建，原照片未置入模型。圖資 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，衍生資料依 [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) 提供。
+- `giant-liv182.bin` 和原模型共用壓縮網格格式。執行 `node giant-liv.test.mjs` 驗證步行和碰撞，`node check9.mjs` 驗證導覽，`node chengching.test.mjs 1 390 844` 及 `node chengching.test.mjs 0 1100 760` 驗證澄清醫院。

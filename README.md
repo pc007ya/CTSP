@@ -231,3 +231,12 @@ V13 保留在 b0269ae。V14 載入 streets14.json 和 xitun14.bin。執行 node 
 - 路線由 32 增至 36 條，新增福科路東段及高架雙向車流。原 17 組模擬號誌繼續使用，未建立水湳各街口的實際號誌時制。其餘路網與建物為簡化背景，不包含每條車道、每棟房屋或室內。測試請執行 node check9.mjs、node terrain.test.mjs、node traffic.test.mjs。
 - 圖資 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，[Geofabrik 台灣摘錄](https://download.geofabrik.de/asia/taiwan.html)，資料適用 ODbL。建築參照臺中市政府[科湳愛琴橋](https://www.taichung.gov.tw/1535345/post)、[綠美圖](https://www.taichung.gov.tw/8868/8872/9962/3190138)、[影音中心建築攝影](https://www.kcce.com.tw/work_detail.php?Key=78&On=0)、[澄清醫院資料](https://nursing.nutc.edu.tw/var/file/70/1070/img/169/173194421.pdf)、建商及 591 公開資訊。未嵌入參照照片。
 
+## V18.1 澄清醫院中港院區
+
+[街角](https://pc007ya.github.io/CTSP/?v=181&terrain=1&place=chengching&view=front&pins=0) · [入口](https://pc007ya.github.io/CTSP/?v=181&terrain=1&place=chengching&view=street&pins=0) · [落客區](https://pc007ya.github.io/CTSP/?v=181&terrain=1&place=chengching&view=door&pins=0) · [鳥瞰](https://pc007ya.github.io/CTSP/?v=181&terrain=1&place=chengching&view=district&pins=0)
+
+中港大樓採用 [OpenStreetMap 建築輪廓](https://www.openstreetmap.org/way/336422171)，入口沿[既有車道](https://www.openstreetmap.org/way/336422174)配置。樓層、窗格、院名和雨棚參考[院舍外觀](https://health.ltn.com.tw/article/breakingnews/4367250)近似重建。敬義樓及附近建物維持原街廓簡模。圖資 © OpenStreetMap contributors，依 ODbL 提供。
+
+`chengching181.bin` 依序包含平地與大肚山兩份已定位的網格。載入時移除舊圖層 10900，依地形模式加入其中一份，避免重複套用海拔。二維地圖和自由飛行分別使用主樓及雨棚輪廓。
+
+本機測試可執行 `node chengching.test.mjs 1 390 844`。第一個參數為地形開關（0 或 1），後兩個參數為畫面寬高。測試涵蓋四個視角、2D 點選範圍及飛行淨空。

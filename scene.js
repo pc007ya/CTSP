@@ -30,10 +30,10 @@ export async function start(canvas,bytes){
  const parts=segments.map(([layer,n,f,scale])=>({layer,n,f,scale,v:delta(n*3,n),indices:delta(f*3,f*3),m:extra?new Uint16Array(take(2*f).slice().buffer):take(f)}))
  return {parts,colors,trees,glass:extra?-1:palette.findIndex(p=>p[0]==='G06')}
  }
- const [old,district,guoan,east]=await Promise.all(['park11.bin','xitun91.bin','xitun16.bin','shuinan17.bin'].map(async(file,i)=>decode(bytes?.[i]??await (await fetch(new URL(file,location.href))).arrayBuffer(),i)))
+ const [old,district,guoan,east,hospital]=await Promise.all(['park11.bin','xitun91.bin','xitun16.bin','shuinan17.bin','chengching181.bin'].map(async(file,i)=>decode(bytes?.[i]??await (await fetch(new URL(file,location.href))).arrayBuffer(),i)))
  // V16 reuses the V9 palette prefix and replaces entire affected batches.
  const replaced=new Set([26,600,601,574,575,924,944,945,946,947,948,586,587,598,599,589,590,602,603])
- district.parts=district.parts.filter(p=>!replaced.has(p.layer)).concat(guoan.parts.filter(p=>p.layer!==601),east.parts)
+ district.parts=district.parts.filter(p=>!replaced.has(p.layer)).concat(guoan.parts.filter(p=>p.layer!==601),east.parts.filter(p=>p.layer!==10900))
  district.colors=east.colors
  district.trees=east.trees
  for(const part of district.parts)for(let i=0;i<part.m.length;i++)part.m[i]+=old.colors.length
@@ -46,6 +46,11 @@ export async function start(canvas,bytes){
   }
  }
  await loadGround();slopeScene(parts,colors,T)
+ // Each hospital mesh already includes its final elevation and driveway grade.
+ const building=hospital.parts[relief?1:0]
+ for(let i=0;i<building.m.length;i++)building.m[i]+=colors.length
+ colors.push(...hospital.colors)
+ parts.push(building)
  const gl=canvas.getContext('webgl2',{antialias:true,powerPreference:'high-performance',alpha:true})
  if(!gl){
   const {software}=await import('./raster.js?v=17')

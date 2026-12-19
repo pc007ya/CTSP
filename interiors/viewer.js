@@ -1,6 +1,6 @@
 import * as T from './three-indoor-r187.js';
 export const catalog={
- giant:{title:'巨大集團全球總部',kicker:'GIANT GROUP',accent:'#36ace1',place:'giant',module:()=>import('./ctsp-giant.js?v=184')},
+ giant:{title:'巨大集團全球總部',kicker:'GIANT GROUP',accent:'#36ace1',place:'giant',module:()=>import('./ctsp-giant.js?v=185')},
  tsmc:{title:'台積電十五廠',kicker:'TSMC FAB 15',accent:'#d86c69',place:'15b',module:()=>import('./ctsp-tsmc.js?v=184')},
  corning:{title:'台灣康寧台中廠',kicker:'CORNING TAICHUNG',accent:'#60d5c8',place:'corning',module:()=>import('./ctsp-corning.js?v=184')}
 };
@@ -27,7 +27,7 @@ export async function openInterior(id,{returnFocus}={}){
  const canvas=$('.indoor-stage canvas'),map=$('.indoor-map'),loading=$('[data-loading]'),keys=new Set();
  let renderer,world,scene,frame=0,open=true,press=null,resize,observers=null,yaw=0,pitch=0,stopIndex=-1,prev=0,dirty=true;
  let nextWater=0,frameTime=0;
- let camera,dir,px,pz,level=0,area,portrait,atStop=true;
+ let framing=null,blend=0,camera,dir,px,pz,level=0,area,portrait,atStop=true;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const note=$('header small');
  function available(x,z){return floorHeight(area,x,z,level)}
@@ -67,14 +67,25 @@ export async function openInterior(id,{returnFocus}={}){
   g.strokeStyle='#6a849b';g.strokeRect(X(x0),Z(z0),(x1-x0)*scale,(z1-z0)*scale);
   g.fillStyle='#52667c';for(const [a,b,c,d] of area.colliders)g.fillRect(X(a),Z(c),(b-a)*scale,(d-c)*scale);
   for(const [x,z,r] of area.circles||[]){g.beginPath();g.arc(X(x),Z(z),r*scale,0,7);g.fill()}
-  if(area.floorAt){
-   g.strokeStyle='#93a7b9';
-   for(let i=0;i<10;i++){const z=-i*1.14,span=3.22-i*.098;
-    g.beginPath();g.moveTo(X(-span),Z(z));g.lineTo(X(span),Z(z));g.stroke()}
+  if(area.stairMap){
+   const drawPath=points=>{
+    g.beginPath();points.forEach(([x,z],i)=>i?g.lineTo(X(x),Z(z)):g.moveTo(X(x),Z(z)));g.stroke()
+   };
+   g.strokeStyle='#658599';drawPath(area.opening);
+   g.strokeStyle='#b3c9dc';area.stairMap.forEach(drawPath);
   }
   world.hotspots.forEach((stop,i)=>{if((world.zones?.[stop.zone||"lobby"]||world)!==area)return;const [x,,z]=stop.target;g.beginPath();g.arc(X(x),Z(z),i===stopIndex?4.7:3.2,0,7);g.fillStyle=meta.accent;g.fill()});
   g.beginPath();g.moveTo(X(px),Z(pz));g.lineTo(X(px)-Math.sin(yaw)*10,Z(pz)-Math.cos(yaw)*10);g.strokeStyle='#fff';g.lineWidth=2;g.stroke();g.lineWidth=1;
   g.beginPath();g.arc(X(px),Z(pz),3,0,7);g.fillStyle='#fff';g.fill();
+ }
+ // Use an off-axis lens at the architectural viewpoints to keep verticals
+ // upright. Ease back to the walking eye and centred lens as the user moves.
+ function projection(){
+  camera.updateProjectionMatrix();
+  if(blend){
+   camera.projectionMatrix.elements[9]=(2*framing.horizon-1)*blend;
+   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+  }
  }
  function go(index){
   if(!camera)return;
@@ -86,7 +97,9 @@ export async function openInterior(id,{returnFocus}={}){
   [px,,pz]=eye;level=eye[1]-world.spawn[1];
   if(available(px,pz)==null)throw Error('展點位置被阻擋 '+index);
   yaw=Math.atan2(px-x,pz-z);pitch=Math.atan2(y-eye[1],Math.hypot(px-x,pz-z));
-  camera.fov=portrait?(stop.zone?82:72):(stop.fov||56);camera.updateProjectionMatrix();
+  dialog.toggleAttribute("data-clear-stairs",!!stop.clearStairs);
+  framing=!portrait&&stop.framing;blend=framing?1:0;
+  camera.fov=portrait?(stop.zone?82:72):(stop.fov||56);projection();
   note.textContent=stop.zone?'獨立創作展廊 · 非總部實景':world.notice||'室內示意 · 非實際平面或訪客動線';
   stopIndex=index;
   $('[data-stop]').textContent=index<0?stop.title:(index+1)+' / '+world.hotspots.length+'　'+stop.title;
@@ -117,7 +130,14 @@ export async function openInterior(id,{returnFocus}={}){
    const wasMoving=world.animate(now,px,pz,yaw);
    if(wasMoving){dirty=true;nextWater=now+Math.max(50,Math.min(1800,frameTime*3))}
   }
-  if(dirty){dirty=false;camera.position.set(px,world.spawn[1]+level,pz);dir.set(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));camera.lookAt(dir.add(camera.position));renderer.render(scene,camera);mapDraw();}
+  if(!atStop&&blend){
+   const prevBlend=blend;
+   blend=reduced.matches?0:Math.max(0,blend-dt*2.2);
+   const offset=(2*framing.horizon-1)*Math.tan(camera.fov*Math.PI/360);
+   pitch=Math.max(-1.27,Math.min(1.27,pitch+Math.atan(offset*prevBlend)-Math.atan(offset*blend)));
+   projection();dirty=true;
+  }
+  if(dirty){dirty=false;camera.position.set(px,world.spawn[1]+level-(blend?blend*framing.drop:0),pz);dir.set(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));camera.lookAt(dir.add(camera.position));renderer.render(scene,camera);mapDraw();}
   frame=requestAnimationFrame(loop);
  }
  try{
@@ -134,7 +154,7 @@ export async function openInterior(id,{returnFocus}={}){
   resize=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setPixelRatio(Math.min(devicePixelRatio,w<700?1.5:1.75));renderer.setSize(w,h,false);camera.aspect=w/h;
    const turned=portrait!==(w/h<.88);portrait=w/h<.88;
    if(atStop&&turned)go(stopIndex);
-   else {camera.fov=portrait?72:(world.hotspots[stopIndex]?.fov||world.entry.fov||56);camera.updateProjectionMatrix()}
+   else {camera.fov=portrait?72:(world.hotspots[stopIndex]?.fov||world.entry.fov||56);projection()}
    dirty=true;};
   observers=new ResizeObserver(resize);observers.observe(canvas);window.addEventListener('resize',resize);resize();
   go(-1);loop(performance.now());loading.hidden=true;dialog.dataset.ready='true';

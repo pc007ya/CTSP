@@ -38,15 +38,34 @@ for(const [site,meta] of Object.entries(catalog)){
   const gallery=world.zones.gallery,bikes=world.hotspots.filter(s=>s.zone);
   walk(gallery,bikes[0].eye,bikes,world.spawn[1]);
   for(const stop of bikes)assert.equal(floorHeight(gallery,stop.target[0],stop.target[2]),null);
-  blocked(-6,8);blocked(-9,4);blocked(3,-1);blocked(0,6,4.76);
-  let y=0;
-  for(let i=0;i<=300;i++){
-   const z=1-Math.min(i,300-i)*.084,prev=y;
-   y=floorHeight(main,0,z,y);
-   assert(y!==null&&Math.abs(y-prev)<.05);
-   if(i===150)assert.equal(y,4.76);
+  blocked(0,11);blocked(-6.59,7.85);blocked(2.68,-1);blocked(0,6,4.76);
+  // Both cheeks, the flat landing, and the open/balcony sides of the waist.
+  for(const [x,z] of [[-.93,-4.53],[2.68,-4.53],[-1.23,-5.35],[1.51,-6.8]])blocked(x,z,2.38);
+  for(const [x,z] of [[0,-6],[.7,-5]])assert.equal(floorHeight(main,x,z,2.38),2.38);
+  assert.equal(floorHeight(main,-4,3,4.76),4.76);
+  blocked(-4,9,4.76);blocked(0,13.6,4.76);
+  assert.equal(floorHeight(main,0,14.6,4.76),4.76);
+  for(const [x,z] of main.opening)blocked(x,z,4.76);
+  const stairs=world.hotspots.find(s=>s.title==='沿階梯上樓');
+  for(const path of [
+   [[0,1],[0,0],[.87,-4.53],[.16,-6.08],[-1.93,-10],[-2.44,-11]],
+   // Long-press forward from the guided view, then back down.
+   [stairs.eye,stairs.target].map(([x,,z],j)=>j?[x+(x-stairs.eye[0])*.5,z+(z-stairs.eye[2])*.5]:[x,z])
+  ]){
+   let y=0;
+   for(const points of [path,[...path].reverse()]){
+    for(let i=1;i<points.length;i++){
+     const [a,b]=points[i-1],[c,d]=points[i];
+     const n=Math.ceil(Math.hypot(c-a,d-b)/.08);
+     for(let j=1;j<=n;j++){
+      const prev=y;
+      y=floorHeight(main,a+(c-a)*j/n,b+(d-b)*j/n,y);
+      assert(y!==null&&Math.abs(y-prev)<.05,'stair continuity');
+     }
+    }
+    assert.equal(y,points===path?4.76:0);
+   }
   }
-  assert.equal(y,0);
  }else if(site==='corning'){
   blocked(0,4.88);blocked(-3.4,4.21);blocked(0,-1.5);blocked(7,5.9);
   for(const side of [-1,1])for(let j=0;j<50;j++)free(side*5,3+j*.035);

@@ -1,24 +1,87 @@
 // Visitor atrium, interpreted from CJ STUDIO and INTERIOR (Sep 2021, pp. 194–196).
 // Measurements, curve control points and materials below are visual estimates.
-const H=4.76, run=4.48, landing=1.42, top=2*run+landing;
-const half=z=>3.22-.91*Math.min(1,Math.max(0,-z/top));
-const height=z=>H/2*(Math.min(1,Math.max(0,-z/run))+Math.min(1,Math.max(0,(-z-run-landing)/run)));
-const edge=(s,z)=>s*(5.55+1.54*Math.sin(.47*z+s*.64)+.48*Math.cos(z*.76)-1.9*Math.max(0,(z-8)/4)-(s>0?1.24*Math.max(0,Math.min(1,(z+3)/6)):-1.48*Math.exp(-((z-5)**2)/18)));
-const columns=[[-9,4],[-9,-6],[9,-6],[9,6],[-9,13]];
-// An upper and a lower point can share x,z. Limit changes in elevation so
-// stepping off the balcony or crossing a stair cheek can't select the other floor.
+// https://interiormag-tw.com/upload/2023/05/20230517171249655.pdf
+const H=4.76;
+// Coordinates digitised from the published small plan, +u toward reception.
+// The conversion to metres is approximate. +x points away from the glass wall.
+const plan=([u,v])=>[(100-v)*.206,(u-276)*.206];
+const mix=([x,z],[u,v],t)=>[x+(u-x)*t,z+(v-z)*t];
+const sections=[
+ [[276,113],[276,86.6]],
+ [[254,104.9],[254,86.6]],
+ [[250,106.5],[242.25,91.775]],
+ [[231,116.5],[223.25,101.775]]
+].map(pair=>pair.map(plan));
+const heights=[0,H/2,H/2,H];
+// From the window-side stair cheek, around both lobes to the other cheek.
+const curves=[
+ [[235,124],[240,130.7],[251,130]],
+ [[265,129.1],[274,115.5],[291,115.5]],
+ [[302,115.5],[311,124.8],[323,124.8]],
+ [[337,124.8],[347,113.4],[347,100]],
+ [[347,86],[336,75.2],[323,75.2]],
+ [[313,75.2],[308,81.7],[297,81.7]],
+ [[285,81.7],[279,71.5],[259,71.5]],
+ [[241,71.5],[219.6,83.5],[219.6,94.5]],
+ [[219.6,98.2],[221.4,100.12],[223.25,101.775]]
+];
+const opening=[sections[3][0]];
+// Small perspective correction at the two lobes. Keep the junctions
+// with the upper flight fixed, including both tangent directions.
+for(const [index,arc] of curves.entries()){
+ const a=opening.at(-1),[b,c,d]=arc.map((p,i)=>{
+  const [x,z]=plan(p);
+  if(index===8&&i>=1||index===0&&i===0)return [x,z];
+  return [x*.925,z*.95];
+ });
+ for(let i=1;i<=32;i++){
+  const t=i/32,e=mix(b,c,t);
+  opening.push(mix(mix(mix(a,b,t),e,t),mix(e,mix(c,d,t),t),t));
+ }
+}
+const columns=[[-6.59,7.85],[-6.59,-1.44],[-6.59,-9.68],[8.8,5.6],[8.8,-6.6]];
+const reception=[-1.88,1.81,10.05,12.85];
+const flights=[0,2];
+const across=(i,t)=>sections[i].map((p,j)=>mix(p,sections[i+1][j],t));
+const outline=sections.map(s=>s[0]).concat(sections.map(s=>s[1]).reverse());
+const rails=sections[0].map((_,j)=>sections.map(s=>s[j]));
+const stairMap=[...rails,...flights.flatMap(i=>Array.from({length:6},(_,j)=>across(i,j/5)))];
+const inside=(path,x,z)=>{
+ let hit=false;
+ for(let i=0,j=path.length-1;i<path.length;j=i++){
+  const [a,b]=path[i],[c,d]=path[j];
+  if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)hit=!hit;
+ }
+ return hit;
+};
+function near(path,x,z,margin){
+ for(let i=1;i<path.length;i++){
+  const [a,b]=path[i-1],[c,d]=path[i];
+  if(z<Math.min(b,d)-margin||z>Math.max(b,d)+margin)continue;
+  const dx=c-a,dz=d-b;
+  const t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz)));
+  if((a+dx*t-x)**2+(b+dz*t-z)**2<margin*margin)return true;
+ }
+ return false
+}
+// Distance perpendicular to a riser. The wedge between the flights is level.
+function rise(x,z){
+ const [p]=sections[2],r=sections[3][0];
+ const upper=((x-p[0])*(r[0]-p[0])+(z-p[1])*(r[1]-p[1]))/
+  ((r[0]-p[0])**2+(r[1]-p[1])**2);
+ const lower=z/sections[1][0][1];
+ return H/2*(Math.min(1,Math.max(0,lower))+Math.min(1,Math.max(0,upper)));
+}
 export function floorAt(x,z,y=0){
- const a=Math.abs(x),side=Math.sign(x)||1;
- if(a>11.4||z>15.9||z< -14.55||columns.some(([cx,cz])=>Math.hypot(x-cx,z-cz)<.78))return null;
- if(z<=.29&&z>=-top-.34&&a<half(z)+.49){
-  if(a>half(z)-.43)return null;
-  const h=height(z);return Math.abs(h-y)<.28?h:null;
+ if(Math.abs(x)>11.4||z>15.9||z< -14.55||columns.some(([a,b])=>Math.hypot(x-a,z-b)<.78))return null;
+ if(rails.some(p=>near(p,x,z,.44)))return null;
+ if(inside(outline,x,z)){
+  const h=rise(x,z);
+  return Math.abs(h-y)<.28?h:null;
  }
- if(y>H-.28){
-  if(z<-top-.32||z>13.35||a>Math.abs(edge(side,z))+.38)return H;
-  return null;
- }
- if(y>.28||x> -8.66&&x< -3.18&&z>6.85&&z<10.69)return null;
+ if(y>H-.28)return inside(opening,x,z)||near(opening,x,z,.39)?null:H;
+ const [a,b,c,d]=reception;
+ if(y>.28||x>a-.32&&x<b+.32&&z>c-.32&&z<d+.32||near(sections[3],x,z,.34))return null;
  return 0;
 }
 export function atrium(T){
@@ -26,7 +89,7 @@ export function atrium(T){
  const cube=new T.BoxGeometry(),cyl=new T.CylinderGeometry(.5,.5,1,32);
  const std=(color,options={})=>new T.MeshStandardMaterial({color,roughness:.66,...options});
  const plain=(color,options={})=>new T.MeshBasicMaterial({color,...options});
- const white=std('#f3f2ef',{emissive:'#454448'}),ash=std('#706866'),bronze=std('#393333'),black=std('#201e20',{roughness:.39,metalness:.25}),al=std('#b4ac9e',{metalness:.4}),light=plain('#fff9e8',{toneMapped:false});
+ const white=std('#f3f2ef',{emissive:'#454448'}),ash=std('#706866'),bronze=std('#393333'),black=std('#353335',{roughness:.44,metalness:.21,emissive:'#1d1c20'}),al=std('#b4ac9e',{metalness:.4}),light=plain('#fff9f1',{toneMapped:false});
  const glass=plain('#afc5ce',{transparent:true,opacity:.205,side:T.DoubleSide,depthWrite:false});
  const batches=new Map(),transform=new T.Object3D();
  function add(geo,mat){const o=new T.Mesh(geo,mat);group.add(o);return o}
@@ -44,7 +107,7 @@ export function atrium(T){
    const k=i*2;if(k)indices.push(k-2,k-1,k,k,k-1,k+1);
   }
   const geo=new T.BufferGeometry();
-  geo.setAttribute('uv',new T.Float32BufferAttribute(a.flatMap((p,i)=>[p[0]/23,p[2]/32,b[i][0]/23,b[i][2]/32]),2));
+  geo.setAttribute('uv',new T.Float32BufferAttribute(a.flatMap((p,i)=>[p[0]/23,(p[2]-p[1])/32,b[i][0]/23,(b[i][2]-b[i][1])/32]),2));
   geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));geo.setIndex(indices);geo.computeVertexNormals();
   material.side=T.DoubleSide;return add(geo,material)
  }
@@ -87,7 +150,7 @@ export function atrium(T){
   for(let i=0;i<data.data.length;i+=4)for(let c=0;c<3;c++)data.data[i+c]=143+(data.data[i+c]-136)*1.45;
   g.putImageData(data,0,0)
  });
- const treadMap=stone?.clone()||null;treadMap?.repeat.set(.88,.08);
+ const treadMap=stone?.clone()||null;treadMap?.repeat.set(3.2,4.1);
  stone?.repeat.set(2.7,3.55);
  const steps=Array.from({length:7},(_,i)=>{
   const map=treadMap?.clone()||null;if(map)map.offset.set(i*.31,i*.17);
@@ -120,7 +183,7 @@ export function atrium(T){
   box(al,-11.52,1.27,z+.15,.05,.78,.041);
  }
  box(black,-11.55,3.2,2.6,.83,.58,8.4);
- box(white,0,8.83,.48,24,.22,32);
+ box(std('#eaeff6',{emissive:'#646a75'}),0,8.83,.48,24,.22,32);
  box(ash,11.92,4.3,.5,.15,8.85,32);box(ash,0,4.3,16.34,24,8.85,.18);
  box(ash,0,2,-15.05,24,4,.18);box(bright,0,6.25,-15.05,24,5,.15);box(white,0,7.88,-14.9,24,1.7,.21);
  for(let x=-11.6;x<12;x+=1.4){
@@ -130,63 +193,92 @@ export function atrium(T){
  for(let z=-14.5;z<16;z+=1.23)box(bronze,11.83,4.35,z,.032,8.7,.023);
  const concrete=std('#a6a39f',{roughness:.87});
  for(const [x,z] of columns)inst(cyl,concrete,x,4.37,z,.96,8.74,.96);
- // Mezzanine ledge, glass balustrade, luminous perimeter and timber ceiling.
+ // Both floors and the cut-out are derived from one closed aperture. Only the
+ // short edge at the upstairs landing is left open in the guard and fascia.
  const deck=std('#958d85',{map:stone});
- for(const side of [-1,1]){
-  const row=(y,offset=0)=>samples(-top,13,108,z=>[edge(side,z)+side*offset,y,z]);
-  const outer=y=>samples(-top,13,108,z=>[side*12,y,z]);
-  strip(row(3.32),row(H),white);strip(row(H),outer(H),deck);
-  strip(row(3.48),outer(3.48),bronze);
-  strip(row(H,.05),row(H+1.05,.05),glass);
-  line(row(H+1.05,.05),.016,al);line(row(3.33,-.034),.043,light);
-  for(let z=-top;z<13;z+=1.32)box(al,edge(side,z)+side*.05,H+.53,z,.013,1.06,.013);
-  for(let z=-top;z<13;z+=.219){
-   const x=edge(side,z)+side*.13;
-   box(slat,(x+side*12)/2,3.415,z,12-Math.abs(x),.135,.064);
-  }
-  for(let z=-9.7;z<13;z+=1.96)inst(cyl,light,side*9.7,3.31,z,.133,.019,.133);
+ function polygon(points){
+  const shape=new T.Shape();
+  points.forEach(([x,z],i)=>i?shape.lineTo(x,-z):shape.moveTo(x,-z));
+  shape.closePath();return shape
  }
- for(const [z,end] of [[-top,-15],[13,16.4]]){
-  const dir=Math.sign(z),mid=(z+end)/2,d=Math.abs(end-z);
-  box(white,0,4.09,mid,24,1.34,d);
-  box(deck,0,H-.003,mid,24,.007,d);
-  box(bronze,0,3.43,mid,24,.05,d);
-  for(let x=-10.7;x<11;x+=1.77)inst(cyl,light,x,3.265,z+dir*1.13,.116,.016,.116);
-  for(let s=.08;s<d;s+=.219)box(slat,0,3.37,z+dir*s,24,.16,.069);
-  box(light,0,3.33,z-dir*.012,24,.064,.045);
-  for(const side of [-1,1]){
-   const inner=z<0?half(z):0,outer=Math.abs(edge(side,z));
-   box(glass,side*(inner+outer)/2,H+.52,z+dir*.06,outer-inner,1.04,.028);
-   box(al,side*(inner+outer)/2,H+1.04,z+dir*.06,outer-inner,.025,.035)
+ const slab=polygon([[-12,-15],[12,-15],[12,16.4],[-12,16.4]]);
+ slab.holes.push(polygon(opening));
+ const floorGeo=new T.ExtrudeGeometry(slab,{depth:H-3.275,bevelEnabled:false});
+ floorGeo.rotateX(-pi/2);
+ const pos=floorGeo.getAttribute('position'),uv=floorGeo.getAttribute('uv');
+ for(let i=0;i<pos.count;i++)uv.setXY(i,pos.getX(i)/23,pos.getZ(i)/32);
+ add(floorGeo,[deck,white]).position.y=3.275;
+ const row=(y,d=0)=>opening.map(([x,z],i)=>{
+  const [a,b]=opening[Math.max(0,i-1)],[c,e]=opening[Math.min(i+1,opening.length-1)];
+  const k=d/Math.hypot(c-a,e-b);
+  return [x+(e-b)*k,y,z-(c-a)*k]
+ });
+ strip(row(3.115,.015),row(H,.015),white);
+ strip(row(3.115,.015),row(3.115,-.135),white);
+ strip(row(H,.015),row(H+.003,-.055),white);
+ strip(row(H,-.04),row(H+1.04,-.04),glass);
+ line(row(H+1.04,-.04),.016,al);line(row(3.125,.025),.036,light);
+ strip(row(4.16,.037).slice(2,35),row(4.59,.037).slice(2,35),black);
+ let prevPost=null;
+ for(const [x,y,z] of row(H+.52,-.04)){
+  if(!prevPost||Math.hypot(x-prevPost[0],z-prevPost[1])>1.29){
+   box(al,x,y,z,.012,1.04,.012);prevPost=[x,z];
   }
  }
+ // Clip the timber battens at each intersection with the curved opening.
+ for(let z=-14.92;z<16.4;z+=.204){
+  const hits=[-12,12];
+  opening.forEach(([a,b],i)=>{
+   const [c,d]=opening[(i+1)%opening.length];
+   if((b>z)!==(d>z))hits.push(a+(z-b)*(c-a)/(d-b));
+  });
+  hits.sort((a,b)=>a-b);
+  for(let i=0;i<hits.length;i+=2){
+   const a=hits[i],b=hits[i+1];
+   if(b-a>.08)box(slat,(a+b)/2,3.204,z,b-a-.048,.147,.057);
+  }
+ }
+ for(let z=-14;z<16;z+=1.88)for(let x=-10.7;x<12;x+=2.3)
+  if(!inside(opening,x,z)&&!near(opening,x,z,.68))inst(cyl,light,x,3.115,z,.14,.014,.14);
+ const reveal=y=>samples(-14.94,16.29,140,z=>[6.16-.0134*Math.max(0,z-1.2)**2,y,z]);
+ strip(reveal(2.98),reveal(3.29),white);
+ strip(reveal(2.98),reveal(2.98).map(([x,y,z])=>[x+.078,y,z]),white);
  for(let i=0;i<5;i++){
   const arc=x=>-11+i*5.3+2.1*Math.cos(x*.28+i*.67);
-  line(samples(-11.6,11.6,80,x=>[x,8.70,arc(x)]),.067,i%2?light:bronze);
+  line(samples(-11.6,11.6,80,x=>[x,8.70,arc(x)]),.042,i%2?light:bronze);
   if(i%2===0)for(let x=-10;x<11;x+=1.48)inst(cyl,light,x,8.631,arc(x),.108,.018,.108)
  }
- // Broad double flight, shallow landing and folded metal flanks.
- for(let i=0;i<28;i++){
-  const z=-.32*(i+.5)-(i>=14?landing:0),y=(i+1)*.17,w=2*half(z);
-  box(steps[i%7],0,y/2,z,w,y,.321);box(ash,0,y-.016,z+.157,w,.019,.018);
-  box(al,0,y+.001,z+.117,w-.08,.003,.015);
+ // The lower flight narrows on the window side. The second set of risers
+ // rotates with the upper flight. Keep planar treads, nosings and cheek folds.
+ const xyz=([x,z],y)=>[x,y,z],lift=(pair,y)=>pair.map(p=>xyz(p,y));
+ const flightCount=14,riser=H/(2*flightCount);
+ for(const i of flights){
+  for(let k=0;k<flightCount;k++){
+   const a=across(i,k/flightCount),b=across(i,(k+1)/flightCount);
+   const h=heights[i]+(k+1)*riser,mat=steps[k%steps.length];
+   strip(lift(a,h),lift(b,h),mat);
+   strip(lift(a,h-riser),lift(a,h),mat);
+   strip(lift(a,h+.002),lift(across(i,(k+.055)/flightCount),h+.002),al);
+  }
  }
- box(steps[0],0,H/4,-run-landing/2,2*half(-run),H/2,landing+.003);
- for(const side of [-1,1]){
-  const route=[0,-run,-run-landing,-top];
-  const path=(y,d)=>route.map(z=>[side*(half(z)+d),height(z)+y,z]);
-  const inWall=path(1.08,-.115),outWall=path(1.08,.115);
-  strip(path(-.18,-.115),inWall,black);strip(path(-.18,.115),outWall,black);
-  strip(inWall,outWall,bronze);strip(path(.04,.115),path(-.18,.115),black);
-  for(let i=0;i<3;i++){
-   const a=path(.91,-.165)[i],b=path(.91,-.165)[i+1];
-   line([a,b],.032,al);
+ strip(lift(sections[1],H/2),lift(sections[2],H/2),steps[0]);
+ strip(lift(sections[3],0),lift(sections[3],H),black);
+ for(const side of [0,1]){
+  const path=(y,d)=>sections.map(([a,b],i)=>{
+   const t=d/Math.hypot(a[0]-b[0],a[1]-b[1]);
+   return xyz(mix(a,b,side?1+t:-t),heights[i]+y);
+  });
+  const inner=path(1.08,-.116),outer=path(1.08,.116);
+  strip(path(-.02,-.116),inner,black);
+  strip(outer.map(([x,,z])=>[x,0,z]),outer,black);
+  strip(inner,outer,bronze);
+  for(const k of [0,3]){
+   const end=[inner[k],outer[k]];
+   strip(end.map(([x,,z])=>[x,0,z]),end,black);
   }
-  box(black,side*half(0),.54,0,.23,1.08,.045);
-  for(let i=0;i<34;i++){
-   const z=-(i+.5)*top/34;
-   box(black,side*(half(z)+.06),height(z)/2,z,.1,height(z),top/34+.012,-side*.087);
-  }
+  const rail=path(.91,-.158),mount=path(.91,-.087);
+  for(const end of [0,3])line([rail[end],mount[end]],.022,al);
+  for(let i=0;i<3;i++)line([rail[i],rail[i+1]],.022,al);
  }
  // Pale jambs, panel reveals and recessed wall lighting.
  for(const x of [-9.3,-6.9,-4.5,-2.1,.3,2.7,5.1,7.5,9.9]){
@@ -199,33 +291,33 @@ export function atrium(T){
   const z=2.55+i*2.06;
   box(ash,11.76,1.55,z,.11,3.1,1.83);box(al,11.66,1.24,z-.72,.12,.39,.03)
  }
- // Angled grain faceted reception, returns, desk details and an open bent screen.
+ // Faceted oak reception desk and partial curved screen. Leave the end
+ // facing the stairwell open, with no floating last section of timber.
  const counter=(x,z,w,d,angle)=>{
-  const body=new T.BoxGeometry(w,.93,d);
-  const pos=body.getAttribute('position');
+  const body=new T.BoxGeometry(w,.93,d),pos=body.getAttribute('position');
   for(let i=0;i<pos.count;i++)if(pos.getY(i)>.1){
    pos.setX(i,pos.getX(i)*1.075);pos.setZ(i,pos.getZ(i)*1.15)
   }
-  const panel=add(body,oak);panel.position.set(x,.48,z);panel.rotation.y=angle;box(black,x,.963,z,w*1.075+.026,.044,d*1.15+.027,angle);
+  const panel=add(body,oak);panel.position.set(x,.48,z);panel.rotation.y=angle;
+  box(black,x,.963,z,w*1.075+.026,.044,d*1.15+.027,angle);
   box(bronze,x,.045,z,w-.1,.09,d-.1,angle)
  };
- counter(-5.91,7.67,3.53,.67,.07);counter(-4.12,8.49,.68,1.89,-.12);
- counter(-7.82,8.57,.61,2.14,.17);counter(-6.08,9.84,3.95,.65,-.047);
- for(const x of [-7.08,-5.7]){
-  box(black,x,1.172,8.04,.528,.335,.05,-.1);box(al,x,1.034,8.13,.046,.19,.053);
-  box(black,x,.55,8.79,.52,.15,.52);box(black,x,.88,9,.52,.71,.082);
+ counter(.07,10.64,2.92,.67,.07);counter(1.39,11.19,.56,1.42,-.12);
+ counter(-1.34,11.52,.58,1.9,.17);counter(-.49,12.28,1.93,.60,-.047);
+ for(const x of [-.86,.24]){
+  box(black,x,1.172,10.87,.528,.335,.05,-.1);box(al,x,1.034,10.95,.046,.19,.053);
+  box(black,x,.55,11.57,.52,.15,.52);box(black,x,.88,11.81,.52,.71,.082);
  }
- for(let i=0;i<17;i++){
-  const a=i*pi/16;
-  const x=-6+2.23*Math.cos(a),z=9.04+1.21*Math.sin(a);
-  if(i%2===0)box(black,x,1.55,z,.028,3.1,.029);
-  for(let j=0;i<16&&j<14;j++){
-   const angle=a+.099;
-   box(slat,-6+2.23*Math.cos(angle),.15+j*.208,9.04+1.21*Math.sin(angle),
-    .198*Math.hypot(2.23*Math.sin(angle),1.21*Math.cos(angle)),.043,.063,Math.atan2(1.21*Math.cos(angle),2.23*Math.sin(angle)))
+ for(let i=4;i<=16;i++){
+  const a=i*pi/16,x=1.79*Math.cos(a),z=11.54+1.23*Math.sin(a);
+  if(i%2===0)box(black,x,1.455,z,.028,2.91,.029);
+  if(i===16)break;
+  const b=a+pi/16,u=1.79*Math.cos(b),v=11.54+1.23*Math.sin(b);
+  for(let j=0;j<14;j++){
+   box(slat,(x+u)/2,.15+j*.202,(z+v)/2,Math.hypot(x-u,z-v)+.008,.043,.063,Math.atan2(v-z,x-u))
   }
  }
- for(const [x,y,z,p] of [[-6,3,7,10],[5,6.7,2,39],[-6,6,-1,26],[6,3,-11,19],[-2,5,12,35]]){
+ for(const [x,y,z,p] of [[0,3,9,10],[5,6.7,2,39],[-6,6,-1,26],[6,3,-11,19],[-2,5,12,35]]){
   const l=new T.PointLight('#ffe5c8',p,11,2);l.position.set(x,y,z);group.add(l)
  }
  for(const {geo,mat,poses} of batches.values()){
@@ -242,12 +334,12 @@ export function atrium(T){
   const coords=d=>samples(0,2*pi,200,t=>[cx+(r+d)*Math.cos(t),.003,cz+(r+d)*Math.sin(t)]);
   strip(coords(-w),coords(w),plain('#e4dfd5'))
  }
- const spawn=[3.35,1.62,15.42],entry={title:"巨大集團｜訪客大廳",text:"依公開照片推估空間。選下一站看大階梯，或拖曳轉向自由走動。",eye:spawn,target:[-3.65,3.86,1.5],fov:63,portrait:[.75,1.62,12.9],aim:[0,2.62,-1]};
+ const spawn=[5.17,1.62,14.87],entry={title:"巨大集團｜訪客大廳",text:"依公開設計圖和照片推估。選下一站看大階梯，或拖曳轉向自由走動。",eye:spawn,clearStairs:true,target:[-1.78,1.62,.65],fov:58,framing:{horizon:.686,drop:.2},portrait:[3.49,1.62,10.19],aim:[-.6,2.56,-2.5]};
  const hotspots=[
-  {...entry,eye:[2.6,1.62,14.35],target:[-3.58,3.8,1.5],title:'入口望向大階梯',text:'左側為淺木接待台與落地窗。沿黑色側板之間的石階可以走到上層。'},
-  {eye:[-3.92,1.62,-1.18],target:[-6.48,3.08,8.3],portrait:[-2.95,1.62,1.9],title:'接待台與弧形天花',text:'從樓梯旁回望接待台。木格柵沿著挑空邊緣轉彎，下方的石材地坪映出燈帶。'},
-  {eye:[.94,H+1.62,-10.84],target:[-2.37,1.88,4.7],aim:[-3.16,1.75,4.25],fov:61,title:'樓梯上回望大廳',text:'沿兩段階梯走回大廳，或在上層玻璃欄杆旁俯看接待台。樓層高度與尺寸依照片估算。'},
-  {eye:[0,1.62,5.66],target:[0,2.74,-5.8],title:'沿階梯上樓',text:'按住前進鍵可走到上層。下一站將切換至獨立創作的單車展廊。'}
+  {...entry,eye:[5.51,1.62,15.46],target:[-2.5,1.62,.65],fov:53.6,framing:{horizon:.751,drop:.52},portrait:[4.2,1.62,14.6],aim:[1.2,3.6,.9],title:'入口望向大階梯',text:'下段靠窗一側向內收，走到平台後向左轉，可沿第二段石階抵達上層。'},
+  {eye:[-3.66,1.62,1.14],target:[-.35,1.62,10.68],fov:63,framing:{horizon:.75,drop:.31},portrait:[-3.66,1.62,1.14],aim:[-.33,3.28,10.68],title:'接待台與弧形天花',text:'從樓梯旁回望接待台。挑空在中段束窄，到了接待台上方再向兩側展開。'},
+  {eye:[-2.42,H+1.62,-11.72],target:[1.59,H+1.62,4.7],portrait:[-2.86,H+1.62,-13.65],aim:[1.83,1.89,-.9],fov:53.6,framing:{horizon:.294,drop:.29},title:'樓梯上回望大廳',text:'沿兩段階梯走回大廳，或在上層玻璃欄杆旁俯看接待台。樓層高度與轉角依圖面估算。'},
+  {eye:[2.28,1.62,5.66],target:[-.64,2.74,-5.8],title:'沿階梯上樓',text:'按住前進鍵可走到上層。下一站將切換至獨立創作的單車展廊。'}
  ];
- return {group,spawn,entry,hotspots,bounds:[-11.8,11.8,-14.9,16.2],colliders:[[-8.35,-3.5,7.17,10.38],...columns.map(([x,z])=>[x-.47,x+.47,z-.47,z+.47])],floorAt}
+ return {group,spawn,entry,hotspots,bounds:[-11.8,11.8,-14.9,16.2],colliders:[reception,...columns.map(([x,z])=>[x-.47,x+.47,z-.47,z+.47])],floorAt,opening,stairMap}
 }

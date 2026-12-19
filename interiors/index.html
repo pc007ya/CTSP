@@ -2,12 +2,12 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>室內漫遊｜中科漫遊</title><link rel="stylesheet" href="./viewer.css?v=184">
+<title>室內漫遊｜中科漫遊</title><link rel="stylesheet" href="./viewer.css?v=185">
 <style>html{background:#122337;color:#eaf5ff;font-family:system-ui,sans-serif}body{margin:0}main{max-width:850px;margin:10vh auto;padding:20px}p{color:#c9daec}a{color:#9be0fd}nav{display:flex;gap:.65rem;flex-wrap:wrap;margin:1.6rem 0}nav button{min-height:48px;border-radius:10px;border:1px solid #7094bb;padding:.6rem .95rem;background:#263e59;color:#f2f7ff;font:inherit;cursor:pointer}</style>
 </head>
 <body><main><h1>中科漫遊｜室內展廳</h1><p>選擇場景。各展廳都是依公開參考建構的虛擬示意，非實際廠內格局。</p><nav></nav><a href="../">回中科漫遊園區</a></main>
 <script type="module">
-import {catalog,openInterior} from './viewer.js?v=184';
+import {catalog,openInterior} from './viewer.js?v=185';
 const q=new URLSearchParams(location.search), key=q.get('site');
 for(const [id,p] of Object.entries(catalog)){
  const b=document.createElement('button');b.type='button';b.textContent=p.title;b.onclick=()=>openInterior(id);document.querySelector('nav').append(b);

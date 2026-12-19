@@ -258,3 +258,12 @@ V13 保留在 b0269ae。V14 載入 streets14.json 和 xitun14.bin。執行 node 
 - **巨大集團**：雙層採光大廳、曲面廊道、接待區與自行車展台。大廳特徵參考[巨大集團公開照片](https://www.giantgroup-cycling.com/temp/images/careers-environment/image02.webp)、[CJ STUDIO](https://shi-chieh-lu.com/index.php/projects/c/157)；概念展示內容參考[自行車文化探索館](https://cyclingmuseum.com.tw/about)。展台配置非現場測繪。
 - **康寧**：虛擬接待區、玻璃樣品、光學與應用展台，參考[康寧台中廠公開資料](https://www.corning.com/worldwide/en/about-us/news-events/news-releases/2018/03/corning-and-auo-launch-solar-panel-project-to-generate-green-power.html)及[公開玻璃技術介紹](https://www.corning.com/tw/zh_tw/products/display-glass/our-legacy/fusion-for-the-future.html)，不是實際廠內、線別或操作設定。
 - **台積電**：概念接待區、晶圓、半導體展示與環境教育。背景參考[晶圓十五廠](https://pr.tsmc.com/chinese/news/1629)、[科博館展館公開資訊](https://pr.tsmc.com/chinese/news/2751)；不重建實際廠房、設備配置、管制區或員工動線。
+
+## V18.4 室內漫遊審查版
+
+在原園區選擇 `giant`、`corning`、`15a`、`15b`，點地標卡上的「進入室內漫遊」。也可用 `?place=15a&interior=1` 直接開館。退出時留在原地標，重新整理不會再次自動開館。室內引擎與對應館別在開館時才匯入。獨立入口在 `interiors/`，退出回到選館畫面。
+
+- 巨大集團的雙層入口參考 [CJ STUDIO 專案](https://shi-chieh-lu.com/index.php/projects/c/157) 與 [《室內》2021 年 9 月設計報導](https://interiormag-tw.com/upload/2023/05/20230517171249655.pdf) 前三頁的接待台、樓梯與俯瞰照片。階高、樓板曲線、鋪面與照明為目視推估。第 4 站可直接按住前進走上樓。第 5 至 7 站切換到單獨的創作展廊，入口鍵回總部。未模擬通往探索館的實際路徑。
+- 康寧台中廠取材自中科管理局刊載的 [2014 年 8 月 20 日參訪紀錄，PDF 第 20 頁](https://www.ctsp.gov.tw/files/40367fba-72f0-4930-8509-34eed8f25b32.pdf#page=20)。文字提及水幕大廳，團照背景可見橘色分格與淺色隔板。水幕外形、位置、尺寸及今日狀態尚無照片可核實。水景與科普展區均為示意，未使用團照人物。可傳入 `buildInterior(T,{water:false})` 一併移除水景、展點與碰撞。系統要求減少動態時，水幕靜止。
+- 台積電 15A、15B 共用同一座科普展廳。晶圓、封裝與環境教育展品為放大教具，未重建實際廠房、管制區、設備或保全動線。
+- 在專案根目錄執行 `node interiors/walk.test.mjs`，檢查各館兩種取景位置的連通性、上下樓、牆與展具碰撞。園區既有檢查沿用 `node check9.mjs`、`node terrain.test.mjs`、`node traffic.test.mjs`、`node giant-liv.test.mjs` 與上節的澄清醫院測試。

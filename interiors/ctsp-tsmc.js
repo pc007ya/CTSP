@@ -220,7 +220,7 @@ export function buildInterior(T, ctx={}) {
   add(new T.CylinderGeometry(2.29,2.31,.09,88),m.base,0,.192,cz);
   for(const x of [-.87,.87]){box(x,.57,cz-.035,.083,.83,.19,m.plate);box(x,.943,cz+.005,.129,.175,.12,m.brass);}
   panel(0,.67,-.55,1.63,.6,0,{tag:'01   /   SILICON',title:'一片晶圓',sub:'晶粒排列與光澤示意',footer:'雕塑放大比例 · 非照相'});
-  block(0,cz,4.85,4.85);
+  const circles=[[0,cz,2.41]];
 
   // Low product plinths with framed safety-glass graphic – teaching models only.
   const cases=[
@@ -231,8 +231,11 @@ export function buildInterior(T, ctx={}) {
   ];
   function model(q,p){
     if(q.n==='A'){
-      const o=add(new T.CylinderGeometry(.37,.37,.017,64),[m.plate,wafer,m.plate],0,.21,0,p);o.rotation.x=.17;
+      const o=add(new T.CylinderGeometry(.37,.37,.017,64),[m.plate,wafer,m.plate],0,.21,0,p);o.rotation.x=.44;
       const a=add(new T.CylinderGeometry(.22,.22,.015,48),[m.plate,wafer,m.plate],-.95,.15,-.02,p);
+      a.rotation.x=.44;
+      for(const [x,h] of [[-.95,.14],[0,.20]])box(x,h/2,-.025,.085,h,.065,m.plate,p);
+      box(.78,.073,.04,.09,.15,.12,m.plate,p);
       box(.78,.17,.04,.36,.052,.30,m.red,p);box(.78,.204,.04,.19,.03,.16,m.brass,p);
       bars(Array.from({length:6},(_,i)=>[.65+i*.052,.19,.195,.018,.011,.043]),m.plate,p);
     } else if(q.n==='B'){
@@ -245,8 +248,8 @@ export function buildInterior(T, ctx={}) {
     } else if(q.n==='C'){
       for(let i=0;i<4;i++){
         const x=-1.0+i*.68;
-        add(new T.CylinderGeometry(.21,.21,.32+i*.048,24),m.plate,x,.22,0,p);
-        add(new T.CylinderGeometry(.186,.186,.018,24),m.blue,x,.393+i*.024,0,p);
+        add(new T.CylinderGeometry(.21,.21,.32+i*.048,24),m.plate,x,.16+i*.024,0,p);
+        add(new T.CylinderGeometry(.186,.186,.018,24),m.blue,x,.33+i*.048,0,p);
       }
       bars([[-.7,.08,-.04,.61,.022,.022],[0,.08,-.04,.61,.022,.022],[.7,.08,-.04,.61,.022,.022]],m.blue,p);
     } else {
@@ -264,10 +267,11 @@ export function buildInterior(T, ctx={}) {
     const p=new T.Group();p.position.set(x,1.06,z);p.rotation.y=ry;group.add(p);
     box(0,-.59,0,2.90,.93,.98,m.ash,p);box(0,-.99,0,2.8,.10,.90,m.base,p);
     box(0,-.075,0,2.98,.10,1.05,m.bronze,p);
-    box(0,.457,0,2.91,.028,.98,m.glass,p);
-    for(const zz of [-.484,.484])box(0,.224,zz,2.91,.46,.014,m.glass,p);
-    for(const xx of [-1.45,1.45])box(xx,.224,0,.015,.46,.98,m.glass,p);
-    bars([[-1.45,.233,-.485,.017,.469,.017],[1.45,.233,-.485,.017,.469,.017],[-1.45,.233,.485,.017,.469,.017],[1.45,.233,.485,.017,.469,.017]],m.brass,p);
+    const cap=n==='B'?.62:.52;
+    box(0,cap,0,2.91,.022,.98,m.glass,p);
+    for(const zz of [-.484,.484])box(0,cap/2,zz,2.91,cap,.014,m.glass,p);
+    for(const xx of [-1.45,1.45])box(xx,cap/2,0,.015,cap,.98,m.glass,p);
+    bars([[-1.45,cap/2,-.485,.017,cap,.017],[1.45,cap/2,-.485,.017,cap,.017],[-1.45,cap/2,.485,.017,cap,.017],[1.45,cap/2,.485,.017,cap,.017]],m.brass,p);
     box(0,.011,.40,2.64,.014,.028,m.lit,p);
     model(q,p);
     panel(side*11.76,2.68,z,3.65,1.76,ry,{tag:n+'   /   '+en,title,sub:'台積電主題 · 示意教具',footer:'僅作展示，不代表廠區動線。',light:true});
@@ -294,12 +298,14 @@ export function buildInterior(T, ctx={}) {
     for(const [x,y,z,c,int,dist] of rig){const l=new T.PointLight(c,int,dist,2);l.position.set(x,y,z);group.add(l);}
   }
 
+  const spawn=[0,1.65,6.95];
+  const entry={eye:spawn,target:[0,1.92,cz],title:'半導體概念展廳',text:'從晶圓雕塑出發，兩側展櫃介紹晶片與環境教育。'};
   const hotspots=[
-    {position:[-6.32,1.68,4.4],title:'入口｜台積電概念展廳',text:disclaimer},
-    {position:[0,1.78,0.22],title:'主展｜放大晶圓雕塑',text:'中科晶圓十五廠的公開資料以十二吋晶圓為主題。眼前雕塑為放大藝術裝置，反射色與晶粒排列皆示意。'},
-    ...cases.map(q=>({position:[q.x-Math.sign(q.x)*1.06,1.48,q.z],title:q.n+'｜'+q.title,text:q.text})),
-    {position:[0,1.70,-14.16],title:'放映牆｜從晶圓到生活',text:'展題參考台積電捐贈國立自然科學博物館「半導體的世界」的公開介紹，不是晶圓十五廠內的真實展館。'},
+    {eye:[-3.34,1.65,7.17],target:[-8.45,2.03,4.48],title:'入口｜台積電概念展廳',text:disclaimer},
+    {eye:[0,1.65,2.34],portrait:[0,1.65,3.48],target:[0,1.95,cz],title:'主展｜放大晶圓雕塑',text:'中科晶圓十五廠的公開資料以十二吋晶圓為主題。眼前雕塑為放大藝術裝置，反射色與晶粒排列皆示意。'},
+    ...cases.map(q=>({eye:[Math.sign(q.x)*5.98,1.65,q.z],portrait:[Math.sign(q.x)*3.22,1.65,q.z],target:[q.x,1.46,q.z],fov:48,title:q.n+'｜'+q.title,text:q.text})),
+    {eye:[0,1.65,-8.08],portrait:[1.3,1.65,-5.5],aim:[-2.05,2.85,-15.75],target:[0,2.87,-15.75],title:'放映牆｜從晶圓到生活',text:'展題參考台積電捐贈國立自然科學博物館「半導體的世界」的公開介紹，不是晶圓十五廠內的真實展館。'},
   ];
   group.userData.ctsp={site:'tsmc',reference:sources,disclaimer,unit:'metre',illustrative:true};
-  return {group,spawn:[0,1.65,6.95],bounds:[-11.67,11.67,-15.69,8.51],colliders,hotspots,sources,disclaimer};
+  return {group,spawn,entry,circles,bounds:[-11.67,11.67,-15.69,8.51],colliders,hotspots,sources,disclaimer};
 }

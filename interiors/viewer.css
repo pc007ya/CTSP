@@ -9,3 +9,30 @@
 .indoor-pad{display:none;position:absolute;left:14px;bottom:14px;grid-template-columns:repeat(3,41px);grid-template-areas:'. u .' 'l d r';gap:3px}.indoor-pad button{padding:0;touch-action:none;font-size:1.22rem}.indoor-pad [data-keypad=KeyW]{grid-area:u}.indoor-pad [data-keypad=KeyA]{grid-area:l}.indoor-pad [data-keypad=KeyS]{grid-area:d}.indoor-pad [data-keypad=KeyD]{grid-area:r}
 @media(max-width:720px),(pointer:coarse){.indoor-pad{display:grid}.indoor-hint{display:none}.indoor aside{max-width:49%;right:8px}.indoor-map{width:61px;height:auto}.indoor footer{right:8px}.indoor aside p{font-size:.73rem}.indoor button{padding-inline:8px}.indoor-pad button{padding:0}.indoor{height:96dvh;width:98vw}.indoor small{font-size:.67rem}}
 @media(max-width:480px){.indoor aside{max-width:56%;display:block;padding:7px 8px}.indoor-map{display:none}.indoor header{padding:13px 12px}.indoor h2{font-size:1.13rem}}
+
+.indoor,.indoor *{box-sizing:border-box}
+.indoor header{background:linear-gradient(#091625c9,transparent);padding-bottom:32px;text-shadow:0 1px 4px #122130}
+.indoor header small{letter-spacing:0;line-height:1.45;font-family:inherit}
+.indoor button{min-width:44px;min-height:44px;white-space:nowrap}
+.indoor aside{pointer-events:none}
+.indoor .indoor-pad{grid-template-columns:repeat(3,44px)}
+.indoor button[data-step]{font-size:1.4rem;line-height:1}
+.indoor-stage canvas:focus{outline:none}
+.indoor-reticle{transform:translate(-50%,-50%)}
+#indoor-enter[aria-busy=true]{opacity:.68}
+@media(max-width:480px){
+ .indoor header{padding:12px 10px 32px;gap:5px}
+ .indoor aside{bottom:114px;left:9px;right:9px;max-width:none;background:#0c1d30e6}
+ .indoor footer{left:auto;bottom:14px;gap:4px}
+ .indoor-pad{left:9px}
+ .indoor aside p{font-size:12px}
+ .indoor aside strong{font-size:14px}
+}
+@media(max-width:350px){.indoor-pad{left:4px}.indoor footer{right:4px;gap:1px}.indoor [data-home]{padding:0 4px}}
+@media(max-height:500px){
+ .indoor header{padding:6px 10px 15px}
+ .indoor header p,.indoor-map,.indoor aside p{display:none}
+ .indoor h2{font-size:1rem}
+ .indoor aside{left:auto;bottom:62px;max-width:61%;padding:5px 8px}
+ .indoor footer{left:auto}
+}

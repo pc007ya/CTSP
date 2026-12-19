@@ -1,27 +1,28 @@
 // 漫遊中科 | 康寧展廳（虛擬示意，非廠區平面圖）
 // Technology themes: official public Corning pages. All exhibit/lobby geometry is original.
 const SOURCES = [
+ 'https://www.ctsp.gov.tw/files/40367fba-72f0-4930-8509-34eed8f25b32.pdf#page=20',
  'https://www.corning.com/worldwide/en/about-us/news-events/news-releases/2018/03/corning-and-auo-launch-solar-panel-project-to-generate-green-power.html',
  'https://www.corning.com/tw/zh_tw/products/display-glass/our-legacy/fusion-for-the-future.html',
  'https://www.corning.com/tw/zh_tw/products/display-glass/products/corning-astra-glass.html',
  'https://www.corning.com/tw/zh_tw/about-us/company-profile/corning-in-taiwan.html',
 ];
 const BLUE=0x185a77, DARK=0x112732, ICE=0xa9d3dd, WHITE=0xf5f4ed, WOOD=0xb4916a;
-const bounds=[-10.55,10.55,-16.2,11.65];
+const bounds=[-10.16,10.16,-15.89,11.57];
 const colliders=[
- [4.63,9.88,4.75,7.0], [-9.48,-6.2,4.4,8.75], [-10.1,-9.04,8.9,10.1],
- [-1.86,1.86,-.12,2.32], [-7.84,-3.97,-2.94,-.54], [3.96,7.85,-3.05,-.66],
+ [4.74,9.88,5.21,6.63], [-9.69,-7.68,4.56,6.01],[-9.68,-7.79,7.03,8.36],[-7.63,-6.77,5.96,6.84], [-10.1,-9.04,8.9,10.1],
+ [-1.86,1.86,-2.72,-.28], [-7.84,-3.97,-2.94,-.54], [3.96,7.85,-3.05,-.66],
  [-9.86,-8.7,-10.38,-5.87], [-1.8,1.8,-10.85,-8.75], [7.56,9.73,-11.95,-6.75],
  [-2.04,2.04,-15.63,-14.38], [8.94,10.12,8.76,10.0],
 ];
 const hotspots=[
- {position:[4.1,1.38,5.9],title:'康寧｜訪客大廳',text:'康寧在台中的中科據點與顯示玻璃基板製造有關。此大廳是為「漫遊中科」創作的虛擬接待區，不是實際辦公室、平面圖或參訪路線。'},
- {position:[.0,1.38,2.78],title:'01　看得見的玻璃邊',text:'正面容易看穿一片透明玻璃；走到它旁邊，就能看見更明顯的玻璃邊緣與反光。這座多片展架是原創教育模型，不代表尺寸、配方或實際生產設備。'},
- {position:[-5.95,1.38,-.05],title:'02　顯示玻璃基板',text:'顯示器用玻璃基板是承載面板結構的平整玻璃，不等於面板外側手摸到的保護玻璃。展示的分層間隔為示意，非任何一款產品的實際截面。'},
- {position:[5.85,1.38,-.12],title:'03　透明與反射',text:'繞著斜置的玻璃走一圈。不同觀察角度下會看到板邊高光與背景色；玻璃可同時透過、反射一部分光。這裡不模擬實測穿透率。'},
- {position:[0,1.38,-8.27],title:'04　熔融下拉原理',text:'康寧公開資料展示，熔融玻璃從槽體兩側向下流動，在下端會合成玻璃片。展台只表達原理，不對應台中的產線設備、工藝條件或廠內位置。'},
- {position:[7.15,1.38,-9.15],title:'05　顯示材料的用途',text:'從平板、筆電到高解析度大型顯示器，面板都需要平整穩定的材料。此展牆參考康寧公開 Astra 玻璃資料，不代表台中廠各線別的型號。'},
- {position:[0,1.38,-13.88],title:'06　從材料走到產品',text:'看完材料展示，可沿左側或右側走廊返回虛擬入口。照片與真實建築對照只適用於外觀；這裡的室內裝修與配置都是示意。'}
+ {eye:[2.3,1.65,9.64],portrait:[0,1.65,11.17],target:[0,2.12,4.54],title:'康寧｜水幕大廳',text:'2014 年參訪紀錄提及水幕大廳。橘色牆面取自團照背景，水幕造型、方位與尺寸均為推估，現況未核實。'},
+ {eye:[.77,1.65,2.57],portrait:[0,1.65,3.55],target:[0,1.34,-1.5],title:'01　看得見的玻璃邊',text:'正面容易看穿一片透明玻璃；走到它旁邊，就能看見更明顯的玻璃邊緣與反光。這座多片展架是原創教育模型，不代表尺寸、配方或實際生產設備。'},
+ {eye:[-5.9,1.65,.87],portrait:[-5.92,1.65,2.6],target:[-5.92,1.29,-1.80],fov:47,title:'02　顯示玻璃基板',text:'顯示器用玻璃基板是承載面板結構的平整玻璃，不等於面板外側手摸到的保護玻璃。展示的分層間隔為示意，非任何一款產品的實際截面。'},
+ {eye:[5.92,1.65,.91],portrait:[5.92,1.65,2.7],target:[5.92,1.34,-1.91],fov:47,title:'03　透明與反射',text:'繞著斜置的玻璃走一圈。不同觀察角度下會看到板邊高光與背景色；玻璃可同時透過、反射一部分光。這裡不模擬實測穿透率。'},
+ {eye:[0,1.65,-6.15],target:[0,1.78,-9.78],title:'04　熔融下拉原理',text:'康寧公開資料展示，熔融玻璃從槽體兩側向下流動，在下端會合成玻璃片。展台只表達原理，不對應台中的產線設備、工藝條件或廠內位置。'},
+ {eye:[4.64,1.65,-8.94],portrait:[2.24,1.65,-9.56],target:[8.93,1.95,-9.53],title:'05　顯示材料的用途',text:'從平板、筆電到高解析度大型顯示器，面板都需要平整穩定的材料。此展牆參考康寧公開 Astra 玻璃資料，不代表台中廠各線別的型號。'},
+ {eye:[0,1.65,-11.48],portrait:[-3.14,1.65,-8.74],aim:[-1.87,2.68,-15.91],target:[0,2.54,-15.91],fov:65,title:'06　從材料走到產品',text:'看完材料展示，可沿左側或右側走廊返回虛擬入口。照片與真實建築對照只適用於外觀；這裡的室內裝修與配置都是示意。'}
 ];
 const CJK='"Noto Sans CJK TC","PingFang TC","Microsoft JhengHei","sans-serif"';
 function tex(T,w,h,paint,color=true){
@@ -87,7 +88,14 @@ export function buildInterior(T,ctx={}){
  const geo=(key,fn)=>cache[key]??(cache[key]=fn());
  const unit=geo('box',()=>new T.BoxGeometry());
  const box=(x,y,z,w,h,d,m='wall',rotation=0)=>place(unit,m,x,y,z,w,h,d,0,rotation,0);
+ let device=null;
  function place(geometry,m,x,y,z,sw=1,sh=1,sd=1,ax=0,ay=0,az=0){
+  // Scale the entire sample around its base, including hinge, keys and screen.
+  if(device){
+   const {cx,cz,k}=device;
+   x=cx+(x-cx)*k;y=.96+(y-.96)*k;z=cz+(z-cz)*k;
+   sw*=k;sh*=k;sd*=k;
+  }
   const material=typeof m==='string'?mats[m]:m;
   if(!material)throw Error('Unknown material: '+m);
   if(material.transparent){const u=new T.Mesh(geometry,material);u.position.set(x,y,z);u.scale.set(sw,sh,sd);u.rotation.set(ax,ay,az);group.add(u);objectCount++;return u;}
@@ -197,7 +205,7 @@ export function buildInterior(T,ctx={}){
    g.fillStyle=gr;g.fillRect(0,0,w,h);
  });
  if(ao){const am=new T.MeshBasicMaterial({map:ao,transparent:true,depthWrite:false});
-  for(const [x,z,w,d] of [[7.36,5.92,6.4,2.37],[-8.50,7.5,2.8,1.92],[-8.55,5.22,2.8,1.92],[0,1.09,5.1,3.57],[-5.92,-1.8,5.1,3.23],[5.92,-1.91,5.1,3.23],[0,-9.78,5.0,3.26],[8.65,-9.38,3.4,6.58],[-9.24,-8.13,2.5,5.89],[0,-14.98,4.97,2.2]]){
+  for(const [x,z,w,d] of [[7.36,5.92,6.4,2.37],[-8.50,7.5,2.8,1.92],[-8.55,5.22,2.8,1.92],[0,-1.51,5.1,3.57],[-5.92,-1.8,5.1,3.23],[5.92,-1.91,5.1,3.23],[0,-9.78,5.0,3.26],[8.65,-9.38,3.4,6.58],[-9.24,-8.13,2.5,5.89],[0,-14.98,4.97,2.2]]){
    const n=place(geo('plane',()=>new T.PlaneGeometry()),am,x,.0017,z,w,d,1,-Math.PI/2);n.renderOrder=2;
   }
  }
@@ -239,20 +247,91 @@ export function buildInterior(T,ctx={}){
  cylinder(-7.20,.37,6.40,.42,.42,.065,'wood',24);cylinder(-7.20,.185,6.40,.027,.077,.34,'alum');
  box(-7.13,.415,6.32,.30,.023,.21,'ocean',-.24);box(-7.13,.403,6.32,.285,.008,.195,'chalk',-.24);
  plant(-9.60,0,9.50,1.12);
+ // The 2014 CTSP visit mentions a water curtain. Geometry, placement and
+ // present appearance are unknown. This entire installation can be disabled.
+ const showWater=ctx.water!==false;
+ const blocks=colliders.map(c=>[...c]);
+ let animate;
+ if(showWater){
+  blocks.push([-4.34,4.34,4.01,4.48],[-2.28,2.28,4.45,5.08]);
+  std('terra',0xbf601e,.48);std('terra2',0xcd6a27,.52);
+  std('jamb',0x884320,.51);
+  box(0,2.32,4.22,8.64,4.64,.32,'jamb');
+  for(const s of [-1,1]){
+   for(let k=0;k<6;k++)box(s*3.39,.386+k*.77,4.38,1.85,.754,.11,k%3?'terra':'terra2');
+   for(let j=0;j<3;j++){
+    box(s*(2.09+.148*j),2.34,4.49,.139,4.58,.087,'ice');
+    box(s*(2.17+.148*j),2.34,4.506,.014,4.58,.08,'pall');
+   }
+   box(s*1.99,2.34,4.46,.051,4.58,.144,'ink');
+   box(s*3.36,.064,4.49,1.9,.128,.058,'alum');
+  }
+  const backing=tex(T,512,512,(g,w,h)=>{
+   const gr=g.createLinearGradient(0,0,0,h);
+   for(const [s,col] of [[0,'#d6f4f2'],[.12,'#8fbdbc'],[.43,'#5d8a8d'],[.7,'#37636c'],[.96,'#204750'],[1,'#86bbbe']])gr.addColorStop(s,col);
+   g.fillStyle=gr;g.fillRect(0,0,w,h);
+   for(let i=0;i<400;i++){g.fillStyle=i%3?'#0d273315':'#ffffff29';g.fillRect((i*53.8)%w,0,1+i%4,h)}
+  });
+  basic('pool',0x437176);basic('waterBase',0xffffff,{map:backing,toneMapped:false});
+  box(0,2.28,4.444,3.95,3.97,.068,'waterBase');
+  const streams=[];
+  let seed=781;
+  const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  for(let i=0;i<2;i++){
+   const flow=tex(T,768,768,(g,w,h)=>{
+    for(let k=0;k<5800;k++){
+     const x=rnd()*w,y=rnd()*h,l=4+33*rnd()**2,dx=rnd()*2-1;
+     g.strokeStyle=k%5?'rgba(235,255,255,'+(.17+rnd()*.6)+')':'#12343d9c';
+     g.lineWidth=.45+rnd()*1.9;
+     for(const yy of [y,y-h]){
+      g.beginPath();g.moveTo(x,yy);g.quadraticCurveTo(x+dx*2,yy+l*.55,x+dx,yy+l);g.stroke()
+     }
+    }
+   });
+   if(!flow)continue;
+   flow.wrapT=T.RepeatWrapping;flow.repeat.y=1.35+i*.37;streams.push(flow);
+   const mat=basic('stream'+i,0xffffff,{map:flow,transparent:true,opacity:i?.69:.48,depthWrite:false,toneMapped:false});
+   place(geo('plane',()=>new T.PlaneGeometry()),mat,0,2.286,4.505+i*.041,3.88,3.9);
+  }
+  box(0,4.43,4.45,4,.41,.43,'alum');box(0,4.219,4.57,3.92,.018,.073,'light');
+  soft(0,.147,4.64,4.54,.294,.87,.122,'ink');
+  soft(0,.30,4.64,4.45,.052,.81,.113,'pall');
+  soft(0,.337,4.64,4.27,.031,.68,.095,'pool');
+  for(let k=0;k<285;k++){
+   const r=.007+.026*rnd();
+   place(geo('drop',()=>new T.SphereGeometry(1,5,4)),k%4?'mark':'cool',(rnd()-.5)*3.89,.35+rnd()**4*.116,4.547+rnd()*.16,r,r*.85,r*1.8)
+  }
+  let last=0;
+  animate=(now,x,z,yaw)=>{
+   if(now-last<50||z<4.4||(z-4.5)*Math.cos(yaw)+x*Math.sin(yaw)<-2)return false;
+   last=now;streams.forEach((map,i)=>map.offset.y=now*(.00064+i*.00036)%1);return true;
+  };
+  const logo=tex(T,768,224,(g,w,h)=>{
+   g.fillStyle='#fff9ed';g.font='bold 113px Georgia,serif';g.textAlign='center';g.fillText('CORNING',w/2,134,w-40);
+   g.font='38px '+CJK;g.fillText('台 中  ·  水 幕 大 廳 示 意',w/2,203);
+  });
+  place(geo('plane',()=>new T.PlaneGeometry()),basic('letters',0xffffff,{map:logo,transparent:true,toneMapped:false}),-3.38,2.68,4.448,1.66,.485);
+  // Abstract activity cards, no visitor portraits.
+  for(let j=0;j<6;j++){
+   const x=3.035+(j%2)*.678,y=2.79-Math.floor(j/2)*.51;
+   box(x,y,4.47,.621,.437,.056,'chalk');picture(j%3,x,y,4.502,.568,.357);
+  }
+  lamp(0,4.34,5.77,0xb1eef3,9,6);
+ }
  // 01: custom gallery sculpture: spaced thin glass fins, chamfered plinth and metal clamps.
- soft(0,.23,1.09,3.66,.46,2.37,.23,'slate');
- soft(0,.46,1.09,3.53,.042,2.24,.22,'pall');
- box(0,.481,1.09,3.22,.016,.045,'cool');
+ soft(0,.23,-1.51,3.66,.46,2.37,.23,'slate');
+ soft(0,.46,-1.51,3.53,.042,2.24,.22,'pall');
+ box(0,.481,-1.51,3.22,.016,.045,'cool');
  for(let i=0;i<8;i++){
-  let x=(i-3.5)*.348,h=1.73+Math.sin(i*.67)*.42,z=1.1+Math.cos(i*.64)*.19;
+  let x=(i-3.5)*.348,h=1.73+Math.sin(i*.67)*.42,z=-1.5+Math.cos(i*.64)*.19;
   glassSlab(x,.54+h/2,z,1.04,h,.028,Math.PI*.38,i%4===2?'smoke':'surface');
   for(let j of [-1,1])box(x+j*.12,.546,z+j*.37,.075,.128,.081,'alum',Math.PI*.38);
  }
- panel({cap:'01 / WALK AROUND',heading:'透光玻璃陣列',sub:'TRANSMISSION & EDGE LIGHT',dark:true},0,.40,2.27,1.59,.346);
+ panel({cap:'01 / WALK AROUND',heading:'透光玻璃陣列',sub:'TRANSMISSION & EDGE LIGHT',dark:true},0,.40,-.33,1.59,.346);
  // Continuous but low-contrast floor inlay near the sculpture; not a queue.
  for(let s of [-1,1]){
-  box(s*1.91,.001,1.09,.009,.001,2.66,'pall');
-  box(0,.001,1.09+s*1.34,3.84,.001,.009,'pall');
+  box(s*1.91,.001,-1.51,.009,.001,2.66,'pall');
+  box(0,.001,-1.51+s*1.34,3.84,.001,.009,'pall');
  }
  // Repeated paneled gallery openings, but the walkable central and side aisles stay clear.
  for(let x of [-9.47,9.47]){
@@ -318,7 +397,8 @@ export function buildInterior(T,ctx={}){
  soft(8.65,.45,-9.38,2.1,.90,5.18,.12,'wood');
  soft(8.65,.93,-9.38,2.16,.060,5.23,.12,'chalk');
  for(let i=0;i<3;i++){
-  const z=-7.65-i*1.66,x=8.93,w=[1.05,.75,1.45][i],h=[.62,.49,.82][i];
+  const z=[-8.09,-9.16,-10.58][i],x=[8.13,8.23,8.92][i],w=[1.05,.75,1.45][i],h=[.62,.49,.82][i];
+  device={cx:x,cz:z,k:[.34,.36,1][i]};
   if(i===0){
    // Small notebook with actual keyboard and hinge, not a desktop monitor icon.
    soft(x-.30,1.00,z,.59,.039,1.11,.025,'alum');
@@ -337,7 +417,8 @@ export function buildInterior(T,ctx={}){
    picture(i,x-.052,1.251+h/2,z,w,h,-Math.PI/2);
    box(x-.052,1.24,z,.012,.009,.065,'pall');
   }
-  box(x-.65,.978,z,.24,.026,.35,'slate');
+  device=null;
+  box(x-(i===2?.65:.37),.978,z,.17,.022,.27,'slate');
  }
  panel({cap:'05 / FROM MATERIAL TO DEVICE',heading:'顯示材料的用途',sub:'平板・筆電・高解析度顯示器',dark:true,variant:'lobby'},10.49,3.12,-9.28,5.50,1.42,-Math.PI/2);
  // End wall and reserve turning area with two clear return aisles.
@@ -358,5 +439,8 @@ export function buildInterior(T,ctx={}){
   }
  }
  group.userData.stats={geometryInstances:objectCount,materialBatches:batches.size,lights:lampCount+2};
- return {group,spawn:[0,1.65,9.65],bounds:[...bounds],colliders:colliders.map(c=>[...c]),hotspots:hotspots.map(h=>({...h,position:[...h.position]}))};
+ const spawn=[0,1.65,10.93];
+ const entry={eye:spawn,target:[0,2.09,4.42],title:'水幕大廳｜2014 年參訪紀錄',text:'水幕位置、尺寸與造型為示意。從兩側繞行可前往虛擬玻璃展區。'};
+ if(!showWater){entry.title='玻璃主題展廳';entry.text='虛擬科普展示';}
+ return {group,spawn,entry,animate,notice:showWater?'水幕位置及造型為推估 · 展區為虛擬示意':'虛擬展廳 · 非實際配置',bounds:[...bounds],colliders:blocks,hotspots:hotspots.slice(showWater?0:1)};
 }

@@ -14,11 +14,11 @@ const query=new URLSearchParams(location.search)
 const indoorPlaces={0:'giant',2:'tsmc',3:'tsmc',5:'corning'}
 let indoorPending=false
 async function enterIndoor(i=selected){
- const place=indoorPlaces[i];if(!place||indoorPending||document.body.dataset.indoor)return;
- stop();keys={};resetPad();indoorPending=true;const button=$('#indoor-enter');button.setAttribute('aria-busy','true');
- try{const {openInterior}=await import('./interiors/viewer.js?v=1');await openInterior(place,{returnFocus:button})}
+ const place=indoorPlaces[i];if(!place||indoorPending||document.body.dataset?.indoor)return;
+ stop();keys={};touches.clear();resetPad();indoorPending=true;const button=$('#indoor-enter');button.setAttribute('aria-busy','true');button.textContent='正在載入室內…';
+ try{const {openInterior}=await import('./interiors/viewer.js?v=184');if(i===selected&&mode!=='fly'&&mode!=='render')await openInterior(place,{returnFocus:button})}
  catch(err){console.error(err);say('室內載入失敗，請再試一次')}
- finally{button.removeAttribute('aria-busy');indoorPending=false;}
+ finally{button.removeAttribute('aria-busy');button.textContent='進入室內漫遊';indoorPending=false;}
 }
 $('#indoor-enter').onclick=()=>enterIndoor()
 let mode='orbit',selected=Math.max(0,slugs.indexOf(query.get('place'))),showPins=query.get('pins')!=='0',view,ready=false,flight,seenMinimap=0
@@ -440,7 +440,7 @@ pad.onpointermove=e=>{if(pad.hasPointerCapture(e.pointerId))steer(e)}
 pad.onlostpointercapture=resetPad
 all('[data-key]').forEach(b=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys[b.dataset.key]=1};b.onlostpointercapture=()=>keys[b.dataset.key]=0})
 addEventListener('keydown',e=>{
- if(panel.open)return
+ if(panel.open||document.body.dataset?.indoor)return
  if(e.code==='Escape'){if(overhead)home.onclick();else if(mode==='fly'||mode==='render')setMode('orbit');stop()}
  if(mode==='fly'&&flight.walk&&e.code==='KeyR'&&!e.repeat)turnAround()
  if(mode==='fly'){keys[e.code]=1;if(e.code.startsWith('Arrow'))e.preventDefault()}
@@ -580,7 +580,7 @@ png.onclick=()=>{
 }
 
 function animate(now){
- if(document.body.dataset.indoor){requestAnimationFrame(animate);return;}
+ if(document.body.dataset?.indoor){t0=now;requestAnimationFrame(animate);return;}
  let dt=clamp((now-t0)/1000,0,.15);t0=now
  if(panel.open||document.hidden)dt=0
  time+=dt
@@ -678,6 +678,6 @@ async function init(){
   say('3D 未能載入，已切換至 2D 地圖')
  }
  $('#loading').hidden=true;requestAnimationFrame(animate)
- if(query.get('interior')==='1'&&indoorPlaces[selected])enterIndoor()
+ if(query.get('interior')==='1'&&indoorPlaces[selected]){query.delete('interior');syncMode();enterIndoor()}
 }
 init()

@@ -1,3 +1,4 @@
+import {atrium} from './giant-lobby.js?v=184';
 /**
  * 巨大集團總部｜訪客大廳與單車展廊
  * All geometry is original. Public visual references informed the lobby motifs,
@@ -25,11 +26,10 @@ export function buildInterior(T, ctx = {}) {
     if(!cache.has(key))cache.set(key,new T.MeshStandardMaterial({color,roughness:.64,...options}));
     return cache.get(key);
   };
-  const white=M('plaster','#edeeef',{roughness:.78}), dark=M('anodized','#191e24',{roughness:.46,metalness:.42});
-  const black=M('rubber','#171b1f',{roughness:.91}), glazing=M('glazing','#b8dbef',{transparent:true,opacity:.11,depthWrite:false,side:T.DoubleSide});
+  const dark=M('anodized','#191e24',{roughness:.46,metalness:.42});
+  const black=M('rubber','#171b1f',{roughness:.91});
   const silver=M('brushed alloy','#b7b9b7',{roughness:.31,metalness:.48});
-  const oak=M('oak','#aa794d',{roughness:.67}), cinnamon=M('walnut','#674b39');
-  const stone=M('stone','#bdb0a3',{roughness:.72}), consoleMat=M('console','#263039');
+  const consoleMat=M('console','#263039');
   const satinBlue=M('giant blue','#2178a5',{roughness:.34,metalness:.28});
   const cyan=new T.MeshBasicMaterial({color:'#78d6f2'}), led=new T.MeshBasicMaterial({color:'#fff0cf'});
   const batched=new Map(), boxGeo=new T.BoxGeometry(1,1,1);
@@ -72,160 +72,18 @@ export function buildInterior(T, ctx = {}) {
     const mat=new T.MeshBasicMaterial({color:map?'#ffffff':(darkPanel?'#182832':'#f6f2eb'),map,side:T.DoubleSide});
     return mesh(new T.PlaneGeometry(w,h),mat,p);
   }
-  // A physically based terrazzo atlas made on the fly; no external photograph is embedded.
-  let seed=17041;
-  function rnd(){seed=(1664525*seed+1013904223)>>>0;return seed/4294967296;}
-  const floorMap=tex(512,512,(g,W,H)=>{
-    g.fillStyle='#c1b7aa';g.fillRect(0,0,W,H);
-    for(let n=0;n<4000;n++){
-      g.fillStyle=['#9d8f82','#b6a895','#e1d8c9','#f5eee1','#84766c'][Math.floor(rnd()*5)];
-      g.globalAlpha=.2+.48*rnd();
-      const px=rnd()*W,py=rnd()*H,rx=rnd()*3+.3,ry=rx*(.5+rnd());
-      g.beginPath();g.ellipse(px,py,rx,ry,rnd()*pi,0,2*pi);g.fill();
-    }
-    g.globalAlpha=.75;g.strokeStyle='#9c928a';g.lineWidth=2;g.strokeRect(1,1,W-2,H-2);
-  });
-  if(floorMap){floorMap.wrapS=T.RepeatWrapping;floorMap.wrapT=T.RepeatWrapping;floorMap.repeat.set(17,25);}
-  const terrazzo=M('terrazzo','#ffffff',{map:floorMap,roughness:.64,metalness:.05});
-  mesh(new T.PlaneGeometry(28.6,41.5),terrazzo,[0,0,-7.75],[-pi/2,0,0]);
-  box([0,-.20,-7.75],[28.6,.35,41.5],stone);
-  box([0,7.8,-7.65],[28.7,.38,41.6],white);
-  // Tall glass lobby edged with dark mullions. Exterior shapes are scenic only.
-  for(let z=-25.2;z<12.5;z+=2.77){
-    box([-13.96,3.30,z],[.054,6.42,2.70],glazing);
-    box([-13.95,3.34,z-1.376],[.12,6.72,.085],dark);
-    box([-16.0,.25,z],[1.35,.50,2.34],stone);
-    for(let j=0;j<7;j++){
-      const a=z-1+j*.30,dy=.40+rnd()*.25;
-      pipe([-16,.50,a],[-16+(.5-rnd())*.30,.58+dy,a],.075,M('garden','#4e6755'));
-    }
-  }
-  for(const h of [.16,2.77,6.62])box([-13.95,h,-7.0],[.10,.085,39.6],dark);
-  for(let i=0;i<11;i++)box([-24,2.15,-27+i*3.8],[.24,4.6,3.58],M('outsideScreen','#b5c3bd'));
-  box([-18.2,-.08,-7.3],[8.9,.12,40.6],M('outsidePaving','#b4bab2'));
-  box([-25.40,.62,-7.45],[.55,1.30,41.0],M('gardenShadow','#4c6255'));
-  for(let i=0;i<15;i++){
-    const z=-24.8+i*2.75,h=1.5+rnd()*.6;
-    pipe([-18.6,0,z],[-18.6,h,z],.085,cinnamon);
-    instance(newTree(),M('tree outside','#68816a'),[-18.55,h+.15,z],[.72,1.08,.94],identity);
-  }
+  // Standalone interpretation. There is no modeled passage from the HQ to this gallery.
+  const lobby=atrium(T);
   function newTree(){return newTree.geo??=(new T.IcosahedronGeometry(.54,1));}
-  const wallGrey=M('right-wall','#777b80');
-  box([14.02,3.72,-7.70],[.27,7.5,41],wallGrey);
-  box([0,3.73,-28.27],[28.2,7.5,.26],wallGrey);
-  box([0,3.62,12.93],[28.2,7.44,.27],white);
-  for(let i=0;i<18;i++)box([13.86,1.52,-26+i*2.16],[.028,3.02,.035],dark);
-  box([13.78,.11,-7.7],[.10,.22,40.4],dark);
-  // A group wordmark/light wall near welcome area, not retail signage.
-  const wallBrand=board([10.23,2.03,6.27],6.55,1.89,{label:'GLOBAL HEADQUARTERS  /  TAICHUNG',title:'GIANT GROUP  巨大集團',lines:['訪客大廳 · 虛擬示意'],darkPanel:false});
-  wallBrand.rotation.y=-pi/2;
-  // Curved mezzanine fascia with warm wood slats and continuous LED leading lines.
-  // Coordinates intentionally illustrative, not the frame trace of an existing floor plan.
-  function soffit(side,z){return side*(8.28+1.06*Math.sin((z+4.9)*.27)+.66*Math.cos((z-4)*.14));}
-  const faceMat=M('fascia','#f0eeea',{side:T.DoubleSide,roughness:.53});
-  function ribbon(sample,y0,y1,start=-15,end=12){
-    const positions=[], indices=[], n=104;
-    for(let i=0;i<=n;i++){const z=start+(end-start)*i/n,x=sample(z);positions.push(x,y0,z,x,y1,z);
-      if(i){const o=2*i;indices.push(o-2,o,o-1,o,o+1,o-1);}
-    }
-    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setIndex(indices);g.computeVertexNormals();
-    return g;
+  function ribbon(f,y0,y1,a,b){
+    const p=[],idx=[];
+    for(let i=0;i<=60;i++){const z=a+(b-a)*i/60,x=f(z),k=i*2;
+      p.push(x,y0,z,x,y1,z);if(i)idx.push(k-2,k,k-1,k,k+1,k-1)}
+    const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setIndex(idx);geo.computeVertexNormals();return geo
   }
-  const stave=M('soffit-staves','#b38557',{roughness:.72});
-  for(const side of [-1,1]){
-    const f=z=>soffit(side,z);
-    mesh(ribbon(f,3.09,4.17),faceMat);
-    mesh(ribbon(z=>f(z)+side*.06,4.17,5.12),glazing);
-    const p=[],q=[],under=[], n=104;
-    for(let i=0;i<=n;i++){
-      const z=-15+27*i/n,x=f(z);p.push([x,3.105,z]);q.push([x,5.12,z]);under.push([x+side*.09,4.18,z]);
-    }
-    const tubes=(pts,r,mat)=>mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(v)),pts.length*2,r,5,false),mat);
-    tubes(p,.034,led);tubes(q,.026,dark);tubes(under,.017,dark);
-    for(let z=-15;z<12;z+=.24){
-      const x1=f(z)+side*.04,x2=side*13.9, mid=(x1+x2)/2;
-      box([mid,3.13,z],[Math.abs(x2-x1),.13,.158],stave);
-      box([mid,3.30,z],[Math.abs(x2-x1),.11,.242],white);
-    }
-    for(let z=-15;z<=12;z+=2.12){
-      pipe([f(z)+side*.075,4.17,z],[f(z)+side*.075,5.14,z],.013,dark);
-      if(z%2.3<.5)box([side*9.95,3.045,z],[.24,.020,.12],led);
-    }
-  }
-  for(let i=0;i<4;i++){
-    const z=6.7-i*6.3;
-    if(i!==1){column(-10.1,z,3.35,.24,white);addCollider(-10.1,z,.49,.49);}
-    if(i>0){column(10.9,z,3.35,.25,white);addCollider(10.9,z,.51,.51);}
-  }
-  for(const off of [-4.45,0,4.45]){
-    const pts=[];for(let i=0;i<=80;i++){let z=-24+i*.44;pts.push(v([off+1.10*Math.sin(z*.105),7.553,z]));}
-    mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),126,.030,6,false),led);
-  }
-  for(let j=-24;j<13;j+=2.75)for(const x of [-5.7,5.7]) {
-    instance(colGeo,dark,[x,7.527,j],[.245,.055,.245]);
-    instance(colGeo,led,[x,7.49,j],[.148,.019,.148]);
-  }
-  // Grand stone stair as furniture/architecture, separated from the walkable ground-level route.
-  const stairStone=M('stair-stone','#b4aaa2',{roughness:.86});
-  const stairLimit=22, riser=.169, tread=.298, firstZ=3.95;
-  const sW=i=>i<12?6.48-i*.09:5.40-(i-12)*.045;
-  for(let i=0;i<stairLimit;i++){
-    const z=firstZ-i*tread,y=(i+1)*riser,w=sW(i);
-    box([0,y/2,z],[w,y,tread+.009],stairStone);
-    box([0,y-.026,z+tread/2-.022],[w-.06,.039,.040],silver);
-    if(i%2===0)box([0,y-.037,z+tread/2+.001],[w-.13,.014,.008],led);
-  }
-  const endZ=firstZ-(stairLimit-1)*tread-.80;
-  box([0,3.66,endZ-1],[5.03,.23,2.26],stone);
-  box([2.53,3.66,endZ-2.10],[5.1,.23,1.94],stone);
-  for(const sign of [-1,1]){
-    const adjust=sign===1?-.04:.04;
-    const start=[sign*3.28,.38,4.14],end=[sign*2.55,3.96,endZ+.78];
-    const top1=[start[0],1.21,start[2]],top2=[end[0],4.72,end[2]];
-    const panelGeo=new T.BufferGeometry();panelGeo.setAttribute('position',new T.Float32BufferAttribute([...start,...end,...top2,...top1],3));panelGeo.setIndex([0,1,2,0,2,3]);panelGeo.computeVertexNormals();
-    mesh(panelGeo,M('stair parapet','#23282d',{side:T.DoubleSide,roughness:.51}));
-    pipe(top1,top2,.070,dark);
-    pipe([top1[0]+adjust,top1[1]-.13,top1[2]],[top2[0]+adjust,top2[1]-.13,top2[2]],.023,silver);
-    pipe([top1[0],.03,top1[2]],[...top1],.072,dark);
-  }
-  box([0,4.17,endZ-2.06],[5.04,.88,.038],glazing);
-  pipe([-2.53,4.63,endZ-2.03],[2.53,4.63,endZ-2.03],.032,dark);
-  addCollider(0,.29,6.68,7.90);
-  // Floor-level wayfinding keeps a wide, unobstructed route on both sides of the stair.
-  for(const side of [-1,1]){
-    for(let i=0;i<13;i++){
-      const z=8.80-i*1.77,x=side*(4.07+.56*Math.sin(z*.19));
-      box([x,.006,z],[.050,.012,1.53],i%3===0?satinBlue:silver,side*.055*Math.cos(z*.2));
-    }
-  }
-  const welcome=board([0.12,1.38,9.20],3.18,1.38,{label:'CTSP  /  VISITOR ROUTE',title:'巨大集團｜總部大廳',lines:['依公開影像建模 · 空間與展品為示意','沿中央階梯兩側前進 → 單車展廊'],darkPanel:true});
-  welcome.name='訪客導覽總覽';
-  box([.12,.14,9.12],[2.98,.28,.60],dark);
-  for(const x of [-1.10,1.34])box([x,.60,9.12],[.078,1.16,.093],dark);
-  addCollider(.12,9.05,3.24,.62);
-  // Reception and seating on sides, separated from the entrance walk line.
-  const couch=M('fabric','#626c70'), blond=M('timber contrast','#c19570'), planter=M('planter','#5c5f60');
-  box([9.74,.53,3.67],[4.52,1.06,1.04],cinnamon);
-  box([9.73,1.07,3.63],[4.65,.095,1.28],blond);
-  box([9.74,.10,4.19],[4.35,.14,.15],led);
-  for(let i=0;i<39;i++)box([7.60+i*.112,.55,4.202],[.056,.92,.043],oak);
-  box([9.12,1.31,3.54],[.57,.47,.073],consoleMat);
-  box([9.99,1.18,3.58],[.42,.11,.16],white);
-  box([8.12,1.12,3.67],[.35,.022,.19],silver);
-  addCollider(9.74,3.66,4.68,1.30);
-  for(const z of [6.0,-4.5]){
-    box([-11.65,.11,z],[2.93,.21,.84],dark);
-    box([-11.65,.40,z],[3.00,.45,.91],couch);
-    box([-11.66,.68,z-.38],[3.00,.54,.18],couch);
-    for(let i=0;i<3;i++)box([-12.64+i*1.01,.64,z+.06],[.96,.091,.65],M('seat top','#808986'));
-    addCollider(-11.65,z,3.02,.98);
-    box([-12.82,.32,z+1.41],[.75,.64,.73],planter);
-    for(let j=0;j<15;j++){
-      const a=j*pi*.38, r=.20+.1*rnd(),dy=.27+.59*rnd();
-      pipe([-12.82,.62,z+1.41],[-12.82+r*Math.cos(a),.62+dy,z+1.41+r*Math.sin(a)],.025,M('greenery','#526950'));
-    }
-    addCollider(-12.82,z+1.41,.78,.78);
-  }
+  box([0,2.76,-12.94],[21,5.6,.18],consoleMat);
+  box([0,5.68,-20.3],[23,.3,15.6],consoleMat);
+  box([0,-.10,-20.3],[22,.2,15.6],consoleMat);
   // Soft exhibit volume at the rear: separate virtual setting; no public plan was copied.
   box([0,.014,-18.9],[19.5,.028,15.8],M('exhibit-floor','#404a50',{roughness:.61}));
   const blueWall=M('backdrop','#1b2c39',{side:T.DoubleSide});
@@ -249,7 +107,7 @@ export function buildInterior(T, ctx = {}) {
     box([side*9.55,2.64,-12.846],[.056,4.69,.033],cyan);
     addCollider(side*9.55,-13.07,.47,.41);
   }
-  for(const [x,z,w,d] of [[0,-27.7,20.5,.33],[-10.31,-20.43,.48,14.75],[10.31,-20.43,.48,14.75]])addCollider(x,z,w,d);
+  for(let z=-27.6;z<-13;z+=.4)for(const side of [-1,1])addCollider(side*arc(z),z,.22,.45);
   // Acoustic ceiling rails and angled spotlight cones. Lit by local energy-efficient fixtures.
   for(const x of [-7.2,0,7.2]){
     const z=-20.2;
@@ -263,8 +121,7 @@ export function buildInterior(T, ctx = {}) {
   const point=(p,color,intensity,dist)=>{
     const l=new T.PointLight(color,intensity,dist,2);l.position.fromArray(p);group.add(l);
   };
-  point([-5,4.7,4],'#e9f6ff',17,13.5);
-  point([6.25,3.9,-2.8],'#ffe2b5',15,10.2);
+
   point([-6.9,4.65,-19],'#ecf6ff',20,12.5);
   point([5.95,4.55,-19.1],'#f4e5d2',19.5,12);
   point([0,3.9,-23.2],'#edf7ff',19,9.3);
@@ -280,7 +137,7 @@ export function buildInterior(T, ctx = {}) {
     box([x,h*.51,z],[w,h-.06,d],consoleMat);
     box([x,h,z],[w+.02,.05,d+.02],M('plinth satin','#a5a6a1',{roughness:.37,metalness:.28}));
     box([x,.075,z+.5*d+.005],[w-.22,.038,.014],cyan);
-    addCollider(x,z,w+.03,d+.03);
+    addCollider(x,z-.06,w+.05,d+.17);
   }
   // Original prop bikes, not copies of OEM models; actual wheels, spokes, forks,
   // rear triangles, cockpit, paired cranks, pedal surfaces and readable disc hardware.
@@ -291,7 +148,7 @@ export function buildInterior(T, ctx = {}) {
     const vert=([x,y,z=0])=>[px+x*Math.cos(angle)+z*Math.sin(angle),py+y,pz-x*Math.sin(angle)+z*Math.cos(angle)];
     const P=(a,b,d,m)=>pipe(vert(a),vert(b),d,m);
     const B=(p,d,m)=>box(vert(p),d,m,angle);
-    const f=M('frame '+style,paint,{roughness:.42,metalness:.25}), trim=M('frame highlight','#dbe1df',{roughness:.48,metalness:.34});
+    const f=M('frame '+paint,paint,{roughness:.42,metalness:.25}), trim=M('frame highlight','#dbe1df',{roughness:.48,metalness:.34});
     const hoop=M('carbon rim','#242629',{roughness:.51});
     const z0=0;
     const wRear=[tr(-.535),r+rr,z0],wFront=[tr(.535),r+rr,z0];
@@ -403,20 +260,20 @@ export function buildInterior(T, ctx = {}) {
     board([x,1.59,z],1.83,1.18,copy);
     box([x,.58,z-.033],[.125,1.17,.124],dark);
     box([x,.10,z-.06],[1.42,.184,.61],consoleMat);
-    addCollider(x,z-.02,1.48,.68);
+    addCollider(x,z-.02,1.88,.68);
   }
-  for(const [position,title,text] of [
-    [[0.9,1.44,9.49],'巨大集團｜訪客大廳',planNote],
-    [[-4.75,1.43,3.58],'中央階梯與弧形挑高','公開照片可見從中心展開的石階、深色扶手、白色弧形樓板、玻璃欄杆與木格柵。本示意可走樓梯兩側；不開放上樓。'],
-    [[8.75,1.41,5.22],'接待與採光','挑高入口、弧形視線及落地窗取材自公開資料。接待櫃台、尺寸和位置為示意，不代表實際進出動線。'],
-    [[-6.20,1.52,-15.78],'公路車｜造型與空力','可繞到側面看前叉、輪組、車架主三角與乘坐幾何。展示車為原創示意，不對應品牌特定車款或尺寸。'],
-    [[6.15,1.52,-15.78],'林道車｜寬胎與避震','觀察寬胎、前避震叉和直把。這裡是可漫遊的概念展示，非在地場館實際展品位置。'],
-    [[0.93,1.53,-21.68],'輪組、傳動與煞車','看輪圈、輻條、花鼓、大小齒盤與碟盤的相對位置。單車文化探索館是同園區的另一棟建築，本展廊只借用公開主題。'],
-  ])hotspots.push({position,title,text});
+  for(const [x,z,title,text] of [
+    [-6.2,-17.58,'公路車｜造型與空力','從側面看前叉、細胎與低把手。這是獨立創作的單車展廊，與總部大廳分開。'],
+    [6.15,-17.63,'林道車｜寬胎與避震','比較林道車的直把、前避震叉和公路車的彎把。'],
+    [.36,-23.52,'輪組、傳動與煞車','近看輻條、花鼓、齒盤與碟盤的相對位置。右方為放大的碟盤示意。']
+  ])hotspots.push({eye:[x,1.62,z+2.48],portrait:[x,1.62,z+3.94],target:[x,1.29,z],title,text,zone:'gallery'});
   for(const {geometry,material,transforms} of batched.values()){
     const mesh=new T.InstancedMesh(geometry,material,transforms.length);
     transforms.forEach((q,i)=>mesh.setMatrixAt(i,q));
-    mesh.castShadow=false;mesh.receiveShadow=true;mesh.computeBoundingSphere();group.add(mesh);
+    mesh.computeBoundingSphere();group.add(mesh);
   }
-  return {group,spawn:[4.64,1.65,11.67],bounds:[-13.59,13.61,-27.48,12.59],colliders,hotspots,sources,description:planNote};
+  const gallery={group,colliders,bounds:[-10.9,10.9,-27.43,-13.18]};
+  group.visible=false;
+  const root=new T.Group();root.add(lobby.group,group);
+  return {...lobby,group:root,zones:{lobby,gallery},sources,hotspots:[...lobby.hotspots,...hotspots]};
 }

@@ -1,6 +1,6 @@
 import * as T from './three-indoor-r187.js';
 export const catalog={
- giant:{title:'巨大集團全球總部',kicker:'GIANT GROUP',accent:'#36ace1',place:'giant',module:()=>import('./ctsp-giant.js?v=185')},
+ giant:{title:'巨大集團全球總部',kicker:'GIANT GROUP',accent:'#36ace1',place:'giant',module:()=>import('./ctsp-giant.js?v=186')},
  tsmc:{title:'台積電十五廠',kicker:'TSMC FAB 15',accent:'#d86c69',place:'15b',module:()=>import('./ctsp-tsmc.js?v=184')},
  corning:{title:'台灣康寧台中廠',kicker:'CORNING TAICHUNG',accent:'#60d5c8',place:'corning',module:()=>import('./ctsp-corning.js?v=184')}
 };
@@ -73,6 +73,8 @@ export async function openInterior(id,{returnFocus}={}){
    };
    g.strokeStyle='#658599';drawPath(area.opening);
    g.strokeStyle='#b3c9dc';area.stairMap.forEach(drawPath);
+   area.roomPlan.forEach(drawPath);
+   if(level<.3){drawPath(area.reception);g.fill()}
   }
   world.hotspots.forEach((stop,i)=>{if((world.zones?.[stop.zone||"lobby"]||world)!==area)return;const [x,,z]=stop.target;g.beginPath();g.arc(X(x),Z(z),i===stopIndex?4.7:3.2,0,7);g.fillStyle=meta.accent;g.fill()});
   g.beginPath();g.moveTo(X(px),Z(pz));g.lineTo(X(px)-Math.sin(yaw)*10,Z(pz)-Math.cos(yaw)*10);g.strokeStyle='#fff';g.lineWidth=2;g.stroke();g.lineWidth=1;

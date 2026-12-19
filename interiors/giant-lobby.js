@@ -1,6 +1,7 @@
 // Visitor atrium, interpreted from CJ STUDIO and INTERIOR (Sep 2021, pp. 194–196).
 // Measurements, curve control points and materials below are visual estimates.
 // https://interiormag-tw.com/upload/2023/05/20230517171249655.pdf
+import {reception,roomPlan,far,blockedRear,buildReception} from './giant-reception.js?v=186';
 const H=4.76;
 // Coordinates digitised from the published small plan, +u toward reception.
 // The conversion to metres is approximate. +x points away from the glass wall.
@@ -40,7 +41,6 @@ for(const [index,arc] of curves.entries()){
  }
 }
 const columns=[[-6.59,7.85],[-6.59,-1.44],[-6.59,-9.68],[8.8,5.6],[8.8,-6.6]];
-const reception=[-1.88,1.81,10.05,12.85];
 const flights=[0,2];
 const across=(i,t)=>sections[i].map((p,j)=>mix(p,sections[i+1][j],t));
 const outline=sections.map(s=>s[0]).concat(sections.map(s=>s[1]).reverse());
@@ -73,15 +73,14 @@ function rise(x,z){
  return H/2*(Math.min(1,Math.max(0,lower))+Math.min(1,Math.max(0,upper)));
 }
 export function floorAt(x,z,y=0){
- if(Math.abs(x)>11.4||z>15.9||z< -14.55||columns.some(([a,b])=>Math.hypot(x-a,z-b)<.78))return null;
+ if(Math.abs(x)>11.4||blockedRear(x,z)||z< -14.55||columns.some(([a,b])=>Math.hypot(x-a,z-b)<.78))return null;
  if(rails.some(p=>near(p,x,z,.44)))return null;
  if(inside(outline,x,z)){
   const h=rise(x,z);
   return Math.abs(h-y)<.28?h:null;
  }
  if(y>H-.28)return inside(opening,x,z)||near(opening,x,z,.39)?null:H;
- const [a,b,c,d]=reception;
- if(y>.28||x>a-.32&&x<b+.32&&z>c-.32&&z<d+.32||near(sections[3],x,z,.34))return null;
+ if(y>.28||(z>8.86&&z<13.7&&(inside(reception,x,z)||near(reception,x,z,.32)))||near(sections[3],x,z,.34))return null;
  return 0;
 }
 export function atrium(T){
@@ -184,11 +183,10 @@ export function atrium(T){
  }
  box(black,-11.55,3.2,2.6,.83,.58,8.4);
  box(std('#eaeff6',{emissive:'#646a75'}),0,8.83,.48,24,.22,32);
- box(ash,11.92,4.3,.5,.15,8.85,32);box(ash,0,4.3,16.34,24,8.85,.18);
+ box(ash,11.92,4.3,.5,.15,8.85,32);
  box(ash,0,2,-15.05,24,4,.18);box(bright,0,6.25,-15.05,24,5,.15);box(white,0,7.88,-14.9,24,1.7,.21);
  for(let x=-11.6;x<12;x+=1.4){
   box(bronze,x,2,-14.95,.022,4,.022);box(al,x,6.4,-14.92,.075,4.75,.09);
-  box(bronze,x,4.35,16.23,.015,8.7,.016);
  }
  for(let z=-14.5;z<16;z+=1.23)box(bronze,11.83,4.35,z,.032,8.7,.023);
  const concrete=std('#a6a39f',{roughness:.87});
@@ -280,42 +278,10 @@ export function atrium(T){
   for(const end of [0,3])line([rail[end],mount[end]],.022,al);
   for(let i=0;i<3;i++)line([rail[i],rail[i+1]],.022,al);
  }
- // Pale jambs, panel reveals and recessed wall lighting.
- for(const x of [-9.3,-6.9,-4.5,-2.1,.3,2.7,5.1,7.5,9.9]){
-  box(black,x,1.64,16.14,2.13,3.28,.09);
-  box(x<-3.5||x>7?bright:ash,x,1.57,16.08,2,3.08,.05);
-  box(al,x,1.54,16.04,.026,3.07,.025);
-  box(bronze,x,6.45,16.19,2.28,3.22,.075);
- }
+ buildReception({H,T,group,box,cyl,inst,strip,texture,plain,std,oak,slat,al,bronze,black,light,bright});
  for(let i=0;i<6;i++){
   const z=2.55+i*2.06;
   box(ash,11.76,1.55,z,.11,3.1,1.83);box(al,11.66,1.24,z-.72,.12,.39,.03)
- }
- // Faceted oak reception desk and partial curved screen. Leave the end
- // facing the stairwell open, with no floating last section of timber.
- const counter=(x,z,w,d,angle)=>{
-  const body=new T.BoxGeometry(w,.93,d),pos=body.getAttribute('position');
-  for(let i=0;i<pos.count;i++)if(pos.getY(i)>.1){
-   pos.setX(i,pos.getX(i)*1.075);pos.setZ(i,pos.getZ(i)*1.15)
-  }
-  const panel=add(body,oak);panel.position.set(x,.48,z);panel.rotation.y=angle;
-  box(black,x,.963,z,w*1.075+.026,.044,d*1.15+.027,angle);
-  box(bronze,x,.045,z,w-.1,.09,d-.1,angle)
- };
- counter(.07,10.64,2.92,.67,.07);counter(1.39,11.19,.56,1.42,-.12);
- counter(-1.34,11.52,.58,1.9,.17);counter(-.49,12.28,1.93,.60,-.047);
- for(const x of [-.86,.24]){
-  box(black,x,1.172,10.87,.528,.335,.05,-.1);box(al,x,1.034,10.95,.046,.19,.053);
-  box(black,x,.55,11.57,.52,.15,.52);box(black,x,.88,11.81,.52,.71,.082);
- }
- for(let i=4;i<=16;i++){
-  const a=i*pi/16,x=1.79*Math.cos(a),z=11.54+1.23*Math.sin(a);
-  if(i%2===0)box(black,x,1.455,z,.028,2.91,.029);
-  if(i===16)break;
-  const b=a+pi/16,u=1.79*Math.cos(b),v=11.54+1.23*Math.sin(b);
-  for(let j=0;j<14;j++){
-   box(slat,(x+u)/2,.15+j*.202,(z+v)/2,Math.hypot(x-u,z-v)+.008,.043,.063,Math.atan2(v-z,x-u))
-  }
  }
  for(const [x,y,z,p] of [[0,3,9,10],[5,6.7,2,39],[-6,6,-1,26],[6,3,-11,19],[-2,5,12,35]]){
   const l=new T.PointLight('#ffe5c8',p,11,2);l.position.set(x,y,z);group.add(l)
@@ -339,7 +305,19 @@ export function atrium(T){
   {...entry,eye:[5.51,1.62,15.46],target:[-2.5,1.62,.65],fov:53.6,framing:{horizon:.751,drop:.52},portrait:[4.2,1.62,14.6],aim:[1.2,3.6,.9],title:'入口望向大階梯',text:'下段靠窗一側向內收，走到平台後向左轉，可沿第二段石階抵達上層。'},
   {eye:[-3.66,1.62,1.14],target:[-.35,1.62,10.68],fov:63,framing:{horizon:.75,drop:.31},portrait:[-3.66,1.62,1.14],aim:[-.33,3.28,10.68],title:'接待台與弧形天花',text:'從樓梯旁回望接待台。挑空在中段束窄，到了接待台上方再向兩側展開。'},
   {eye:[-2.42,H+1.62,-11.72],target:[1.59,H+1.62,4.7],portrait:[-2.86,H+1.62,-13.65],aim:[1.83,1.89,-.9],fov:53.6,framing:{horizon:.294,drop:.29},title:'樓梯上回望大廳',text:'沿兩段階梯走回大廳，或在上層玻璃欄杆旁俯看接待台。樓層高度與轉角依圖面估算。'},
-  {eye:[2.28,1.62,5.66],target:[-.64,2.74,-5.8],title:'沿階梯上樓',text:'按住前進鍵可走到上層。下一站將切換至獨立創作的單車展廊。'}
+  {eye:[2.28,1.62,5.66],target:[-.64,2.74,-5.8],title:'沿階梯上樓',text:'按住前進可走到上層。下一站回到一樓看接待櫃檯。'},
+  {eye:[3.2,1.62,7.08],target:[.15,1.15,11.02],portrait:[3.62,1.62,5.12],aim:[0,1.21,11.36],fov:56,title:'一樓｜弧形接待櫃檯',text:'淺木櫃身往上展開，檯面沿前緣轉彎。後方的木格柵沿另一道弧線收尾。'},
+  ...[0,H].flatMap((y,i)=>{
+   const floor=i?'二樓':'一樓';
+   return [
+    {eye:[-1.61,y+1.62,14.48],target:[-1.34,y+1.45,19.02],fov:69,
+     title:floor+'｜會議室入口',
+     text:(i?'這間位於一樓會議室的正上方。':'從櫃檯後方走近會議室。')+'按住前進可入內。門位與尺度為示意。'},
+    {eye:[-1.536,y+1.62,16.96],target:[.31,y+1.15,18.74],fov:76,
+     title:floor+'｜會議室示意',
+     text:'桌椅、燈具與室內陳設依比例示意。'+(i?'下一站為獨立創作的單車展廊。':'下一站切換至正上方的二樓會議室。')}
+   ]
+  })
  ];
- return {group,spawn,entry,hotspots,bounds:[-11.8,11.8,-14.9,16.2],colliders:[reception,...columns.map(([x,z])=>[x-.47,x+.47,z-.47,z+.47])],floorAt,opening,stairMap}
+ return {group,spawn,entry,hotspots,bounds:[-11.8,11.8,-14.9,far],reception,roomPlan,colliders:columns.map(([x,z])=>[x-.47,x+.47,z-.47,z+.47]),floorAt,opening,stairMap}
 }

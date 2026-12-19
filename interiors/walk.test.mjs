@@ -39,6 +39,26 @@ for(const [site,meta] of Object.entries(catalog)){
   walk(gallery,bikes[0].eye,bikes,world.spawn[1]);
   for(const stop of bikes)assert.equal(floorHeight(gallery,stop.target[0],stop.target[2]),null);
   blocked(0,11);blocked(-6.59,7.85);blocked(2.68,-1);blocked(0,6,4.76);
+  // The arc blocks the centre and returns, leaving room to round each end.
+  blocked(0,9.33);blocked(-2,11.3);blocked(1.65,12.52);blocked(0,13.25);
+  free(0,8.9);free(1.88,9.56);free(-2.59,11.32);free(2.5,11.32);free(0,13.68);
+  // Walk through both doorways, turn at the rear and pass back into the lobby.
+  for(const y of [0,4.76]){
+   const open=(x,z)=>assert.equal(floorHeight(main,x,z,y),y,'passage '+[x,z,y]);
+   for(const [x,z] of [[-.38,16.34],[.57,16.34],[1.94,16.34],[2.3,18.5],
+    [.3,18.34],[-.64,19.1],[1.47,17.7],[-1.5,20.18]])blocked(x,z,y);
+   for(let i=0;i<=110;i++){
+    const z=14.48+Math.min(i,110-i)*.097;
+    open(-1.61+(z-14.48)*.27/4.54,z);
+   }
+   for(let i=-42;i<=42;i++)open(i*.1,14.82);
+  }
+  const rooms=world.hotspots.filter(s=>s.title.includes('會議室'));
+  assert.equal(rooms.length,4);
+  for(let j=0;j<2;j++){
+   const [x,y,z]=rooms[j].eye;
+   assert.deepEqual(rooms[j+2].eye,[x,y+4.76,z]);
+  }
   // Both cheeks, the flat landing, and the open/balcony sides of the waist.
   for(const [x,z] of [[-.93,-4.53],[2.68,-4.53],[-1.23,-5.35],[1.51,-6.8]])blocked(x,z,2.38);
   for(const [x,z] of [[0,-6],[.7,-5]])assert.equal(floorHeight(main,x,z,2.38),2.38);

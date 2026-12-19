@@ -1,4 +1,4 @@
-import {atrium} from './giant-lobby.js?v=185';
+import {atrium} from './giant-lobby.js?v=186';
 /**
  * 巨大集團總部｜訪客大廳與單車展廊
  * All geometry is original. Public visual references informed the lobby motifs,
@@ -18,6 +18,7 @@ export function buildInterior(T, ctx = {}) {
   const colliders=[], hotspots=[], sources=[
     {title:'巨大集團｜工作環境（總部大廳）',url:'https://www.giantgroup-cycling.com/careers-environment'},
     {title:'陸希傑設計事務所｜巨大集團總部',url:'https://shi-chieh-lu.com/index.php/projects/c/157'},
+    {title:'《室內》2021 年 9 月｜巨大集團全球營運總部',url:'https://interiormag-tw.com/upload/2023/05/20230517171249655.pdf'},
     {title:'自行車文化探索館｜展館介紹（獨立館舍）',url:'https://cyclingmuseum.com.tw/about'},
   ];
   const addCollider=(x,z,w,d)=>colliders.push([x-w/2,x+w/2,z-d/2,z+d/2]);

@@ -1,6 +1,6 @@
 import * as T from './three-indoor-r187.js';
 export const catalog={
- giant:{title:'巨大集團全球總部',kicker:'GIANT GROUP',accent:'#36ace1',place:'giant',module:()=>import('./ctsp-giant.js?v=186')},
+ giant:{title:'巨大集團全球總部',kicker:'GIANT GROUP',accent:'#36ace1',place:'giant',module:()=>import('./ctsp-giant.js?v=187')},
  tsmc:{title:'台積電十五廠',kicker:'TSMC FAB 15',accent:'#d86c69',place:'15b',module:()=>import('./ctsp-tsmc.js?v=184')},
  corning:{title:'台灣康寧台中廠',kicker:'CORNING TAICHUNG',accent:'#60d5c8',place:'corning',module:()=>import('./ctsp-corning.js?v=184')}
 };

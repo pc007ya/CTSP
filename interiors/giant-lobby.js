@@ -1,7 +1,7 @@
 // Visitor atrium, interpreted from CJ STUDIO and INTERIOR (Sep 2021, pp. 194–196).
 // Measurements, curve control points and materials below are visual estimates.
 // https://interiormag-tw.com/upload/2023/05/20230517171249655.pdf
-import {reception,roomPlan,far,blockedRear,buildReception} from './giant-reception.js?v=186';
+import {reception,roomPlan,far,blockedRear,buildReception} from './giant-reception.js?v=187';
 const H=4.76;
 // Coordinates digitised from the published small plan, +u toward reception.
 // The conversion to metres is approximate. +x points away from the glass wall.
@@ -205,7 +205,16 @@ export function atrium(T){
  floorGeo.rotateX(-pi/2);
  const pos=floorGeo.getAttribute('position'),uv=floorGeo.getAttribute('uv');
  for(let i=0;i<pos.count;i++)uv.setXY(i,pos.getX(i)/23,pos.getZ(i)/32);
- add(floorGeo,[deck,white]).position.y=3.275;
+ // ExtrudeGeometry groups both caps together. Give only the underside
+ // the shadow colour seen through the ceiling gaps. Keep the upper slab intact.
+ const shadow=std('#3a342f',{roughness:.94,emissive:'#19140e'});
+ const ends=floorGeo.groups[0],n=ends.count/2;
+ const lower=floorGeo.getAttribute('normal').getY(ends.start)<0;
+ const walls=floorGeo.groups.slice(1);
+ floorGeo.clearGroups();
+ floorGeo.addGroup(ends.start,n,lower?2:0);floorGeo.addGroup(ends.start+n,n,lower?0:2);
+ for(const g of walls)floorGeo.addGroup(g.start,g.count,g.materialIndex);
+ add(floorGeo,[deck,white,shadow]).position.y=3.275;
  const row=(y,d=0)=>opening.map(([x,z],i)=>{
   const [a,b]=opening[Math.max(0,i-1)],[c,e]=opening[Math.min(i+1,opening.length-1)];
   const k=d/Math.hypot(c-a,e-b);
@@ -223,21 +232,51 @@ export function atrium(T){
    box(al,x,y,z,.012,1.04,.012);prevPost=[x,z];
   }
  }
- // Clip the timber battens at each intersection with the curved opening.
- for(let z=-14.92;z<16.4;z+=.204){
+ // Separate timber battens run across the hall. The underside between them
+ // is recessed and dark. Clip each side of a board to the existing curved rim.
+ const grain=texture(512,64,(g,w,h)=>{
+  const tone=g.createLinearGradient(0,0,0,h);
+  tone.addColorStop(0,'#574136');tone.addColorStop(.46,'#956f54');tone.addColorStop(1,'#bb906d');
+  g.fillStyle=tone;g.fillRect(0,0,w,h);
+  for(let j=0;j<95;j++){
+   g.strokeStyle=j%3?'#683c231f':'#fde3b32b';g.lineWidth=.28+(j%7)*.085;
+   g.beginPath();const y=(j*37)%h;
+   g.moveTo(0,y);g.bezierCurveTo(70,y-3,390,y+((j*7)%8)-2,w,y);g.stroke()
+  }
+ });
+ const battens=['#ddc9b6','#d7bead','#d9c6b6'].map(color=>std(color,{map:grain,roughness:.81}));
+ const endGrain=std('#ac8460',{roughness:.8}),lip=std('#d6b589',{emissive:'#503b2d'});
+ function intervals(z){
   const hits=[-12,12];
   opening.forEach(([a,b],i)=>{
    const [c,d]=opening[(i+1)%opening.length];
    if((b>z)!==(d>z))hits.push(a+(z-b)*(c-a)/(d-b));
   });
-  hits.sort((a,b)=>a-b);
-  for(let i=0;i<hits.length;i+=2){
-   const a=hits[i],b=hits[i+1];
-   if(b-a>.08)box(slat,(a+b)/2,3.204,z,b-a-.048,.147,.057);
+  return hits.sort((a,b)=>a-b);
+ }
+ const pitch=.21,thickness=.028;
+ for(let k=0;k<150;k++){
+  const z=-14.92+k*pitch,half=thickness/2;
+  const mid=intervals(z),lo=intervals(z-half),hi=intervals(z+half);
+  if(mid.length!==lo.length||mid.length!==hi.length)continue;
+  for(let i=0;i<mid.length;i+=2){
+   const a=Math.max(lo[i],hi[i],mid[i])+.017,b=Math.min(lo[i+1],hi[i+1],mid[i+1])-.017;
+   if(b-a<.09)continue;
+   box(battens[k%3],(a+b)/2,3.191,z,b-a,.106,thickness);
+   box(lip,(a+b)/2,3.135,z,b-a,.006,thickness);
+   for(const x of [a,b])box(endGrain,x,3.19,z,.004,.101,thickness);
+   // Narrow suspension clips stay visible from directly below.
+   for(let x=Math.ceil(a/1.64)*1.64;x<b-.02;x+=1.64)
+    box(black,x,3.259,z,.034,.04,.026);
   }
  }
- for(let z=-14;z<16;z+=1.88)for(let x=-10.7;x<12;x+=2.3)
-  if(!inside(opening,x,z)&&!near(opening,x,z,.68))inst(cyl,light,x,3.115,z,.14,.014,.14);
+ for(let k=5;k<149;k+=9)for(let x=-10.7;x<12;x+=2.3){
+  const z=-14.92+(k+.5)*pitch;
+  if(!inside(opening,x,z)&&!near(opening,x,z,.68)){
+   box(bronze,x,3.224,z,.37,.102,.157);
+   inst(cyl,light,x,3.169,z,.098,.012,.098);
+  }
+ }
  const reveal=y=>samples(-14.94,16.29,140,z=>[6.16-.0134*Math.max(0,z-1.2)**2,y,z]);
  strip(reveal(2.98),reveal(3.29),white);
  strip(reveal(2.98),reveal(2.98).map(([x,y,z])=>[x+.078,y,z]),white);
@@ -306,7 +345,7 @@ export function atrium(T){
   {eye:[-3.66,1.62,1.14],target:[-.35,1.62,10.68],fov:63,framing:{horizon:.75,drop:.31},portrait:[-3.66,1.62,1.14],aim:[-.33,3.28,10.68],title:'接待台與弧形天花',text:'從樓梯旁回望接待台。挑空在中段束窄，到了接待台上方再向兩側展開。'},
   {eye:[-2.42,H+1.62,-11.72],target:[1.59,H+1.62,4.7],portrait:[-2.86,H+1.62,-13.65],aim:[1.83,1.89,-.9],fov:53.6,framing:{horizon:.294,drop:.29},title:'樓梯上回望大廳',text:'沿兩段階梯走回大廳，或在上層玻璃欄杆旁俯看接待台。樓層高度與轉角依圖面估算。'},
   {eye:[2.28,1.62,5.66],target:[-.64,2.74,-5.8],title:'沿階梯上樓',text:'按住前進可走到上層。下一站回到一樓看接待櫃檯。'},
-  {eye:[3.2,1.62,7.08],target:[.15,1.15,11.02],portrait:[3.62,1.62,5.12],aim:[0,1.21,11.36],fov:56,title:'一樓｜弧形接待櫃檯',text:'淺木櫃身往上展開，檯面沿前緣轉彎。後方的木格柵沿另一道弧線收尾。'},
+  {eye:[3.2,1.62,7.08],target:[.15,1.15,11.02],portrait:[3.62,1.62,5.12],aim:[0,1.21,11.36],fov:56,title:'一樓｜弧形接待櫃檯',text:'正面的大圓弧接上兩側直段，端頭呈小段差。弧度與退縮量由公開照片推估。'},
   ...[0,H].flatMap((y,i)=>{
    const floor=i?'二樓':'一樓';
    return [

@@ -3,12 +3,26 @@
 // Dimensions, partitions, openings, fittings and the furniture are interpretive.
 const pi=Math.PI;
 const sample=(a,b,n,fn)=>Array.from({length:n+1},(_,i)=>fn(a+(b-a)*i/n));
-const front=(t,d=0)=>[(2.03+d)*Math.sin(t),11.27-(1.93+d)*Math.cos(t)];
+// The public plan and photographs show straighter returns and a shallow
+// rebate below the counter cap. Radius, offsets and taper are estimates.
+// The front circular span sits between two straight shoulders. Each turns
+// through a square corner into a return, without rounding the entire desk.
 const screen=(t,d=0)=>[(2.23+d)*Math.cos(t),11.22+(2.04+d)*Math.sin(t)];
-const counterEdge=fn=>sample(-pi/2,pi/2,68,fn);
 const screenEdge=fn=>sample(.65,pi,52,fn);
-export const reception=[...counterEdge(t=>front(t,.04)),...screenEdge(t=>screen(t,.035))];
-reception.push(reception[0]);
+const fieldWidth=1.27, radius=3.06;
+function counterEdge(width,tip,back){
+ const span=Math.asin(fieldWidth/radius);
+ const arc=sample(-span,span,48,t=>[radius*Math.sin(t),tip+radius*(1-Math.cos(t))]);
+ const z=arc[0][1];
+ return [[-width,back],[-width,z],...arc,[width,z],[width,back]];
+}
+// Dimensions in the same local frame as the lobby. The lower ledge wraps
+// continuously round the corners, with the biggest exposed area at each end.
+const ledge=counterEdge(2.062,9.34,11.27);
+const upper=counterEdge(1.972,9.363,11.14);
+const cap=counterEdge(2.012,9.315,11.14);
+export const reception=ledge.map(([x,z],i)=>[x,Math.min(z,cap[i][1])]);
+reception.push(...screenEdge(t=>screen(t,.035)),reception[0]);
 export const rear=16.34,far=20.4,half=2.32;
 const door=-.78;
 export const roomPlan=[
@@ -41,27 +55,43 @@ export function buildReception({H,T,group,box,cyl,inst,strip,texture,plain,std,o
    uv.setXY(2*i+1,u*4.5+b[i][1]*.58,b[i][1]);
   }
  }
- const curve=(y,d)=>counterEdge(t=>{
-  const [x,z]=front(t,d);return [x,y,z]
- });
- // A recessed toe kick, tapered oak face and shallow step below the thin dark cap.
- function band(y0,d0,y1,d1,material){
-  const a=curve(y0,d0),b=curve(y1,d1);
-  skin(a,b,material===oak?veneer:material);
-  for(const i of [0,a.length-1]){
-   const inner=curve(y0,-.63)[i];
-   strip([a[i],b[i]],[inner,[inner[0],y1,inner[2]]],material);
+ // Keep the two corners sharp, with continuous normals only on the bowed face.
+ // Use distance along the panel for the diagonal veneer (not the point index).
+ const lift=(p,y)=>p.map(([x,z])=>[x,y,z]);
+ const shell=(bottom,y0,top,y1,material)=>{
+  const a=lift(bottom,y0),b=lift(top,y1),last=a.length-1;
+  let length=0;
+  for(const [i,j] of [[0,1],[1,2],[2,last-2],[last-2,last-1],[last-1,last]]){
+   const tilt=material===veneer&&y0>.6&&(i===0||j===last)?-.53:.57;
+   const uv=strip(a.slice(i,j+1),b.slice(i,j+1),material).geometry.getAttribute('uv');
+   for(let k=i;k<=j;k++){
+    if(k>i)length+=Math.hypot(a[k][0]-a[k-1][0],a[k][2]-a[k-1][2]);
+    uv.setXY((k-i)*2,length*.67+y0*tilt,y0);
+    uv.setXY((k-i)*2+1,length*.67+y1*tilt,y1)
+   }
+  }
+ };
+ function tier(low,high,inner,y0,y1,mat){
+  shell(low,y0,high,y1,mat);shell(inner,y0,inner,y1,shade);
+  for(const i of [0,low.length-1]){
+   const uv=strip(lift([low[i],inner[i]],y0),lift([high[i],inner[i]],y1),mat).geometry.getAttribute('uv');
+   const u=inner[i][0]*.67;
+   uv.setXY(0,low[i][0]*.67-y0*.47,y0);uv.setXY(1,high[i][0]*.67-y1*.47,y1);
+   uv.setXY(2,u-y0*.47,y0);uv.setXY(3,u-y1*.47,y1);
   }
  }
- band(.005,-.25,.069,-.25,graphite);
- band(.069,-.25,.069,-.145,shade);
- band(.069,-.145,.706,.027,oak);
- band(.706,.027,.716,-.007,shade);
- band(.716,-.007,.943,.035,oak);
- band(.943,.035,.949,.045,champagne);
- band(.949,.045,.986,.045,graphite);
- strip(curve(.986,.045),curve(.986,-.63),graphite);
- skin(curve(0,-.63),curve(.986,-.63),shade);
+ const base=counterEdge(1.918,9.487,11.27);
+ const kick=counterEdge(1.843,9.548,11.27);
+ const inner=counterEdge(1.41,9.98,11.27);
+ const staff=counterEdge(1.48,9.82,11.14);
+ const top=(a,b,y,mat)=>strip(lift(a,y),lift(b,y),mat);
+ tier(kick,kick,inner,.005,.038,graphite);
+ top(kick,base,.038,shade);
+ tier(base,ledge,inner,.038,.706,veneer);
+ top(ledge,inner,.706,std('#5c4839',{roughness:.85}));
+ tier(upper,cap,staff,.706,.979,veneer);
+ tier(cap,cap,staff,.979,1.006,graphite);
+ top(cap,staff,1.006,graphite);
  // The inner worktop is lower than the visitor ledge.
  box(shade,0,.741,10.38,2.4,.052,.67);
  for(const x of [-.63,.57]){

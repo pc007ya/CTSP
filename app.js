@@ -16,7 +16,7 @@ let indoorPending=false
 async function enterIndoor(i=selected){
  const place=indoorPlaces[i];if(!place||indoorPending||document.body.dataset?.indoor)return;
  stop();keys={};touches.clear();resetPad();indoorPending=true;const button=$('#indoor-enter');button.setAttribute('aria-busy','true');button.textContent='正在載入室內…';
- try{const {openInterior}=await import('./interiors/viewer.js?v=186');if(i===selected&&mode!=='fly'&&mode!=='render')await openInterior(place,{returnFocus:button})}
+ try{const {openInterior}=await import('./interiors/viewer.js?v=187');if(i===selected&&mode!=='fly'&&mode!=='render')await openInterior(place,{returnFocus:button})}
  catch(err){console.error(err);say('室內載入失敗，請再試一次')}
  finally{button.removeAttribute('aria-busy');button.textContent='進入室內漫遊';indoorPending=false;}
 }

@@ -7,7 +7,7 @@
 </head>
 <body><main><h1>中科漫遊｜室內展廳</h1><p>選擇場景。各展廳都是依公開參考建構的虛擬示意，非實際廠內格局。</p><nav></nav><a href="../">回中科漫遊園區</a></main>
 <script type="module">
-import {catalog,openInterior} from './viewer.js?v=186';
+import {catalog,openInterior} from './viewer.js?v=187';
 const q=new URLSearchParams(location.search), key=q.get('site');
 for(const [id,p] of Object.entries(catalog)){
  const b=document.createElement('button');b.type='button';b.textContent=p.title;b.onclick=()=>openInterior(id);document.querySelector('nav').append(b);

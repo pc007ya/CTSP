@@ -41,7 +41,24 @@ for(const [site,meta] of Object.entries(catalog)){
   blocked(0,11);blocked(-6.59,7.85);blocked(2.68,-1);blocked(0,6,4.76);
   // The arc blocks the centre and returns, leaving room to round each end.
   blocked(0,9.33);blocked(-2,11.3);blocked(1.65,12.52);blocked(0,13.25);
-  free(0,8.9);free(1.88,9.56);free(-2.59,11.32);free(2.5,11.32);free(0,13.68);
+  free(0,8.9);blocked(1.88,9.56);free(1.88,9.18);free(-2.59,11.32);free(2.5,11.32);free(0,13.68);
+  // Inspect the same footprint that drives the minimap and walk boundary.
+  const rim=main.reception;
+  for(const end of [0,52]){
+   const dir=end?-1:1;
+   const [u,v]=rim[end],[x,z]=rim[end+dir],[a,b]=rim[end+dir*2];
+   assert.equal(x,u);assert.equal(z,b);
+   assert(Math.abs(x-a)>.58&&v-z>1.2,'square-ended straight returns');
+   blocked(x,z);blocked(x,(v+z)/2);
+   free(x+Math.sign(x)*.36,(v+z)/2);
+  }
+  const arc=rim.slice(2,51),[cx,tip]=arc[24];
+  const [a,b]=arc[0],rise=b-tip,r=((a-cx)**2+rise**2)/(2*rise);
+  assert(r>2.7&&r<4.5);
+  for(const [x,z] of arc){
+   assert(Math.abs(Math.hypot(x-cx,z-tip-r)-r)<.001);
+   blocked(x,z);free(x,z-.39);
+  }
   // Walk through both doorways, turn at the rear and pass back into the lobby.
   for(const y of [0,4.76]){
    const open=(x,z)=>assert.equal(floorHeight(main,x,z,y),y,'passage '+[x,z,y]);

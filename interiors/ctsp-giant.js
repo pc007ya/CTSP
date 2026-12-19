@@ -1,4 +1,4 @@
-import {atrium} from './giant-lobby.js?v=186';
+import {atrium} from './giant-lobby.js?v=187';
 /**
  * 巨大集團總部｜訪客大廳與單車展廊
  * All geometry is original. Public visual references informed the lobby motifs,

@@ -250,3 +250,11 @@ V13 保留在 b0269ae。V14 載入 streets14.json 和 xitun14.bin。執行 node 
 - [GIANT 門市表](https://www.giant-bicycles.com/tw/ebike-test-store)與 [J TOWN 商場](https://www.jtown.com.tw/store.php)的定位均指向 24.1907281, 120.6160986。對照[開幕活動影片](https://www.youtube.com/watch?v=b-3K_nrlVwk)、[建築實景](https://www.jtown.com.tw/images/availability-bg.jpg?t=0321)、[臺中市都市設計審議案 11207019 一樓平面](https://urbandesign.taichung.gov.tw/SB/web_script/WSA010800.jsp?PK01=SBA001%2F11207019&PK02=11207019D02_20230825151959.pdf)與[建築輪廓](https://www.openstreetmap.org/way/1155694755)。地上九層、含屋突 40.75 公尺取自設計資料。按現有門牌、定位與鄰舖順序判斷門市在福林路側由北數第二個店面。
 - 活動影像只顯示局部。[約 2 分 32 秒](https://www.youtube.com/watch?v=b-3K_nrlVwk&t=152s)可見藍色 GIANT、紫紅色 Liv、斜削柱和室內部分陳列。依照片將招牌配色分界設在約七成處。精確門位、雙扇推拉形式、開口約 2.22 公尺、玻璃分格、室內隔間及陳設為推估，未經測量。幾何和字樣以程式重建，原照片未置入模型。圖資 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，衍生資料依 [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) 提供。
 - `giant-liv182.bin` 和原模型共用壓縮網格格式。執行 `node giant-liv.test.mjs` 驗證步行和碰撞，`node check9.mjs` 驗證導覽，`node chengching.test.mjs 1 390 844` 及 `node chengching.test.mjs 0 1100 760` 驗證澄清醫院。
+
+## V18.3 室內漫遊
+
+在巨大集團全球總部、台灣康寧台中廠與台積電十五廠（15A／15B 共用一座**概念展廳**）的原地標卡點「進入室內漫遊」。電腦以 WASD 或方向鍵走動，拖曳視線；手機拖曳視角、用左下方向鍵移動。可依序前往展點，或選「入口」重置。Esc／「園區」回原地標。獨立入口 `./interiors/` 不需先載入室外園區。模型與 Three.js r187 引擎進入後才載入，原室外場景與門市不換引擎、不改圖資。
+
+- **巨大集團**：雙層採光大廳、曲面廊道、接待區與自行車展台。大廳特徵參考[巨大集團公開照片](https://www.giantgroup-cycling.com/temp/images/careers-environment/image02.webp)、[CJ STUDIO](https://shi-chieh-lu.com/index.php/projects/c/157)；概念展示內容參考[自行車文化探索館](https://cyclingmuseum.com.tw/about)。展台配置非現場測繪。
+- **康寧**：虛擬接待區、玻璃樣品、光學與應用展台，參考[康寧台中廠公開資料](https://www.corning.com/worldwide/en/about-us/news-events/news-releases/2018/03/corning-and-auo-launch-solar-panel-project-to-generate-green-power.html)及[公開玻璃技術介紹](https://www.corning.com/tw/zh_tw/products/display-glass/our-legacy/fusion-for-the-future.html)，不是實際廠內、線別或操作設定。
+- **台積電**：概念接待區、晶圓、半導體展示與環境教育。背景參考[晶圓十五廠](https://pr.tsmc.com/chinese/news/1629)、[科博館展館公開資訊](https://pr.tsmc.com/chinese/news/2751)；不重建實際廠房、設備配置、管制區或員工動線。

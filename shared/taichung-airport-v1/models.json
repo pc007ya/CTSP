@@ -1,1 +1,73 @@
-{}
+{
+  "rmq-t2": {
+    "type": "terminal",
+    "length": 185,
+    "depth": 48,
+    "estimate": "國際線陸側立面，弧頂與端牆依照片估計，車道和柱距示意",
+    "sources": [
+      "https://zh.wikipedia.org/wiki/臺中國際機場",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/%E8%87%BA%E4%B8%AD%E8%88%AA%E7%A9%BA%E7%AB%99%E8%88%AA%E5%BB%88%E5%85%A8%E6%99%AF.jpg/960px-%E8%87%BA%E4%B8%AD%E8%88%AA%E7%A9%BA%E7%AB%99%E8%88%AA%E5%BB%88%E5%85%A8%E6%99%AF.jpg"
+    ]
+  },
+  "rmq-t1": {
+    "type": "domestic",
+    "length": 91,
+    "estimate": "舊照藍玻璃與館名，僅歷史立面，現況未核",
+    "sources": [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Taiwan_Taichung_Airport.jpg/330px-Taiwan_Taichung_Airport.jpg"
+    ]
+  },
+  "gongming": {
+    "type": "pedestrian",
+    "estimate": "地圖曲線與公路局斜索，塔高、橫斷面推估。上層不可進入",
+    "sources": [
+      "https://drivetaiwan.thb.gov.tw/tw/cp-3-343-efe6e-1.html",
+      "https://drivetaiwan.thb.gov.tw/Public/Images/2020103/0c9a0931-375b-45ca-827f-b8355ed8626d.jpg"
+    ]
+  },
+  "niupu": {
+    "type": "river",
+    "channel": 25,
+    "estimate": "通水斷面 25 m，河道延伸和橋面高程示意",
+    "sources": [
+      "https://www.taichung.gov.tw/2162266/post",
+      "https://www.taichung.gov.tw/media/850031/中清路牛埔橋改建提前9個月達標.jpg"
+    ]
+  },
+  "mcd-daya": {
+    "type": "restaurant",
+    "variant": "daya",
+    "width": 18,
+    "depth": 13,
+    "height": 10.5,
+    "estimate": "街角玻璃塔與得來速，退縮與背面推估",
+    "sources": [
+      "https://footinder.com.tw/%E5%8F%B0%E4%B8%AD%E5%B8%82%E5%A4%A7%E9%9B%85%E5%8D%80/173697/",
+      "https://lh5.googleusercontent.com/p/AF1QipPNvsdZxJGpyMm_eaWOoZNT31S0YEN2Ou0Yczc=s1024"
+    ],
+    "setbackM": 4.6
+  },
+  "mcd-zhongqing": {
+    "type": "restaurant",
+    "variant": "zhongqing",
+    "width": 19,
+    "depth": 12,
+    "height": 9.3,
+    "estimate": "二樓挑出、側窗與得來速，後側未核",
+    "sources": [
+      "https://footinder.com.tw/%E5%8F%B0%E4%B8%AD%E5%B8%82%E5%8C%97%E5%B1%AF%E5%8D%80/174714/",
+      "https://lh5.googleusercontent.com/p/AF1QipMx5LKVRZY_Cfsmg8nDXwwihqNdnw9juUGyGKBf=s1024"
+    ]
+  },
+  "family-flight": {
+    "type": "market",
+    "variant": "flight",
+    "width": 12.6,
+    "estimate": "依店名近照還原綠色浪板、磁磚、雨棚與分窗。店寬、全貌與退縮推估",
+    "sources": [
+      "https://www.twinfoo.com/post/38870.html",
+      "https://lh5.googleusercontent.com/p/AF1QipMUWkWCHIWs5CvmDmC4WTXqwNuO9HYPqWtUXWvr=w1304-h943-p-k-no",
+      "https://lh5.googleusercontent.com/p/AF1QipNj1uMUTwHSjpZN17zEmwWclrwrUJy65gGvCTYY=w1304-h943-p-k-no"
+    ]
+  }
+}

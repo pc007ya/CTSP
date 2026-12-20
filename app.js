@@ -235,6 +235,8 @@ function card(){
  $('#indoor-enter').hidden=!indoorPlaces[selected]
  $('#indoor-enter').textContent=entryLabel()
  $('#shuinan-guide').hidden=selected!==overview
+ $('#rmq').hidden=![0,overview,cycle,transit,112,113].includes(selected)
+ $('#rmq').href='./airport.html'+(selected===0?'':'?focus=shuinan')
  updateViews()
  const p=points[selected]
  $('#category').textContent=selected>=109?points[selected].kind:selected>=24&&selected<=27?'東海大學 · '+p.kind:(selected<6||selected===16||selected===17||selected===23?'臺中園區':'西屯街區')+' · '+p.kind;$('#name').textContent=p.name;$('#description').textContent=p.copy

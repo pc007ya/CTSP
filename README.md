@@ -1,6 +1,16 @@
 # CTSP
 Central Taiwan Science Park MAP
 
+## 清泉崗公開道路審查版
+
+在本分支執行 `python3 -m http.server 8000`，開啟 `http://localhost:8000/?place=giant&mode=map`，按「清泉崗」進入。也可由水湳地圖進入。使用路線切換、進度條、拖曳與地標選單，W／S 前後移動。按「水湳」回原導覽。此版沒有部署到下方正式站。
+
+幹線約 19.35 km，外圈約 22.46 km，兩者在中航路一段與和睦路三段共用一個節點。外圈只使用公開道路圖資，未核實自行車權限、實地坡度及通車狀況，不能作導航。公明路橋為獨立人行上層，漫遊線走下方。牛埔橋沿中清路跨溪。兩橋為依位置和橋型選定的候選。歷史航廈、門市與橋梁均為參考照片推估，浤淶門市與大雅橋保留定位標記。周邊街廓、樹木、車道及高度為示意。
+
+CTSP 和 BikeGame 共用 [taichung-airport-v1](shared/taichung-airport-v1/README.md)。固定相同 Git commit 後執行 `node shared/taichung-airport-v1/verify.mjs` 和 `node airport.test.mjs`。路網 © OpenStreetMap contributors，依 [ODbL](https://www.openstreetmap.org/copyright) 使用。
+
+## 中科既有版本
+
 [中科漫遊 · 開啟互動地圖](https://pc007ya.github.io/CTSP/)
 
 以東大路和中科路一帶為主的臺中園區建築導覽。涵蓋巨大集團全球總部、自行車文化探索館、台積電十五 A 與十五 B、友達光電及西屯街區的學校、住宅與公園。園區配置為局部示意，友達、植栽、車流與天際線採簡化呈現。模型使用局部座標，未經測量校核。

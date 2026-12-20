@@ -1,6 +1,16 @@
-import fs from 'node:fs';import assert from 'node:assert/strict';import {assemble,project,unproject} from './api.mjs';
+import fs from 'node:fs';import {createHash} from 'node:crypto';import assert from 'node:assert/strict';import {assemble,project,unproject} from './api.mjs';
 let get=n=>JSON.parse(fs.readFileSync(new URL(n,import.meta.url)));
 const m=get('manifest.json'),r=get('routes.geojson'),n=get('nodes.geojson'),l=get('landmarks.geojson'),models=get('models.json'),{main,airportLoop}=m.itineraries;
+const checksums = fs.readFileSync(new URL('SHA256SUMS',import.meta.url),'utf8').trim().split('\n');
+const files = new Map(checksums.map(line=>line.split('  ').reverse()));
+assert.deepEqual([...files.keys()].sort(),[...Object.keys(m.files),'manifest.json'].sort());
+for(const [name,digest] of files){
+ assert.match(name,/^[\w.-]+$/);
+ const buf=fs.readFileSync(new URL(name,import.meta.url));
+ assert.equal(createHash('sha256').update(buf).digest('hex'),digest,name);
+ if(name!=='manifest.json')assert.deepEqual(m.files[name],{bytes:buf.length,sha256:digest})
+}
+console.log(files.size,'checksums verified');
 const edges=new Map(r.features.map(f=>[f.id,f])),nodes=new Map(n.features.map(f=>[f.id,f.geometry.coordinates]));
 assert.equal(edges.size,r.features.length);assert.equal(nodes.size,n.features.length);
 for(const f of r.features){

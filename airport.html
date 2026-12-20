@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>中科漫遊 · 清泉崗與水湳</title><link rel="stylesheet" href="./airport.css"><link rel="icon" href="data:,"></head>
+<body>
+<main><canvas id="world" aria-label="清泉崗公開道路三維場景"></canvas><canvas id="atlas" hidden aria-label="主線與外圈"></canvas></main>
+<header><a href="./?place=giant&mode=map" id="back">‹ 中科</a><strong>清泉崗 <i>RMQ</i></strong><a id="park" href="./?place=shuinan&mode=map">水湳 ›</a></header>
+<nav><button id="map">全圖</button><button id="road">街道</button><button id="look">建築</button></nav>
+<aside><div class="top"><b>東大路　<span>→</span>　機場　<span>→</span>　水湳</b><small>道路漫遊　/　審查版</small></div><div id="mini"><canvas id="inset" width="548" height="372" aria-label="路線縮圖"></canvas></div>
+<fieldset><button id="main">主線</button><button id="loop">外圈</button><button id="full">主線＋外圈</button></fieldset>
+<div id="stats"><span id="section"></span><samp id="dist"></samp></div>
+<input id="seek" type="range" min="0" max="1000" step="0.1" value="0" aria-label="路線進度">
+<div id="motion"><button id="prev" aria-label="上一段">◀</button><button id="go">開始漫遊</button><button id="next" aria-label="下一段">▶</button><button id="speed">1×</button></div>
+<div id="picker"><label for="poi">前往地標</label><select id="poi"></select></div>
+<p id="note"></p><div id="links"></div>
+</aside>
+<div id="notice">道路與高程為虛擬預覽　·　自行車通行未逐段核實　·　勿作導航</div>
+<footer><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a></footer>
+<div id="load" role="status">載入公開道路與建築…</div>
+<script type="module" src="./airport.js"></script></body></html>

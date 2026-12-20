@@ -1,8 +1,8 @@
 {
   "id": "taichung-airport-v1",
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0-rc.2",
   "owner": "pc007ya/CTSP",
-  "status": "road-geometry-review",
+  "status": "private-review",
   "navigation": false,
   "crs": "WGS84",
   "coordinates": [
@@ -85,7 +85,9 @@
   "closed": true,
   "gaps": [
     "Bicycle permissions and real-world gradient unconfirmed. Virtual preview only.",
-    "No access to the elevated footbridge in this model."
+    "No access to the elevated footbridge in this model.",
+    "The 7-ELEVEN Honglai location and Daya Bridge have no verified facade models. Terminal 1 is based on a historical photograph.",
+    "Exterior geometry and bridge clearance are approximate. Additional streets, vegetation and surrounding blocks are partial display context only."
   ],
   "sources": {
     "osm": "https://download.geofabrik.de/asia/taiwan/taiwan-261219.osm.pbf",
@@ -99,7 +101,8 @@
     "family": "https://www.twinfoo.com/post/38870.html",
     "seven": "https://www.uniopen.com/map/search?storeId=206927",
     "bus69": "https://citybus-free.taichung.gov.tw/driving-map?route=69",
-    "bus156": "https://citybus-free.taichung.gov.tw/driving-map?route=156"
+    "bus156": "https://citybus-free.taichung.gov.tw/driving-map?route=156",
+    "sevenAddress": "https://www.7-11.com.tw/form/paninistore.pdf#page=8"
   },
   "license": "Road network & OSM features © OpenStreetMap contributors, ODbL 1.0. Model geometry by CTSP; no source photos redistributed.",
   "loopJunction": "n4837848836",
@@ -111,20 +114,28 @@
   "elevationSource": null,
   "files": {
     "README.md": {
-      "bytes": 3056,
-      "sha256": "39e21a52621d6b2bcf7a027f27af8a668c4886eec947e100922db2cac185b25a"
+      "bytes": 5409,
+      "sha256": "785e8e73d45a15dd97258e7bef056f44336480255ee5f9487db5ad170fda7649"
     },
     "api.mjs": {
-      "bytes": 1198,
-      "sha256": "ffcebafbe5fdb51d500ddb6e701b39cb590f1c8ee4f3cb809aee197ed5b5fbba"
+      "bytes": 2351,
+      "sha256": "2a40b0baf1000ca7ee1871b01e4f8493c749e12dc1ffa294c727eb131677018f"
+    },
+    "context.json": {
+      "bytes": 58769,
+      "sha256": "969f80882f2cff2aa661b610d04926726d1fdf7dff085c8035e46bfbc8ffd864"
     },
     "landmarks.geojson": {
-      "bytes": 5957,
-      "sha256": "c99aec81ae2ecb66b72b305a27d69dd30cce4ea23b31cee1696a0917fbb1faee"
+      "bytes": 6245,
+      "sha256": "fcfeb57064d9eed3a836587662a9c21e9e24fc75e94bee19d038ab98ce2528b8"
     },
     "models.json": {
-      "bytes": 3,
-      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+      "bytes": 2766,
+      "sha256": "78669106f6f61b5062722e3707f0c50b2742c4641ff372c7a6dd46031dca0bed"
+    },
+    "models.mjs": {
+      "bytes": 16067,
+      "sha256": "a45c25a3fa75e527d0976a77287f5130f156b86d9304380a545404f9857504be"
     },
     "nodes.geojson": {
       "bytes": 12428,
@@ -135,8 +146,8 @@
       "sha256": "87785055b121213bc0060d281f77d9b1b78aa5f42cf48691a4e908d46b9d7ae8"
     },
     "verify.mjs": {
-      "bytes": 2194,
-      "sha256": "49f88ec18a437fe775722c02a70e0670b6b5c1b5fe137b936cef4a55719e409e"
+      "bytes": 2840,
+      "sha256": "27210975eacc9e3af8a877888dd795c952e205e7172d51fae131f1ca3d554c82"
     }
   }
 }

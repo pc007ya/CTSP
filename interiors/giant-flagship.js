@@ -1,6 +1,6 @@
-import {henan} from './../henan.js?v=192';
-import {studio,freeAt} from './shuinan-kit.js?v=192';
-import {showroomBikes} from './showroom-bikes.js?v=192';
+import {henan,entrance} from './../henan.js?v=193';
+import {studio,freeAt} from './shuinan-kit.js?v=193';
+import {showroomBikes} from './showroom-bikes.js?v=193';
 // A continuous public walking surface from the pavement through a clear doorway.
 // The address and storeys are from GIANT. Fittings and floor geometry are estimates.
 export function buildInterior(T){
@@ -15,18 +15,19 @@ export function buildInterior(T){
  for(let x=-18;x<19;x+=4)box(white,x,-.015,17,1.86,.02,.12);
  // Reuse the exterior mesh above the entrance. Floor level is 0.62 m above
  // the street in the district. Keep the lower doorway fully traversable.
+ const dz=entrance.plane-6,recess=entrance.wall-entrance.plane;
  henan(id=>{
   const k=id%100-10,v=[],rgb=[];
   function quad(c,...pts){
    if(k>=5||pts.some(([x,y,z])=>y<2.97||z<3.2||y>13.8)||pts.every(([x,y,z])=>z<6))return;
    const col=new T.Color(c);
    for(let i of [0,1,2,0,2,3]){
-    const [x,y,z]=pts[i];v.push(x+5.88,y-.62,z-1.34);rgb.push(col.r,col.g,col.b)
+    const [x,y,z]=pts[i];v.push(x-entrance.axis,y-.62,z-dz);rgb.push(col.r,col.g,col.b)
    }
   }
   return {quad,box(c,x,y,z,w,h,d,a=0){
     if(y-h/2<2.97||z<7||y>13.8)return;
-    box(c,x+5.88,y-.62,z-1.34,w,h,d,-a)
+    box(c,x-entrance.axis,y-.62,z-dz,w,h,d,-a)
    },finish(){
     if(!v.length)return;
     const geom=new T.BufferGeometry();
@@ -38,25 +39,31 @@ export function buildInterior(T){
  box(ink,0,8.42,6.14,14,.56,.36);windowWall(0,6,13.96,3.83,false,4.35,2.2);
  for(let s of [-1,1]){
   box(ink,s*6.91,4.23,-3,.2,8.56,18.26);
-  windowWall(s*4.41,7.22,5.04,3.06,false,0,1.35);
-  box(glass,s*1.91,1.53,6.61,.05,3.06,1.22);
+  const open=entrance.leaf,front=6+recess;
+  windowWall(s*4.41,front,5.04,3.06,false,0,1.35);
+  box(glass,s*entrance.post,1.53,6+recess/2,.05,3.06,recess);
   for(const y of [.13,1.25,1.91,2.96]){
-   box(metal,s*4.41,y,7.26,5.04,.043,.044);box(metal,s*1.91,y,6.61,.057,.044,1.22)
+   box(metal,s*4.41,y,front+.04,5.04,.043,.044);
+   box(metal,s*entrance.post,y,6+recess/2,.057,.044,recess)
   }
-  block(s*4.17,6,5.55,.17);block(s*4.41,7.22,5.04,.17);
-  box(metal,s*1.42,1.38,6.08,.093,2.76,.14);
-  box(glass,s*2.15,1.39,6.17,1.38,2.78,.043);box(metal,s*2.82,1.38,6.18,.04,2.76,.04);
-  box(metal,s*1.5,1.14,6.24,.06,.76,.054);
-  const x=s*1.92;
-  block(x,8.2,.11,4.45);box(glass,x,.45,7.83,.026,.87,2.39);
-  for(const z of [6.7,7.87,8.93,10.16])cyl(metal,x,.48,z,.035,.96);
-  rod(metal,[x,.96,6.7],[x,.96,10.16],.036);
-  for(const z of [10.19,9.72,9.25,8.78])box('#adaeaf',0,.006,z,3.8,.012,.024);
+  block(s*(open+6.91)/2,6,6.91-open,.14);block(s*4.41,front,5.04,.17);
+  box(metal,s*open,1.13,6.04,.059,2.26,.077);
+  box(glass,s*open*1.5,1.13,6.13,open,2.26,.043);
+  box(metal,s*open*2,1.13,6.14,.047,2.26,.061);
+  box(metal,s*(open+.142),.946,6.22,.026,.75,.026);
+  const x=s*entrance.post,start=6.04,end=entrance.landing+entrance.extension-dz;
+  block(x,(start+end)/2,.09,end-start);
+  for(const z of [start,8.71-dz,entrance.landing-dz,end]){
+   for(const d of [-.024,.024])cyl(metal,x+d,.48,z,entrance.postRadius,.96);
+   cyl(metal,x,.03,z,.053,.06)
+  }
+  for(const h of [.96,.537])rod(metal,[x,h,start],[x,h,end],h>.9?entrance.handRadius:.012);
   for(let k=0;k<4;k++){
    const x=s*(8.3+2.8*k);box('#4c6176',x,1.53,6.04,2.56,2.95,.19)
   }
  }
- box(metal,0,2.47,6.1,3.79,.08,.16);
+ box(metal,0,2.31,6.04,3.91,.097,.178);
+ box(glass,0,2.69,6,3.89,.69,.042);
  box(ink,0,.008,5.84,2.7,.015,1.27);
  // Two halls and an open stair bay on the right.
  box(white,-1.35,H-.16,-3,11.3,.30,18);

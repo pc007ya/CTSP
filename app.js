@@ -1,12 +1,12 @@
-import {surveyPose} from './survey-views.js?v=192'
+import {surveyPose} from './survey-views.js?v=193'
 import {routes,lamps} from './lanes.js?v=17'
-import {keys as waterKeys,first,flagship,taste,play,lake,north,cycle,stationBase,shots as waterCameras,titles as waterNames,spans as waterZoom,cyclePose,lengths,length as loopLength} from './waterfront.js?v=192'
-import {transit,stationCameras,shuinanNames,visitor,overview,views,labels as zoneLabels} from './shuinan.js?v=192'
+import {keys as waterKeys,first,flagship,taste,play,lake,north,cycle,stationBase,shots as waterCameras,titles as waterNames,spans as waterZoom,cyclePose,lengths,length as loopLength} from './waterfront.js?v=193'
+import {transit,stationCameras,shuinanNames,visitor,overview,views,labels as zoneLabels} from './shuinan.js?v=193'
 import {shopId,slug,shotNames,shopView,cameraList,door,beginWalk,step,local} from "./giant-liv.js?v=182"
 import {ground,relief,loadGround,slopeScene} from './terrain.js?v=17'
 import {sim} from './traffic.js?v=17'
 import {icon} from './icons.js?v=9'
-import {points,footprints,drawMap,loadDistrict,locate,clearance} from './atlas.js?v=192'
+import {points,footprints,drawMap,loadDistrict,locate,clearance} from './atlas.js?v=193'
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,f)=>a+(b-a)*f,lerpAngle=(a,b,t)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t
 const world=$('#world'),plan=$('#plan'),map=plan.getContext('2d'),mini=$('#mini').getContext('2d'),panel=$('#panel'),pad=$('#stick')
@@ -22,7 +22,7 @@ let indoorPending=false
 async function enterIndoor(i=selected){
  const place=indoorPlaces[i];if(!place||indoorPending||document.body.dataset?.indoor)return;
  stop();keys={};touches.clear();resetPad();indoorPending=true;const button=$('#indoor-enter');button.setAttribute('aria-busy','true');button.textContent='正在載入室內…';
- try{const {openInterior}=await import('./interiors/viewer.js?v=192');if(i===selected&&mode!=='fly'&&mode!=='render')await openInterior(place,{returnFocus:button})}
+ try{const {openInterior}=await import('./interiors/viewer.js?v=193');if(i===selected&&mode!=='fly'&&mode!=='render')await openInterior(place,{returnFocus:button})}
  catch(err){console.error(err);say('室內載入失敗，請再試一次')}
  finally{button.removeAttribute('aria-busy');button.textContent=entryLabel();indoorPending=false;}
 }
@@ -755,7 +755,7 @@ resize();card();modeUI()
 async function init(){
  await loadGround().catch(e=>{console.error(e);say('高程載入失敗，可切回平地版')});await loadDistrict().catch(err=>{console.error(err);say("西屯底圖載入失敗，請重新整理")})
  try{
-  const {start}=await import('./scene.js?v=192')
+  const {start}=await import('./scene.js?v=193')
   view=await start(world);ready=true;resize();view.render(absolutePose(orbitCam()),0,false)
   if(resume()){}else if(selected===shopId&&query.get('mode')==='walk')enterShop()
   else if(query.get('mode')==='render')setMode('render')

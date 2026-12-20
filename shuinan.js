@@ -26,7 +26,7 @@ export function indexStation(lots,landmarks){
 export const visitor=120,overview=121;
 export const places=[
  {name:'中央公園遊客中心',short:'遊客中心',icon:'map',kind:'水湳',brand:'水湳',address:'中央公園南側・學術綠廊旁',x:5319,z:1882,y:4,r:84,a:.45,e:.31,
- copy:'白色館舍裡的水湳機場記憶。從服務台沿著照片牆前進，經過飛機機鼻與舷窗，走入藍色機艙體驗區。'},
+ copy:'白色館舍裡的水湳機場記憶。入口、招牌與室內依公開資料推估。從服務台沿著照片牆前進，經過飛機機鼻與舷窗，走入藍色機艙體驗區。'},
  {name:'水湳經貿園區',short:'水湳全區',icon:'map',kind:'水湳',brand:'水湳',address:'中央公園與五大分區',x:4925,z:1439,y:16,r:2460,a:-1.12,e:1.16,
  copy:'由中央公園串起經貿、文化商業、創新研發、文教和生態住宅五區。街廓為規劃量體示意，可進入場館或選擇環園騎行。'}
 ];

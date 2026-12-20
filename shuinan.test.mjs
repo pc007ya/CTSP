@@ -1,9 +1,9 @@
 import {strict as assert} from 'node:assert';
 import {readFileSync} from 'node:fs';
-import {points,loadDistrict,locate,clearance} from './atlas.js?v=192';
-import {catalog} from './interiors/viewer.js?v=192';
-import {volumes,views,promenades,labels,visitor,overview,transit,footprint} from './shuinan.js?v=192';
-import {addShuinan} from './shuinan-site.js?v=192';
+import {points,loadDistrict,locate,clearance} from './atlas.js?v=193';
+import {catalog} from './interiors/viewer.js?v=193';
+import {volumes,views,promenades,labels,visitor,overview,transit,footprint} from './shuinan.js?v=193';
+import {addShuinan} from './shuinan-site.js?v=193';
 import * as T from './three.js';
 
 globalThis.Path2D=class {moveTo(){}lineTo(){}closePath(){}};
@@ -36,7 +36,7 @@ for(const terrain of [()=>0,(x,z)=>.02*x-.03*z]){
  }
 }
 console.log('Shuinan atlas, five zones, mesh ranges and terrain OK');
-const {cards,docks,length,sample,cyclePose,stationBase,loop,first,keys,shots}=await import('./waterfront.js?v=192');
+const {cards,docks,length,sample,cyclePose,stationBase,loop,first,keys,shots}=await import('./waterfront.js?v=193');
 assert.equal(cards.length,points.length-first);
 assert.equal(new Set(keys).size,cards.length);
 assert.equal(new Set(docks.map(d=>d[0])).size,25);
@@ -68,9 +68,9 @@ for(let i=0;i<length;i+=.5){
 assert.equal(locate(4848,787),123);assert.equal(locate(5118,816),124);
 console.log('Flagship, tower replacement, park destinations, 25 stations and continuous loop OK');
 
-import {surveyShots,surveyPose} from './survey-views.js?v=192';
-import {rampNodes} from './henan.js?v=192';
-import {locateFrame} from './envelope.js?v=192';
+import {surveyShots,surveyPose} from './survey-views.js?v=193';
+import {rampNodes} from './henan.js?v=193';
+import {locateFrame} from './envelope.js?v=193';
 for(const [id,angles] of Object.entries(surveyShots)){
  for(const [j,s] of angles.entries()){
   if(!s)continue;
@@ -93,4 +93,33 @@ for(let j=1;j<ramp.length;j++){
  assert(ramp[j][4]>ramp[j-1][4]);
  assert(ramp[j][5]>=ramp[j-1][5])
 }
-console.log('V19.2 reference cameras and continuous original design ramp OK');
+console.log('V19.3 reference cameras and continuous original design ramp OK');
+
+import {exhibitionSection,stationFace,infillPoint} from './culture.js?v=193';
+import {entrance} from './henan.js?v=193';
+const close=(a,b,eps=1e-5)=>assert(Math.abs(a-b)<eps,a+' vs '+b);
+for(let j=0;j<4;j++){
+ const {low,foot,returnPoint:r}=stationFace(j);
+ for(let i=0;i<=9;i++){
+  const t=i/9,s=infillPoint(foot,low,r,t,0),d=infillPoint(foot,low,r,t,t);
+  for(let k=0;k<3;k++){
+   close(d[k],foot[k]+(low[k]-foot[k])*t);
+   close(s[k],foot[k]+(r[k]-foot[k])*t);
+  }
+ }
+}
+for(let z of [-66,0,66]){
+ for(let x=-188;x<=188;x+=.25){
+  const section=exhibitionSection(x,z);
+  assert(Object.values(section).every(Number.isFinite));
+  assert(section.skirt<section.y);
+ }
+ for(let x of [-169,-145,-119,-95,-76,-60,-44,-25,3,32,58,98,128,164]){
+  const a=exhibitionSection(x-.0001,z),b=exhibitionSection(x,z),c=exhibitionSection(x+.0001,z);
+  for(let k of ['y','skirt'])close(b[k]-a[k],c[k]-b[k],1e-7)
+ }
+}
+close(entrance.wall-entrance.plane,.88);
+close(entrance.leaf*2,2.29);
+assert(entrance.post>entrance.leaf&&entrance.postRadius<entrance.handRadius);
+console.log('V19.3 exhibition section continuity, triangular screen edges and entrance dimensions OK');

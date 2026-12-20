@@ -1,4 +1,4 @@
-import {docks,first,one,twins,taste,play,lake,north,cycle,stationBase,loop,cards} from './waterfront.js?v=192';
+import {docks,first,one,twins,taste,play,lake,north,cycle,stationBase,loop,cards} from './waterfront.js?v=193';
 export function buildWaterfront(parts,trees,layer){
  // Replace only the two old placeholder batches, retaining the other four.
  for(let i=parts.length-1;i>=0;i--)if([11100,11105].includes(parts[i].layer))parts.splice(i,1);
@@ -34,25 +34,25 @@ export function buildWaterfront(parts,trees,layer){
   drum('#e1cfae',-7,.24,0,16.3,.11,16.35,48);drum('#e4e0d8',-7,.35,0,11.32,.05,11.41,48);
   const n=120,shadow='#4f525e',sand='#e5b55f';
   const R=(r,h,t)=>[-7+r*Math.cos(t),h,r*Math.sin(t)];
-  const deck=a=>3.37+.55*Math.sin(a*2.0)+.29*Math.cos(a);
+  const deck=a=>3.13+.13*Math.sin(a*2.0)+.08*Math.cos(a);
   for(let i=0;i<n;i++){
    const a=tau*i/n,c=tau*(i+1)/n,h=deck(a),k=deck(c);
-   if(i%8===0){
-    bar(shadow,R(5.43,.37,a),R(7.26,h,a+.136),.136,7);bar(shadow,R(5.43,.37,a),R(4.07,h,a-.178),.116,7);
-    bar(shadow,R(5.43,.37,a),R(7.26,h,a-.156),.097,6)
+   if(i%10===0){
+    bar(shadow,R(5.43,.37,a),R(7.26,h,a+.136),.094,7);bar(shadow,R(5.43,.37,a),R(4.07,h,a-.178),.082,7);
+    bar(shadow,R(5.43,.37,a),R(7.26,h,a-.156),.072,6)
    }
    q(i%2?'#9e9487':'#8e887d',R(7.57,h,a),R(7.57,k,c),R(4.1,k,c),R(4.1,h,a));
    for(let r of [4.02,7.59]){
     bar(shadow,R(r,h,a),R(r,k,c),.093);
-    bar(steel,R(r,h+1.47,a),R(r,k+1.47,c),.059);
-    bar(steel,R(r,h,a),R(r,h+1.47,a),.024);
-    if(i%2===0)bar(steel,R(r,h,a),R(r,k+1.47,c),.014)
+    bar(steel,R(r,h+.985,a),R(r,k+.985,c),.059);
+    bar(steel,R(r,h,a),R(r,h+.985,a),.024);
+    if(i%2===0)bar(steel,R(r,h,a),R(r,k+.985,c),.014)
    }
-   for(let j=1;j<=3;j++)bar(steel,R(7.71,h+j*.35,a),R(7.71,k+j*.35,c),.022);
+   for(let j=1;j<=3;j++)bar(steel,R(7.71,h+j*.283,a),R(7.71,k+j*.283,c),.022);
    if(i>26&&i<34||i>62&&i<71)continue;
    const skin=i%4?sand:'#d7a448';
-   b(skin,...R(7.81,h+.73,a),.433,1.65,.126,a);
-   bar(skin,R(7.89,h+1.52,a),R(4.12,h+1.87+.63*Math.cos(a*2),a),.085);
+   b(skin,...R(7.81,h+.478,a),.139,1.03,.173,a);
+   bar(skin,R(7.82,h+.992,a),R(3.16,h+2.69+.21*Math.cos(a*2),a),.108);
    if(i%2===0)bar('#39445d',R(4.05,h,a),R(3.81,.51,a+.29),.023)
   }
   // Climbing web under the platform, access grid, and projecting tubes.
@@ -63,9 +63,9 @@ export function buildWaterfront(parts,trees,layer){
    if(i%2===0)bar('#35425e',R(.26,1.92,a),R(4.24,deck(a),a),.024)
   }
   for(let s of [-1,1]){
-   const x=s===1?-1.42:-12.6;
-   for(let j=0;j<2;j++)for(let t of [-1,1])bar(steel,[x+t*.91,3.1,-3.27+j*2.37],[x+t*.91,6.78,-3.27+j*2.37],.118);
-   b('#9da9ad',x,6.87,-2.05,2.32,.175,2.76);
+   const x=s===1?-2.67:-11.31;
+   for(let j=0;j<2;j++)for(let t of [-1,1])bar(steel,[x+t*.91,3.1,-3.27+j*2.37],[x+t*.91,6.78,-3.27+j*2.37],.088);
+   b('#9da9ad',x,6.87,-2.05,2.1,.105,2.56);
    b('#b2bac1',x,5.01,-2.05,2.14,.19,2.61);
    for(let k=-4;k<=4;k++)bar(white,[x+k*.25,3.16,-3.27],[x+k*.25,6.8,-3.27],.025)
   }
@@ -77,12 +77,12 @@ export function buildWaterfront(parts,trees,layer){
    }
    bar(shadow,fn(.999),fn(1.009),.508,14)
   }
-  slide(t=>[-12.68-4.63*Math.sin(t*2.23),5.87-4.77*(.5-.5*Math.cos(t*Math.PI)), -1.56+11.52*t+1.28*Math.sin(t*6)]);
-  slide(t=>[-1.5+3.21*Math.sin(t*2.49),5.75-4.66*(.5-.5*Math.cos(t*Math.PI)), -1+12.9*t]);
-  for(let j=0;j<16;j++)b('#a99a87',-6,.54+j*.195,-13+j*.391,2.66,.232,.412);
+  slide(t=>[-11.31-5.96*Math.sin(t*2.23),5.87-4.77*(.5-.5*Math.cos(t*Math.PI)), -1.56+11.52*t+1.28*Math.sin(t*6)]);
+  slide(t=>[-2.67+4.38*Math.sin(t*2.49),5.75-4.66*(.5-.5*Math.cos(t*Math.PI)), -1+12.9*t]);
+  for(let j=0;j<16;j++)b('#a99a87',-7,.54+j*.178,13-j*.391,2.36,.202,.412);
   for(let i=0;i<18;i++){
-   const x=-6.99+.112*i;
-   bar(steel,[x,.56,-13],[x,3.91,-7.12],.026);bar(white,[x,3.91,-7.12],[x,4.98,-6.8],.021)
+   const x=-8.11+.131*i;
+   bar(steel,[x,.56,13],[x,3.91,7.12],.026);bar(white,[x,3.91,7.12],[x,4.98,6.8],.021)
   }
   for(let s of [-1,1]){
    const x=11+s*1.86;
@@ -97,10 +97,48 @@ export function buildWaterfront(parts,trees,layer){
   finish()
  }
  // Short timber decks at the two water bodies in the source map.
- for(const [id,x,z,a] of [[north,4348,220,.15],[lake,4734,1063,.59]]){
+ for(const [id,x,z,a] of [[north,4348,220,.15],[lake,4716,1043,.59]]){
   const point=(u,v)=>[x+u*Math.cos(a)-v*Math.sin(a),z+u*Math.sin(a)+v*Math.cos(a)];
   const {box:b,finish}=layer(id*100,point,null);
-  const dy=id===lake?.45:0;
+  // At the old centre the model overhung the dry bank. Use a nearby
+  // position wholly inside the atlas water polygon. This is not a surveyed location.
+  if(id===lake){
+   const dark='#34454b',bench='#5a6263',rail='#33484e';
+   for(let j=0;j<=133;j++){
+    const z=-4+j*.2;
+    b(j%3?'#948473':'#a89b89',0,1.378,z,j<=40?9.64:2.5,.242,.192)
+   }
+   const fence=(x,z,X,Z)=>{
+    const len=Math.hypot(X-x,Z-z),a=Math.atan2(Z-z,X-x),n=Math.ceil(len/.139);
+    for(let h of [1.57,2.57])b(rail,(x+X)/2,h,(z+Z)/2,len+.045,.055,.05,a);
+    for(let i=0;i<=n;i++){
+     const d=i%9?.025:.049;
+     b(rail,x+(X-x)*i/n,2.03,z+(Z-z)*i/n,d,1.1,d)
+    }
+   };
+   fence(-4.77,-3.965,4.77,-3.965);
+   for(let s of [-1,1]){
+    fence(s*4.77,-3.96,s*4.77,4);
+    fence(s*4.77,4,s*1.21,4);
+    fence(s*1.21,4,s*1.21,20.69);
+    for(let j=0;j<6;j++)b('#484a49',s*1.07,.63,4+j*3.34,.21,1.47,.21);
+    for(let z of [-3.42,3.53])b(dark,s*4.23,.67,z,.31,1.45,.31)
+   }
+   for(let j=0;j<3;j++){
+    const x=4.14-j*.76,z=y=>y+.76*j,h=2.13-j*.195;
+    b(bench,x,h-.265,.09+z(0)/2,.731,.41,6.57-z(0));
+    b('#849091',x,h,.09+z(0)/2,.726,.13,6.57-z(0));
+    b(bench,1.38,h-.265,z(-3.47),5.86-j*.76,.41,.723);
+    b('#849091',1.38,h,z(-3.47),5.86-j*.76,.115,.72)
+   }
+   b(dark,-.64,1.87,.37,1.53,.71,2.41);
+   for(const s of [-1,1]){
+    b(rail,-.64+s*.77,2.39,.37,.058,.314,2.46);
+    b(rail,-.64,2.39,.37+s*1.23,1.63,.314,.058)
+   }
+   finish();continue
+  }
+  const dy=0;
   for(let i=0;i<73;i++)b(i%3===1?'#be8c58':'#ad7a4d',0,.88+dy,-4+i*.3,i>26?3.5:9.8,.34,.291);
   for(let s of [-1,1]){
    for(let j=0;j<=8;j++)b(dark,1.68*s,1.61+dy,4+j*1.68,.08,1.23,.08);
@@ -154,11 +192,12 @@ export function buildWaterfront(parts,trees,layer){
      strip('#c2bba8',2.12,3.94,.524);
      if(i<3||i>=43){
       const tt=(j+.33)/n;
-      for(let m=0;m<12;m++){
-       const disk=a=>p(tt+.66/L*Math.sin(a),3.06+.66*Math.cos(a),.542);
-       q('#889b52',p(tt,3.06,.542),disk(m*tau/12),disk((m+1)*tau/12),p(tt,3.06,.542));
+      for(let m=0;m<20;m++){
+       const disk=a=>p(tt+.56/L*Math.sin(a),3.06+.56*Math.cos(a),.542);
+       q('#889b52',p(tt,3.06,.542),disk(m*tau/20),disk((m+1)*tau/20),p(tt,3.06,.542));
       }
-      const s=(j+.89)/n; q('#8b9656',p(s,2.13,.541),p(s,3.94,.541),p(s+.14/L,3.94,.541),p(s+.14/L,2.13,.541))
+      const s=(j+.89)/n;
+      q('#8b9656',p(s,2.13,.541),p(s-.88/L,3.94,.541),p(s-.74/L,3.94,.541),p(s+.14/L,2.13,.541))
      }
     }
    }

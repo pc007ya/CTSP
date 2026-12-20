@@ -1,5 +1,5 @@
-import {surface} from './envelope.js?v=192';
-import {addShuinan} from './shuinan-site.js?v=192'
+import {surface} from './envelope.js?v=193';
+import {addShuinan} from './shuinan-site.js?v=193'
 import {quality} from './quality.js?v=10'
 import {ground,relief,loadGround,slopeScene} from './terrain.js?v=17'
 import {traffic} from './traffic.js?v=17'

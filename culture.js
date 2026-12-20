@@ -1,6 +1,6 @@
 // Public views only. The eight museum footprints use the atlas polygons.
 // Study how the skins hang clear of the public route rather than extruding each lot.
-import {survey,at,edge,contour,roundRect,mix,clamp,lerp,PI,TAU} from './envelope.js?v=192';
+import {survey,at,edge,contour,roundRect,mix,clamp,lerp,PI,TAU} from './envelope.js?v=193';
 const frost='#e7ebec',white='#f5f6f5',silver='#bdc7ca',steel='#869399',deep='#344751',smoke='#627783',ivory='#ebe6dc';
 export function museum(layer,T){
  const ctx=survey(113,layer,T),{body,light,glass,rail}=ctx,{slab,b,q,wall,pipe,beam,tri}=body;
@@ -74,17 +74,17 @@ export function museum(layer,T){
   b(frost,x,33.7,z,1.4,1.5,1.4,i*TAU/22)
  }
  const p=plan[6][0],r=plan[6][1],S=(t,h,u)=>[lerp(p[0],r[0],t)-.895*u,h,lerp(p[1],r[1],t)+.447*u];
- const land=[[.25,16.29],[.49,16.29],[.82,21.06],[.93,21.06]];
+ const land=[[.346,17.96],[.52,17.96],[.639,20.22],[.669,20.22],[.791,22.6],[.852,22.6]];
  edge(land,([t,y],[u,v],i)=>{
   for(let w of [.12,2.47]){
-   q('#789aa9',S(t,y,w),S(u,v,w),S(u,v+2.06,w),S(t,y+2.06,w));
-   for(let h of [0,2.12])beam(steel,S(t,y+h,w),S(u,v+h,w),.124,.17);
-   for(let k=0;k<5;k++){const z=lerp(t,u,k/5),f=lerp(y,v,k/5);beam(silver,S(z,f,w),S(z,f+2.1,w),.054)}
+   q('#435b67',S(t,y,w),S(u,v,w),S(u,v+2.06,w),S(t,y+2.06,w));
+   for(let h of [0,2.12])beam(silver,S(t,y+h,w),S(u,v+h,w),.16,.35);
+   for(let k=0;k<Math.ceil((u-t)*19);k++){const f0=k/Math.ceil((u-t)*19),z=lerp(t,u,f0),f=lerp(y,v,f0);beam(deep,S(z,f,w),S(z,f+2.1,w),.054)}
   }
   q('#384a50',S(t,y,.1),S(u,v,.1),S(u,v,2.4),S(t,y,2.4));
-  if(i===1)for(let k=0;k<30;k++)beam(steel,S(lerp(t,u,k/30),lerp(y,v,k/30),.1),S(lerp(t,u,k/30),lerp(y,v,k/30),2.4),.31,.16)
+  if(v>y)for(let k=0;k<15;k++)beam(steel,S(lerp(t,u,k/15),lerp(y,v,k/15),.1),S(lerp(t,u,k/15),lerp(y,v,k/15),2.4),.31,.16)
  },false);
- for(const [t,y] of [land[0],land[3]])beam(deep,S(t,y+.95,-.08),S(t,y+.95,2.4),.13,2);
+ for(const [t,y] of [land[0],land.at(-1)])beam(deep,S(t,y+.95,-.08),S(t,y+.95,2.4),.13,2);
  // Bridges under the screen. Their locations are only indicative.
  for(const [x,z,w,d,rot] of [[-26,1,11,16,.45],[3,8,14,10,.58],[-8,29,13,9,.5],[23,-12,14,15,.28]]){
   b('#b6c7cf',x,15,z,w,15,d,rot);
@@ -97,9 +97,34 @@ export function museum(layer,T){
 
 // Long enclosed hall and shorter park-side conference wing. The lattice
 // descends to the forecourt at the west end, lifting over the glazed gap.
+// Measured against the long eave in the architect's image and the city's
+// corner view. Stations are a photo fit, not construction elevations.
+const lipStations=[
+ [-188,35.88,39.45,10.23],[-169,35.31,39.78,8.58],[-145,36.42,39.6,7.74],
+ [-119,37.84,39.23,7.83],[-95,39.69,39.29,9.08],[-76,42.94,39.94,12.62],
+ [-60,44.95,40.14,12.42],[-44,46.10,40.4,9.91],[-25,44.72,39.33,23.24],
+ [3,41.74,37.71,32.42],[32,40.17,37.08,32.39],[58,40.41,37.94,31.28],
+ [98,41.89,40.30,31.51],[128,40.91,40.95,32.32],[164,37.95,40.11,30.69],[188,36.22,38.1,29.43]
+];
+function stationValue(x,j){
+ const k=Math.max(1,lipStations.findIndex(p=>p[0]>=Math.min(188,x)));
+ const u=lipStations[k-1],v=lipStations[k],r=lipStations[k-2]||u,s=lipStations[k+1]||v;
+ const len=v[0]-u[0],t=clamp((x-u[0])/len),a=(v[j]-r[j])*len/(v[0]-r[0]),d=(s[j]-u[j])*len/(s[0]-u[0]);
+ return lerp(u[j],v[j],t*t*(3-2*t))+t*(1-t)*(a*(1-t)-d*t)
+}
+export function exhibitionSection(x,z){
+ const v=clamp((z+66)/132),s=v*v*(3-2*v);
+ const y=lerp(stationValue(x,2),stationValue(x,1),s)+1.97*Math.sin(Math.PI*v)-4.47*clamp((-x-143)/45)*(1-s);
+ const skirt=lerp(lerp(30.99,8.84,clamp((-x-170)/18)),stationValue(x,3),s);
+ const west=clamp((-x-16)/68);
+ const nose=clamp((-x-80)/108)*s;
+ return {x:x+5.1*nose,z:z+8.3*nose,y,skirt,
+  u:lerp(x,-129,west*(.285+.19*(1-s)**5))+clamp((x-122)/66)*-8,
+  v:z*(.88-.255*west-.095*west*s)}
+}
 export function exhibition(layer,T){
  const ctx=survey(112,layer,T),{body,glass,rail,alloy,light}=ctx,{b,q,wall,beam,tri,pipe,slab}=body;
- const phase=x=>Math.exp(-(((x+134)/66)**2)),top=(x,z)=>39.26+2.32*Math.cos((x-4)*PI/168)+1.4*Math.cos(z*PI/71)+1.58*Math.sin(x*.021+z*.036);
+ const top=(x,z)=>exhibitionSection(x,z).y;
  b('#b4b6ae',0,.12,1,352,.25,124);
  for(let i=0;i<32;i++){
   const x=-183+i*11;
@@ -125,14 +150,14 @@ export function exhibition(layer,T){
  }
  for(let j=0;j<10;j++)b(j%2?frost:'#b2c2c6',170.3,j*2.8+2.6,-1,.78,.71,86);
  // Stepped ribbon rises along the short end, crossing the overlapping terraces.
- const side=roundRect(-115,-21,111,55,6);
+ const side=roundRect(-109,-19,97,51,6);
  glass.wall(smoke,side,.28,30.3);slab(frost,side,30.26);
  for(let h of [5,9.63,14.7,19.85,24.75,29.2]){
-  slab('#c4ccce',roundRect(-115,-21,116,58,7),h,.86,'#747b7e');
-  for(let i=0;i<4;i++)b(silver,-172.3,h+.41+i*.33,-20,.48,.108,49)
+  slab('#c4ccce',roundRect(-109,-19,101,52,7),h,.86,'#747b7e');
+  for(let i=0;i<4;i++)b(silver,-159.2,h+.41+i*.33,-20,.48,.108,49)
  }
- for(let j=0;j<25;j++)b(silver,-169.4,15,-46+j*2.04,.57,29,.16);
- const rise=[[ -158,3.8,-44],[-176,6,-30],[-176,14.3,8],[-160,16.35,14],[-69,21,14],[-31,26.4,34]];
+ for(let j=0;j<25;j++)b(silver,-156.4,15,-43+j*2.04,.57,29,.16);
+ const rise=[[ -148,3.8,-44],[-164,6,-30],[-164,14.3,8],[-154,16.35,14],[-69,21,14],[-31,26.4,34]];
  edge(rise,(p,r)=>{beam(frost,p,r,3.44,.82);beam(silver,p.map((x,j)=>j===1?x+1.1:x),r.map((x,j)=>j===1?x+1.1:x),3.4,.132)},false);
  const wing=roundRect(-123,27,70,47,16);
  glass.wall('#344e59',wing,.15,9.3);slab(silver,wing,9.3,.42);
@@ -161,7 +186,7 @@ export function exhibition(layer,T){
  for(let i=0;i<40;i++)b(frost,-81+i*.322,7.31-i*.174,69,.33,.26,7.83);
  // A spatial truss with a second, offset chord. Perforation densities are visual estimates.
  const roofTint=['#e8e8e5','#d1d5d3','#a6aaab','#959897','#dcded9'];
- const roof=(x,z)=>[x,top(x,z),z];
+ const roof=(x,z)=>{const p=exhibitionSection(x,z);return [p.x,p.y,p.z]};
  const N=70,M=24;
  for(let j=0;j<N;j++)for(let i=0;i<M;i++){
   const X=(u,v)=>roof(-188+(j+u)*376/N,-66+(i+v)*132/M);
@@ -174,29 +199,36 @@ export function exhibition(layer,T){
    beam(steel,a,d,.108);beam(frost,d,e,.139)
   }
  }
- const flare=(p,r,u,t,s=0)=>{
-  const [x,z]=mix(p,r,u),lip=Math.pow(t,.61),fall=phase(x)*(.695+.305*z/66);
-  const h=31.2-25.15*fall+1.16*Math.cos(x*.04);
-  const dx=(x<0?-138:145)-x,dz=z*.31-z;
-  return [x+dx*.6*lip,lerp(top(x,z),h,t),z+dz*(.23+.54*fall)*lip]
+ // The chords meet at common corner nodes on all four sides.
+ const flare=(p,r,u,t,offset=0)=>{
+  const [x,z]=mix(p,r,u),d=exhibitionSection(x,z),j=t*(1.71-.71*t);
+  return [lerp(d.x,d.u,j+offset),lerp(d.y,d.skirt,t)-offset*9,lerp(d.z,d.v,j+offset)]
  };
  const edges=[[-188,66],[188,66],[188,-66],[-188,-66]];
  edge(edges,(p,r,i)=>{
-  const n=i%2?25:70;
-  for(let j=0;j<n;j++){
-   const rows=i===0?10:i===3?9:4;
-   const point=(u,y)=>flare(p,r,clamp((j+u)/n),y/rows,i);
-   for(let l=0;l<rows;l++){
-    const o=l%2?.5:0,a=point(o,l),d=point(1+o,l),e=point(1-o,l+1),f=point(2-o,l+1);
-    for(const z of [[a,d],[a,e],[d,e]])beam(l%2?silver:frost,...z,.127,.146);
-    const back=mix(a,d,.5);back[2]-=1.7*p[1]/66;back[1]-=.78;
-    beam(steel,back,e,.103);
-    if(l%2===0&&(j*17+l)%3===0)tri('#8e9496',a,e,back);
-    if(l===0)beam(frost,a,d,.67,.67);
-    if(l===rows-1)beam(silver,e,f,.36,.37);
-    if((j*7+l*3)%5<2)tri(roofTint[(l+j)%5],a,d,e);
-    if((j+l*13)%9===0)tri(roofTint[(l+2*j)%5],a,point(-o,l+1),e);
-    if((j%7===0&&l%3===0))pipe('#b9bdbb',back,[back[0],back[1]-.24,back[2]],.76,9)
+  const n=i%2?M:N;
+  const rows=9;
+  for(let l=0;l<rows;l++){
+   const o=l%2?.5:0;
+   const knot=(u,level,back=0)=>flare(p,r,clamp(u/n),level/rows,back);
+   for(let j=-1;j<n;j++){
+    const a=knot(j+o,l),d=knot(j+1+o,l),e=knot(j+.5+o,l+1),f=knot(j+1.5+o,l+1);
+    const back=knot(j+.5+o,l+.24,.071);
+    const base=[a,d,e],side=[d,e,f];
+    for(const [v,w] of [[a,d],[a,e],[d,e]]){
+     if(Math.hypot(...v.map((t,k)=>t-w[k]))>.035)beam(l%2?silver:frost,v,w,.134,.17)
+    }
+    if(j<0&&o===0)continue;
+    beam(steel,back,e,.115);beam('#9ba5a9',back,d,.124);
+    if(l===0)beam(frost,a,d,.45,.54);
+    if(l===rows-1)beam(silver,e,f,.29,.36);
+    // Some triangular fields have metal insets. Keep open cells transparent.
+    for(const [v,w,u] of [base,side]){
+     const st=clamp((28-v[1])/26),inset=.08+st*.145;
+     if((j+2*l+(u===f?1:0))%4===0)continue;
+     const m=mix(mix(v,w,.5),u,1/3);
+     tri(roofTint[Math.abs(j+3*l)%5],mix(v,m,inset),mix(w,m,inset),mix(u,m,inset))
+    }
    }
   }
  });
@@ -211,6 +243,24 @@ export function exhibition(layer,T){
 
 // Tree Gate. Two opposed peaks, two folded end screens, an open corner
 // facing the bridge and independent ramps behind the outer screen.
+// The end of each return is faceted toward the drive. At each low corner
+// two panels share a full-height seam. Coordinates are photogrammetric estimates.
+export const stationPoles=[[53,31.1,56],[-53,26.2,56],[-53,31.1,-56],[53,26.2,-56]];
+export function stationFace(j){
+ const a=stationPoles[j],d=stationPoles[(j+1)%4];
+ const low=j%2?a:d,high=j%2?d:a;
+ const foot=mix(low,high,j%2?26/112:26/106);
+ foot[1]=14.73;
+ const side=j%2?0:2;
+ foot[side]+=Math.sign(foot[side]);
+ const returnPoint=[Math.sign(low[0])*54,14.73,Math.sign(low[2])*67.8];
+ return {high,low,foot,returnPoint}
+}
+// Equally spaced ribs parallel to the return seam. Cross bars follow
+// the base edge and end at the diagonal. Nine cells along the sill.
+export function infillPoint(left,ridge,right,u,v){
+ return left.map((a,k)=>a+(right[k]-a)*u+(ridge[k]-right[k])*v)
+}
 export function station(layer,T){
  const ctx=survey(119,layer,T),{body,glass,light}=ctx,{b,q,tri,slab,wall,beam,pipe}=body;
  const paving='#c4c2bc',alum='#e1e1dc',shade='#737572',dark='#303c43';
@@ -265,45 +315,60 @@ export function station(layer,T){
    for(let j=0;j<90;j++)beam(alum,R(j/90,.13,z),R(j/90,1.16,z),.071)
   }
  }
- const poles=[[53,32.7,56],[-53,25.7,56],[-53,32.7,-56],[53,25.7,-56]],centre=[0,25.48,0];
- const screen=(a,d,e,o=0)=>{
-  const P=(u,v)=>mix(mix(a,d,u),e,v);
-  tri(o?'#b0b0a9':'#c8cccb',a,d,e);
-  // Continuous standing seams and the diagonal diamonds of the short ends.
-  const steps=o?20:43;
-  for(let j=0;j<steps;j++){
-   const u=j/steps;
-   beam(frost,P(u,0),e,o?.118:.046);
-   if(o&&j%2===0)beam(silver,mix(a,e,u),mix(d,e,u),.117);
-   if(o)for(let k=0;k<12;k++){
-    const v=k/12;
-    if(j%3===1&&k%3===1)beam(steel,P(u,v),P(u+.039,v),.157)
-   }
+ const poles=stationPoles,centre=[0,32.02,0];
+ function frameScreen(left,ridge,right){
+  const P=(u,v)=>infillPoint(left,ridge,right,u,v);
+  tri('#878884',left,ridge,right);
+  const n=9;
+  for(let i=1;i<n;i++){
+   const t=i/n;
+   beam('#fdfaf1',P(t,0),P(t,t),.163,.142)
   }
-  for(let [p,r] of [[a,d],[d,e],[e,a]])beam(frost,p,r,.371,.36)
- };
+  for(let j=1;j<=4;j++){
+   const v=j/5;beam('#e9e5dd',P(v,v),P(1,v),.104,.094)
+  }
+  // Dense folded mesh behind the main structural grid.
+  for(let i=1;i<n*9;i++){
+   if(i%9===0)continue;
+   const t=i/(n*9);
+   beam('#bfc1bc',P(t,0),P(t,t),.043,.052)
+  }
+  for(const [u,v] of [[left,right],[ridge,left],[right,ridge]])beam(frost,u,v,.29,.33);
+ }
  edge(poles,(a,d,j)=>{
-  const P=(t,v,y=0)=>{const u=mix(mix(a,d,t),centre,v);u[1]+=y;return u};
-  // Individual straight module rows stop at the valley.
-  tri(shade,a,d,centre);
+  const P=(u,v,h=0)=>{const p=mix(mix(a,d,u),centre,v);p[1]+=h;return p};
+  tri('#bac0c0',a,d,centre);
+  // Linked horizontal rows of collectors end cleanly at the hip.
   for(let k=0;k<28;k++)for(let l=0;l<11;l++){
    const u=k/28,v=l/11;
-   q((k+l)%3?'#75839a':'#68798d',P(u,v,.114),P(u+.033,v,.114),P(u+.033,v+.082,.114),P(u,v+.082,.114))
+   q((k+l)%3?'#76869f':'#68798d',P(u,v,.114),P(u+.033,v,.114),P(u+.033,v+.082,.114),P(u,v+.082,.114))
   }
   beam(white,a,centre,.23,.23);
-  const low=j%2?a:d,high=j%2?d:a;
-  const inner=mix(high,low,.603);inner[1]=16.99;
-  screen(high,low,inner);
-  const tip=low.map((x,i)=>i===1?16.7:x*1.086);
-  screen(inner,low,tip,1);
-  const third=mix(inner,high,.44);third[1]=18.18;
-  screen(tip,third,inner,1);
-  beam(white,third,tip,.38,.52);
-  for(let k=0;k<=6;k++){
-   const x=mix(high,low,k*.098);
-   const bottom=mix(high,inner,k*.098/.603);
-   pipe(silver,[x[0]*.945,12.97,x[2]*.945],[x[0]*.945,bottom[1],x[2]*.945],.239,8)
+  const {high,low,foot,returnPoint}=stationFace(j);
+  frameScreen(foot,low,returnPoint);
+  tri('#bfc6d1',high,low,foot);
+  for(let k=0;k<=46;k++){
+   const u=k/46;
+   beam('#c9cdd2',mix(high,foot,u),mix(high,low,u),.057,.057);
   }
+  beam('#897b6e',high,low,.39,.37);
+  beam('#948b85',low,returnPoint,.41,.31);
+  beam(frost,foot,high,.21,.18);
+  for(let k=0;k<=7;k++){
+   const u=k*.089;
+   const x=mix(high,low,u),top=mix(high,foot,u/.77);
+   pipe(silver,[x[0]*.943,12.97,x[2]*.943],[x[0]*.943,Math.max(19,top[1]),x[2]*.943],.242,8)
+  }
+  // Recessed sill, bus exit header and individual screen fins.
+  const u=mix(foot,returnPoint,.01),v=mix(foot,returnPoint,.95);
+  const drop=(p,h,o)=>[p[0]*o,h,p[2]*o];
+  q('#aba69f',drop(u,9.08,.973),drop(v,9.08,.973),drop(v,14.6,.973),drop(u,14.6,.973));
+  beam('#e2dfda',u,v,.59,.53);
+  for(let k=0;k<=35;k++){
+   const p=mix(u,v,k/35);
+   beam('#675a54',drop(p,9.01,1.01),drop(p,14.18,1.01),.385)
+  }
+  beam(white,drop(u,8.54,1.01),drop(v,8.54,1.01),1.13,.81)
  });
  for(let s of [-1,1]){
   // Open tier under the ridge, projecting garden on the return.
@@ -317,24 +382,28 @@ export function station(layer,T){
     b('#e0e1da',w,16.17,d,.67,5.75,.73);
     b('#667449',w,19.69,d,k?1.7:5.61,.95,k?5.61:1.7);
     b(j%2?'#9fad5d':'#cc7564',w,20.23,d,k?1.4:5.43,.36,k?5.43:1.4);
-    if(j%2===1)pipe(white,[w,19.41,d],[w,31.21-(51-x)*.22,d],.22,6)
+    if(j%2===1)pipe(white,[w,19.41,d],[w,30.95-(51-x)*.22,d],.22,6)
    }
   }
   b(shade,35*s,19.71,55.46*s,36.34,.64,.59);
   b(white,36*s,20.26,55.64*s,35,.11,.15);
-  b(frost,-34*s,12.71,s*51,43,.71,14.6);
+  b(frost,-34*s,12.71,s*49.2,36.2,.71,8.9);
   for(let k=0;k<31;k++){
-   const x=s*(-54+1.31*k);
-   b(k%3?'#5d7e48':'#89a857',x,13.59,s*57.42,1.42,.91+.21*Math.sin(k*2.13),1.61);
-   b(k%4?'#829646':'#c67768',x,14.17,s*57.46,1.07,.29,.76)
+   const x=s*(-50+1.03*k);
+   b(k%3?'#5d7e48':'#89a857',x,13.59,s*53.2,1.42,.91+.21*Math.sin(k*2.13),1.61);
+   b(k%4?'#829646':'#c67768',x,14.17,s*53.1,1.07,.29,.76)
   }
   for(let k=0;k<=37;k++)b('#7e7e76',s*(17+k*.85),9.33,42.81*s,.19,3.66,.38,.45)
  }
  for(let k=0;k<2;k++){
-  const x=32+k*9;
+  const x=-34+k*9;
   b(frost,x,1.97,57,2.54,3.11,11.4);b(dark,x,2.62,57,2.57,1.46,11.47);b('#298a89',x,1.26,57,2.58,.58,11.47);
   for(let s of [-1,1])for(let z of [53,60.75])pipe(dark,[x+s*1.32,.78,z],[x+s*1.18,.78,z],.53,12)
  }
+ // Outline of a coach at the exit for scale. Waiting areas remain schematic.
+ b('#edeae2',52,1.98,-43,11.83,3.04,2.61);b('#22363a',52,2.54,-43,11.9,1.34,2.66);
+ b('#277769',52,1.37,-43,11.91,.39,2.67);
+ for(let a of [-1,1])for(let u of [48.7,55.12])pipe('#242424',[u,.81,-43+1.19*a],[u,.81,-43+1.39*a],.504,11);
  for(let i=-6;i<=6;i++){
   b(frost,54,.56,i*8,.36,1.24,.36)
  }
@@ -415,18 +484,28 @@ export function cinema(layer,T){
  b('#748c4d',0,7.98,-6,79,.16,48);
  b(cream,47,17.36,.13,49,22.63,33.74);
  b(cream,42.4,17.36,-30.6,39.8,22.63,28.8);
- b(cream,66.7,25.66,-27.9,9.63,5.97,26.23);
+ b(cream,66.7,25.66,-17.9,9.63,5.97,26.23);
  b(cream,66.7,4.35,2.25,9.58,8.6,29.47);
  b(cream,61.09,3.52,-20.08,6.2,6.71,41);
- for(let j=0;j<4;j++){
-   const y=6.02+j*4.07;
-   b(cream,69.27,y,-21.36,11.36,.69,10.16);
-   glass.b(smoke,71.24,y+1.13,-21.36,6.6,1.457,10.05);
-   b(dark,74.62,y+1.92,-21.36,.132,.124,10.11);
-   for(let k=0;k<9;k++)b(steel,74.52,y+.88,-26.33+1.24*k,.082,1.77,.072)
+ for(let j=0;j<3;j++){
+   const y=6.02+j*3.81;
+   b(cream,69.27,y,2.64,11.36,.69,10.16);
+   glass.b(smoke,71.24,y+1.13,2.64,6.6,1.457,10.05);
+   b(dark,74.62,y+1.92,2.64,.132,.124,10.11);
+   for(let k=0;k<9;k++)b(steel,74.52,y+.88,-2.33+1.24*k,.082,1.77,.072)
  }
  b(cream,44,4.6,-4,39,8.98,45);
  b(cream,68.6,19.43,-23.1,8.21,18.16,24.1);
+ b(cream,75.26,13.49,-6.18,8.1,15.29,6.24);
+ b(white,75.26,21.21,-6.18,8.17,.25,6.31);
+ b(cream,73.65,21.26,2.25,4.46,.62,10.84);
+ b(cream,71.71,18.02,2.58,.4,6.1,10.29);
+ b(cream,72.05,19.07,2.87,1.22,4.4,10.28);
+ b(cream,73.65,18.23,-.9,4.46,5.48,5.02);
+ b(cream,75.78,18.23,3.64,.28,5.48,4.74);
+ b(cream,76.01,13.47,-2.65,9.5,15.66,1.36);
+ b(cream,76.01,21.33,-5.1,9.5,.16,6.26);
+ b(cream,71.89,4.01,3.35,.76,3.8,10.29);
  for(let k=0;k<3;k++){glass.b(smoke,68.83,12.25+k*4.36,-17.88,.14,3.04,16.91);b(white,69,10.63+k*4.36,-17.88,.97,.77,17.4)}
  b(cream,72.17,18.23,-34.3,4.45,19.16,8.17);
  b(cream,70.41,27.82,-26.09,7.49,.89,30.13);
@@ -442,15 +521,41 @@ export function cinema(layer,T){
  }
  for(let i=0;i<38;i++){
   const x=78-i*.697,y=.51+i*.197;
+  const joint=i%12===0;
+  if(joint)b('#bcb5a9',x,y+.081,28,.69,.12,19.11);
   b(seat,x,y,28,.71,.21,19);
   for(let z of [17.95,23.45,31.65,38.05])b(ivory,x,y+.073,z,.71,.29,1.45)
  }
- for(let z of [18.62,22.4,30.61,38.85]){
+ for(let z of [18.62,22.4,28.37,33.7,38.85]){
   beam(steel,[77,1.43,z],[51.09,8.78,z],.086);
   for(let j=0;j<12;j++)b(steel,77-j*2.19,1+j*.624,z,.073,1.06,.073)
  }
  for(let j=0;j<6;j++)b(j%2?'#537040':'#768e46',24.16,8.72+j*2.45,14,2.54,2.49,13.5);
  b(cream,40,13.21,20,37,.65,6.64);
+ // Return across the stepped side of the auditorium. Above the entrance
+ // the high planting bed wraps the cylinder, set back from the white canopy.
+ pipe(cream,[36,8,37],[36,25,37],3.46,30);
+ for(let k=0;k<14;k++){
+  const z=24+k*1.02,top=23.6-.44*k;
+  b('#334127',49.8,(top+13.1)/2,z,3,top-13.1,1.38);
+  for(let l=0;l<5;l++)b(['#667b32','#6b8037','#374624','#4a602b','#556832'][(k+2*l)%5],51.32,13.3+(top-13.3)*(l+.5)/5,z,.24,(top-13.3)/5,1.36)
+ }
+ b('#3a4225',51.5,16.1,30.5,.26,.23,13.8);
+ b(cream,52.08,10.1,37.87,.53,5.91,.44);
+ b(cream,65.1,4.41,39.84,1.03,.84,.88);
+ // A sloped frame from the front plaza to the roof garden.
+ beam(cream,[78.4,.53,39.82],[32,17.33,44.7],.91,1.12);
+ q(cream,[78,.18,39.9],[61,.18,41.72],[61,6.61,41.72],[78,.53,39.9]);
+ for(let j=0;j<23;j++)b(j%3?'#6a803e':'#627436',77.5-1.97*j,1.29+.721*j,39.33+.206*j,2.01,.79,.87);
+ b(cream,32,8.65,44.72,1.05,17.31,.92);
+ b(cream,43,8.41,37.1,17.8,.67,12.76);
+ b(cream,48,4.63,38.17,.73,8.9,.91);
+ for(let i=0;i<14;i++){
+  const x=28+1.68*i,top=24.7-i*.49;
+  b(i%2?'#476034':'#65813e',x,(top+8)/2,28,1.72,top-8,8.1);
+  b('#3e5030',x,13.4,32.13,1.72,.21,.23);
+  for(let j=0;j<5;j++)b((j+i)%2?'#667a32':'#58702c',x,13.8+(top-14)*(.1+j*.2),32.25,1.7,(top-14)*.2,.38)
+ }
  for(let i=0;i<22;i++){
    let t=i/21;
    b(i%2?'#72913e':'#548035',55+21*t,7.98-6.43*t,38.7,1.11,1.15,1.97);
@@ -458,7 +563,7 @@ export function cinema(layer,T){
    b(i%2?'#436c37':'#7c963c',26,8.1+14*t,22.2,3.65,1.19,6.7)
  }
  for(let z of [20.37,22.22,24.12,25.93,27.71,29.65,31.58,33.55,35.51,37.39])b(white,52.04,10.24,z,.29,4.57,.15);
- glass.b(smoke,51.8,10.24,28,.17,4.61,19.85);b(cream,53.17,12.92,28,4.54,.57,20.57);b(cream,58.38,10.57,20.11,.72,5.82,6.55);beam(cream,[53,7.95,40],[78,.47,40],1.15,1.46);
+ glass.b(smoke,51.8,10.24,28,.17,4.61,19.85);b(cream,53.17,12.92,28,4.54,.57,20.57);b(cream,52.27,10.17,24.05,.25,4.98,12.33);for(let j=0;j<4;j++)b(deep,52.29,10.12,30.42+j*.82,.16,4.1,.085);b(deep,52.28,11.15,31.74,.11,.11,3.21);b(cream,52.27,10.17,36.01,.25,4.98,4.4);b(white,55.48,12.94,28,.21,.64,20.64);for(let j=0;j<9;j++)pipe(dark,[54.56,12.6,19+j*2.26],[54.56,12.67,19+j*2.26],.1);b(cream,58.38,10.57,20.11,.72,5.82,6.55);beam(cream,[53,7.95,40],[78,.47,40],1.15,1.46);
  glass.b(smoke,30.2,10.32,18.08,14.3,5.46,.24);
  for(let j=0;j<9;j++)b(frost,23.49+j*1.71,10.62,18.29,.16,5.41,.16);
  for(let i=-7;i<20;i++){

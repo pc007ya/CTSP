@@ -1,7 +1,7 @@
 // Huang Ming-Wei, Taiwan Architect Institute bulletin 63, pp.55–57;
 // west elevation, curtain-wall development, ground plan and architect's sections.
 // Values in metres are scaled estimates. A short return joins the long west front.
-import {PI,TAU,clamp,mix,lerp,contour,edge,at,survey} from './envelope.js?v=192';
+import {PI,TAU,clamp,mix,lerp,contour,edge,at,survey} from './envelope.js?v=193';
 const front=10.48,corner=-8.12,rad=6.72;
 export const henanOutline=()=>contour().line(corner,front).line(12.37,front,22)
  .arc(12.37,7.98,2.5,PI/2,0,5).line(14.87,-1.2,10)
@@ -24,6 +24,10 @@ export function rampNodes(){
  for(const p0 of p){p0[2]*=-1;p0[3]*=-1;p0[5]=.67+3.98*clamp((p0[4]-1)/(s-10))}
  return p
 }
+// The jamb return, running rail and paired door leaves are estimated from
+// the west entrance detail. Keep the two simulations on one threshold plane.
+export const entrance={axis:-5.88,wall:8.56,plane:7.68,leaf:1.145,post:1.914,
+ landing:9.53,extension:.81,top:1.58,handRadius:.018,postRadius:.016};
 export function henan(layer,T){
  const ctx=survey(122,layer,T),{body,alloy,glass,rail,light:lit}=ctx;
  const {q,b,pipe,beam,slab}=body;
@@ -76,11 +80,11 @@ export function henan(layer,T){
     pol(alloy,'#c7cfd0',h,k,h,k,top,top-.18);
     pol(body,'#67787f',h,k,26.91,26.91,top-.18,top-.18);bars(4,back,backR,y,u,-.12)
    }
-   if(W&&j===4&&i<16){
-    pol(body,dark,back-.63,backR-.63,y,u,.025);
-    bars(7,back-.59,backR-.59,y,u,.051)
+   if(W&&j===4&&i>=3&&i<19){
+    pol(body,dark,back-.24,backR-.24,y+.89,u+.89,.025);
+    bars(7,back-.21,backR-.21,y+.87,u+.87,.051)
    }
-   if(W&&j===3&&i>=4&&i<=19){
+   if(W&&j===3&&i>=8&&i<=21){
     pol(body,dark,back,backR,y+.36,u+.36,.023);
     bars(4,back,backR,y+.36,u+.36,.035)
    }
@@ -105,8 +109,8 @@ export function henan(layer,T){
   f(alloy,silver,-.5,.36,1.15,1.15);f(alloy,'#a4afb2',.36,.36,1.15,1.05);
   f(rail,'#98b3ba',.36,1.36,1.08,1.08);
   if(p[1]>8&&p[0]>-5.97){f(body,'#70808b',.42,.45,1.115,1.115);f(body,'#9aa3a5',1.33,1.39,1.115,1.115)}
-  for(let a of [.4,1.34])beam('#cececa',at(p,y+a,1.09),at(r,h+a,1.09),.078);
-  beam(lintel,at(p,y+.32,1.1),at(p,y+1.37,1.1),.056);
+  for(let a of [.4,1.34])pipe('#9ca5a6',at(p,y+a,1.09),at(r,h+a,1.09),.02,7);
+  beam(lintel,at(p,y+.32,1.1),at(p,y+1.37,1.1),.027);
   beam('#79878d',at(p,y-.5,1.151),at(p,y+.36,1.151),.017);
   if(i%6===0&&y>1&&p[0]>-1.6)pipe(metal,at(p,0,.6),at(p,y-.48,.6),.13,10)
  },false);
@@ -121,44 +125,79 @@ export function henan(layer,T){
   beam('#899399',at(p,3.08,.008),at(p,5.08,.008),.019)
  },false);
  // Recess at the main door; the ribbon above continues past it.
- const wall=contour().line(-12.92,3.76).arc(corner,3.76,4.8,PI,PI/2,11).line(-7.82,8.56)
-  .line(-7.82,7.34).line(-3.93,7.34,3).line(-3.93,8.56).line(11.46,8.56,12)
+ const {axis,plane,leaf,post,landing,extension,top,handRadius,postRadius}=entrance;
+ const wall=contour().line(-12.92,3.76).arc(corner,3.76,4.8,PI,PI/2,11).line(-7.36,8.56)
+  .line(-7.36,plane).line(-3.23,plane,3).line(-3.23,8.56).line(11.46,8.56,12)
   .arc(11.46,7.52,1.04,PI/2,0,3).line(12.5,-1.3,6)
   .line(9.4,-5.22,4).line(2,-8.77,7).line(-9.9,-8.77,9).line(-12.92,3.76,11).path(false);
  slab('#616e73',wall,4.29,.35);
  edge(wall,(p,r,i)=>{
-  const entry=p[1]===7.34&&r[1]===7.34;
+  const entry=Math.abs(p[1]-plane)<1e-5&&Math.abs(r[1]-plane)<1e-5;
+  if(entry)return;
+  if(i===13)beam(dark,at(p,.58),at(p,3.08),.041);
   const f=(m,c,y,h,d=0)=>m.q(c,at(p,y,d),at(r,y,d),at(r,h,d),at(p,h,d));
   f(body,i>33?'#a5abab':'#758188',0,.59);
   if(i>33){f(body,silver,.55,4.1);return}
-  if(!entry||i!==14)f(glass,entry?'#394649':'#718085',.59,3.98);
-  else f(glass,'#203a46',.58,3.98,-.45);
-  for(let h of [.64,1.87,2.52,3.87])if(!entry||h>2.5)f(body,light,h,h+.047,.027);
-  beam(entry?metal:dark,at(p,.58,.024),at(p,3.98,.024),entry?.078:.038)
+  f(glass,'#718085',.59,3.98);
+  for(let h of [.64,1.87,2.52,3.87])f(body,light,h,h+.047,.027);
+  beam(dark,at(p,.58,.024),at(p,3.98,.024),.035)
  },false);
- for(let x of [-6.5,-5.26]){
-  rail.q('#819dab',[x-.57,.63,7.52],[x+.57,.63,7.52],[x+.57,2.95,7.52],[x-.57,2.95,7.52]);
-  beam('#b5bbba',[x-.56,.64,7.52],[x+.56,.64,7.52],.08)
- }
- for(let x of [-7.62,-6.47,-5.32,-4.17]){
-  beam(silver,[x,.61,7.44],[x,3.16,7.44],.081);
-  beam(silver,[x,2.93,7.44],[x+1.15,2.93,7.44],.079)
- }
- for(let j=0;j<4;j++)b('#adaba4',-5.88,.126+j*.137,11.52-j*.47,4.3,.19,.55);
- b('#68737b',-5.49,3.082,8.945,4.9,.145,2.84);alloy.b('#b8c2c6',-4.61,3.58,10.364,3.09,1.095,.118);
- alloy.b('#adb9bd',-6.122,3.59,10.3,.08,1.12,.37);
- for(let i=0;i<4;i++)b('#8a999f',-6.11+i,3.64,10.432,.015,1.21,.016);
- for(let x of [-7.36,-6.21,-5.1,-4.21])pipe(dark,[x,2.98,9.9],[x,3.04,9.9],.094,14);
- for(let x of [-6.51,-5.23]){
-  b(metal,x,1.82,7.53,.092,2.4,.17);b('#d7dad9',x,1.68,7.69,.058,.71,.057)
- }
- b('#b5b6b1',-5.88,.56,8.92,4.3,.14,2.58);
+ // Two separate framed glass leaves with fixed sidelights and a transom.
+ // The walk version parks the leaves to either side of the clear opening.
+ b('#283133',axis,2.11,plane-1.31,4.16,3.04,.11);
+ b('#504f45',axis,1.26,plane-1.21,4.1,1.23,.14);
+ b('#817562',axis,2.49,plane-1.2,3.6,.07,.15);
+ const jamb='#969491',trim='#6e7474';
  for(let s of [-1,1]){
-  const x=-5.88+s*1.92;
-  rail.q('#99b2bb',[x,.56,8],[x,.56,10.26],[x,1.54,10.26],[x,1.54,8]);
-  for(let z of [8.04,9.21,10.27,11.5])pipe(metal,[x,.16,z],[x,1.59-Math.max(0,z-10.25)*.31,z],.035,8);
-  beam(silver,[x,1.59,8],[x,1.59,10.26],.063);
-  beam(silver,[x,1.59,10.26],[x,1.2,11.54],.063)
+  const X=axis+leaf*s,side=axis+s*post;
+  for(const [a,d] of [[axis,X],[X,side]]){
+   const z=plane+(a===axis?.022:-.062);
+   rail.q('#9baaaa',[a,.635,z],[d,.635,z],[d,2.88,z],[a,2.88,z]);
+   for(const [h,w] of [[.66,.078],[2.851,.073]])b(jamb,(a+d)/2,h,z,Math.abs(d-a),w,.061);
+   b(trim,(a+d)/2,2.792,z,Math.abs(d-a),.014,.066)
+  }
+  for(let [x,w] of [[axis+.029*s,.047],[X,.059],[side,.054]]){
+   b(jamb,x,1.754,plane+.031,w,2.253,.077);
+   b('#676b6c',x-w*.53,1.74,plane+.073,.008,2.22,.014);
+  }
+  const px=axis+.142*s;
+  pipe(trim,[px,1.19,plane+.147],[px,1.941,plane+.147],.013,8);
+  for(let h of [1.22,1.91])pipe(trim,[px,h,plane+.045],[px,h,plane+.148],.012,7)
+ }
+ b(trim,axis,2.93,plane,3.91,.097,.178);
+ b('#495352',axis+.31,3.46,plane,4.47,.93,.085);
+ rail.q('#819ca1',[-3.966,.59,plane],[-3.23,.59,plane],[-3.23,3.002,plane],[-3.966,3.002,plane]);
+ b('#535b59',-3.57,1.19,plane-.63,.76,1.22,.075);
+ b('#c2bfad',axis,.613,plane+.04,3.87,.039,.127);
+ for(let j=0;j<4;j++)b('#aca69c',axis,.114+j*.132,landing+extension*(.875-j*.25),4.08,.19,extension*.25+.016);
+ b('#b1a997',axis,.065,landing+extension+.051,4.1,.105,.32);
+ b('#979692',axis,.546,(plane+landing)*.5,4.08,.144,landing-plane+.036);
+ b('#53585a',-5.27,3.091,8.94,6.45,.11,2.98);
+ alloy.q(silver,[-6.11,3.89,10.431],[-3.03,3.89,10.431],[-3.03,3.93,10.431],[-6.11,4.10,10.431]);
+ // Clear shadow joint where the narrow band turns back from the ramp.
+ alloy.b('#c4c6c0',-4.57,3.49,10.388,3.08,.87,.10);
+ alloy.b('#aaaead',-6.121,3.49,10.32,.045,.87,.23);
+ for(let i=0;i<4;i++)b('#748083',-6.114+i*1.02,3.49,10.445,.011,.876,.011);
+ alloy.b('#b6b7ad',-2.09,3.45,9.949,2.1,.75,.127);
+ b('#555953',-2.09,3.20,10.016,2.11,.019,.014);
+ alloy.q('#b3b2aa',[-3.03,3.1,10.442],[-3.03,3.1,9.994],[-3.03,3.78,9.994],[-3.03,3.78,10.442]);
+ alloy.q('#c1c2bc',[-3.03,3.78,10.018],[-1.04,3.78,10.018],[-1.04,3.80,10.018],[-3.03,3.79,10.018]);
+ for(let x of [-6.93,-5.70,-4.51,-3.32])b('#343635',x,3.029,8.935,.013,.013,2.951);
+ for(let x of [-5.80,-4.65]){
+  pipe('#202322',[x,3.008,9.16],[x,3.033,9.16],.143,18);
+  pipe('#11171c',[x,3.004,9.16],[x,3.011,9.16],.116,18)
+ }
+ for(let s of [-1,1]){
+  const x=axis+s*post;
+  const path=[[plane+.04,top],[8.71,top],[landing,top],[landing+extension,1.206]];
+  for(let j=0;j<path.length;j++){
+   const [z,h]=path[j],ground=j===3?.014:.619;
+   for(let dx of [-.024,.024])pipe(trim,[x+dx,ground,z],[x+dx,h,z],postRadius,7);
+   pipe('#7b7b70',[x,ground,z],[x,ground+.061,z],.053,10);
+   if(!j)continue;
+   const [u,y]=path[j-1];
+   for(let d of [0,.423])pipe('#8c8984',[x,y-d,u],[x,h-d,z],d?.012:handRadius,9)
+  }
  }
  for(let i=0;i<7;i++){
   const a=PI/2+i*.225;

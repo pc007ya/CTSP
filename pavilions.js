@@ -1,4 +1,4 @@
-import {survey,at,roundRect,contour,PI,TAU,lerp,mix,edge,clamp} from './envelope.js?v=192';
+import {survey,at,roundRect,contour,PI,TAU,lerp,mix,edge,clamp} from './envelope.js?v=193';
 const white='#f4f4ee',light='#e6e8e7',silver='#b3babe',cream='#f2e6d6',timber='#743b25',rust='#8e4c31',deep='#323a40',frame='#583729';
 function lettering(label,w,x,y,z,h){
  for(let i=0;i<16;i++){
@@ -10,7 +10,7 @@ export function taste(layer,T){
  const ctx=survey(125,layer,T),{body,glass,zh,rail}=ctx,{b,q,pipe,beam}=body;
  // The white stair in the distance belongs to a separate museum volume.
  // The pavilion sits astride the brow of a mound. One end runs down to a lower landing.
- const hill=(x,z)=>.08+clamp((x+7.7)/10.4)*clamp((19-Math.abs(x))/5)*clamp((18-Math.abs(z))/5)*2.95*Math.exp(-((x-3)**2/234+z*z/121));
+ const hill=(x,z)=>.08+clamp((x+6.5)/9.1)*clamp((Math.min(19,14.82+.0517*z)-x)/3.7)*clamp((19+x)/5)*clamp((18-Math.abs(z))/5)*2.8*Math.exp(-((x-6)**2/558+z*z/389));
  for(let j=-19;j<19;j++)for(let k=-18;k<18;k++){
   const P=(x,z)=>[x,hill(x,z),z];
   q('#87a056',P(j,k),P(j+1,k),P(j+1,k+1),P(j,k+1))
@@ -40,6 +40,15 @@ export function taste(layer,T){
    b(frame,0,y,s*5.24,20.38,.138,.155);b(frame,s*10.12,y,0,.157,.142,10.41)
   }
  }
+ // White piers, perimeter curb and landing under the timber screen.
+ for(const x of [-10,-6.75,1.8,6.05,9.97]){
+  b(white,x,1.55,5.07,.18,2.92,.22);
+  b(white,x,1.55,-5.07,.18,2.92,.22)
+ }
+ b(white,5.92,2.89,5.28,8.52,.25,.34);
+ b(white,10.06,2.89,0,.27,.25,10.88);
+ b(frame,-8.52,3.08,5.27,3.42,.16,.17);
+ for(let i=0;i<15;i++)b('#996246',-10.16+.236*i,.32,1.3,.224,.04,7.9);
  b('#bdb3a1',-8.5,.19,0,3.69,.22,11.41);
  for(let k=0;k<17;k++)b('#9e7c66',-6.6+k*.39,.3+k*.161,4.16,.41,.19,1.67);
  b(frame,-5.21,4.89,-1.12,.17,3.65,7.46);
@@ -65,7 +74,7 @@ export function taste(layer,T){
  for(let i=0;i<84;i++){
   const S=(j,d)=>{const a=j*TAU/84,x=1+(12.5+d)*Math.cos(a),z=20.15+(11.15+d)*Math.sin(a);return [x,hill(x,z)+.14,z]};
   q('#d6cebd',S(i,0),S(i,1.84),S(i+1,1.84),S(i+1,0));
-  if(i%9===0){
+  if(i%9===0&&Math.sin(i*TAU/84)>-.72){
    const [x,y,z]=S(i,2.66);pipe(white,[x,y,z],[x,y+3.46,z],.068);
    b(silver,x,y+3.53,z,.43,.14,.17)
   }
@@ -91,11 +100,14 @@ export function service(layer,T){
  b(white,14.34,8.14,24.52,3.33,.55,.78);b(white,12.97,4.98,26.79,11.82,.23,8.35);
  for(let s of [-1,1])pipe(silver,[13+s*5.31,.21,30.18],[13+s*5.31,4.97,30.18],.105,9);
  for(let i=0;i<4;i++)b('#cdd1ce',-3,.25,27.47+i*2.34,41,.19,2.318);
- b('#677374',-5.06,9.03,26.72,14.06,.94,.12);
- b('#b8c1c6',-4.41,7.36,26.73,12.57,.87,.116);
- b('#41aa8b',-11.6,7.23,26.76,1.38,.41,.19);
- b('#4096b1',-11.6,7.65,26.76,1.38,.39,.19);
- lettering(zh,13.93,-5.04,9.03,26.82,1.24);lettering(en,10.62,-4.15,7.42,26.83,1.12);
+ b('#909da2',-5.06,9.03,26.72,14.06,.94,.12);
+ b('#84939c',-5.06,7.86,26.73,13.94,.54,.116);
+ b('#9da8ac',-5.06,6.22,26.72,13.98,.95,.128);
+ b(white,9.17,7.37,24.28,3.44,.4,1.4);
+ b('#576469',9.17,7.03,24.21,3.26,.16,.69);
+ b('#41aa8b',-11.41,5.96,26.76,1.38,.41,.19);
+ b('#4096b1',-11.41,6.39,26.76,1.38,.39,.19);
+ lettering(zh,13.93,-5.04,9.03,26.82,1.24);lettering(en,13.92,-5.04,7.86,26.83,.59);
  ctx.finish()
 }
 
@@ -162,7 +174,7 @@ export function harp(layer,T){
  const off='#dfdfda',edge='#faf9f4',sky='#e4e9ed',foot='#c2c2c0',shield='#465765';
  function zAt(y){
   const t=(y-1.1)/72;
-  return 17.05-.87*t-6.1*t*t-10.08*Math.pow(t,9.7)
+  return 17.05-.7*t-4.15*t*t-12.2*Math.pow(t,6.3)
  }
  function xAt(y){return 4.71-.0434*Math.max(0,y-7)}
  for(const side of [-1,1]){
@@ -182,7 +194,7 @@ export function harp(layer,T){
     const reach=sign*(29.7+i*9.64);
     for(let n of [-1,1]){
      const a=[x,y+.47*n,z],d=[reach+n*sign*1.31,11.52,side*14.19];
-     pipe(sky,a,d,.076,5);
+     pipe(sky,a,d,.068,6);
      const section=f=>a.map((k,i)=>k+(d[i]-k)*f);
      pipe('#cdd2d2',a,section(2.14/Math.abs(x-reach)),.271,8,.172);
      pipe('#969fa0',d,section(1-2.48/Math.abs(x-reach)),.159,7);
@@ -201,6 +213,13 @@ export function harp(layer,T){
   for(let j=0;j<23;j++){
    const y=52.18+j*.823;
    b(off,0,y,side*zAt(y),xAt(y)*2,.838,3.43)
+  }
+  // Parapet toe, rail and spaced deck posts below the stays.
+  for(let j=-56;j<56;j++){
+   const x=j*2.71,z=side*12.63;
+   b('#b6b8b6',x,10.86,z,2.72,.64,.47);
+   b('#737e86',x,11.52,z,.095,1.24,.114);
+   for(let h of [11.27,11.72,12.09])b('#aab3b6',x,h,z,2.72,.071,.083)
   }
   // A vertical edge screen runs along the outside of the deck.
   for(let j=-56;j<56;j++){

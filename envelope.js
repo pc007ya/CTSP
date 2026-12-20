@@ -6,7 +6,7 @@ export const frames={
  115:[4315.5,51.1,.807],116:[3860,-116,.06],122:[5370,2268,1.09],
  123:[4848,787,-1.391],124:[5124,833,-1.929],
  112:[4431,483,-.677],113:[4731,500,0],119:[4442,65,-.759],
- 114:[5405,1593,1.5707963],120:[5319,1882,.119],125:[4633,546,0],126:[4654,867,0],127:[4734,1063,.59],128:[4348,220,.15],129:[4653,591,0],139:[5281,1875,1.39]
+ 114:[5405,1593,1.5707963],120:[5319,1882,.119],125:[4633,546,0],126:[4654,867,0],127:[4716,1043,.59],128:[4348,220,.15],129:[4653,591,0],139:[5281,1875,1.39]
 };
 export function locateFrame(id,frame=frames[id]){
  const [x,z,a]=frame,c=Math.cos(a),s=Math.sin(a);
@@ -137,7 +137,8 @@ export function surface(T,layer,geo,material){
  const cn=k===5;
  const c=document.createElement('canvas');c.width=1024;c.height=128;
  const ctx=c.getContext('2d');ctx.fillStyle='#fffcee';ctx.strokeStyle='#19212b';ctx.lineWidth=14;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=cn?'900 108px sans-serif':'italic 900 118px sans-serif';
- const title=layer===12015?'臺中中央公園遊客中心':layer===12016?'Central Park':layer===12515?'Funkyland':cn?'捷安特 台中旗艦店':'B I C Y C L E S';
+ const title=layer===12015?'臺中中央公園遊客中心':layer===12016?'Taichung Central Park Visitor Center':layer===12515?'Funkyland':cn?'捷安特 台中旗艦店':'B I C Y C L E S';
+ if(layer===12016){ctx.font='bold 116px sans-serif';ctx.lineWidth=6}
  ctx.strokeText(title,512,65,1005);ctx.fillText(title,512,65,1005);
  const u=new Float32Array(geo.attributes.position.count*2);
  for(let j=0;j<16;j++)u.set([j/16,0,(j+1)/16,0,(j+1)/16,1,j/16,1],j*8);

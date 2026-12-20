@@ -1,9 +1,9 @@
-import {taste,service,banks,harp} from './pavilions.js?v=192';
-import {museum,exhibition,station,cinema} from './culture.js?v=192';
-import {residence} from './residences.js?v=192';
-import {henan} from './henan.js?v=192';
-import {buildWaterfront} from './waterfront-site.js?v=192';
-import {sitePoint,hub,promenades,volumes} from './shuinan.js?v=192';
+import {taste,service,banks,harp} from './pavilions.js?v=193';
+import {museum,exhibition,station,cinema} from './culture.js?v=193';
+import {residence} from './residences.js?v=193';
+import {henan} from './henan.js?v=193';
+import {buildWaterfront} from './waterfront-site.js?v=193';
+import {sitePoint,hub,promenades,volumes} from './shuinan.js?v=193';
 // Generate the same indexed triangles for WebGL, picking and the CPU rasterizer.
 // Locations use streets17 coordinates. Keep routing and terrain tied to the original atlas.
 export function addShuinan(parts,colors,ground,T,trees){
@@ -73,7 +73,11 @@ export function addShuinan(parts,colors,ground,T,trees){
      if(timber)for(const s of [-1,1]){
       const [x,z]=p(j/n,s*w/2);
       b(dark,x,h+.48,z,.115,1.1,.115);
-      strip([x,z],p((j+1)/n,s*w/2),.18,edge,h+1)
+      // Leave the mapped junction to the viewing deck open.
+      if(k===3&&i===2&&s===-1&&j===2){
+       strip([x,z],p(.286,s*w/2),.18,edge,h+1);
+       strip(p(.334,s*w/2),p((j+1)/n,s*w/2),.18,edge,h+1)
+      }else strip([x,z],p((j+1)/n,s*w/2),.18,edge,h+1)
      }
      if(j%2||timber)continue;
      for(const s of [-1,1]){

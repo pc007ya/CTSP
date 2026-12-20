@@ -19,7 +19,7 @@
   },
   "gongming": {
     "type": "pedestrian",
-    "estimate": "地圖曲線與公路局斜索，塔高、橫斷面推估。上層不可進入",
+    "estimate": "白色鋼構斜張橋。市府 2014 年記載供人與腳踏車通行，現況未核。漫遊只走下方。",
     "sources": [
       "https://drivetaiwan.thb.gov.tw/tw/cp-3-343-efe6e-1.html",
       "https://drivetaiwan.thb.gov.tw/Public/Images/2020103/0c9a0931-375b-45ca-827f-b8355ed8626d.jpg"
@@ -69,5 +69,20 @@
       "https://lh5.googleusercontent.com/p/AF1QipMUWkWCHIWs5CvmDmC4WTXqwNuO9HYPqWtUXWvr=w1304-h943-p-k-no",
       "https://lh5.googleusercontent.com/p/AF1QipNj1uMUTwHSjpZN17zEmwWclrwrUJy65gGvCTYY=w1304-h943-p-k-no"
     ]
+  },
+  "zhongqing-cycle": {
+    "type": "greenway",
+    "estimate": "黃色弧塔、綠欄杆與索扇依市府照片估算，橋高、塔位與跨距未測。路線從下方通過。",
+    "sources": [
+      "https://www.taichung.gov.tw/1850807/post",
+      "https://www.taichung.gov.tw/media/702444/潭雅神綠園道中清陸橋將封閉整修-提供更優質安全騎乘環境.jpg",
+      "https://vocus.cc/article/67171fc0fd89780001444ca6",
+      "https://images.vocus.cc/32e35d67-099f-4561-8dd2-d7c4218fae29.jpg"
+    ],
+    "units": "m",
+    "renderOnly": true,
+    "assumedWidth": 4.4,
+    "assumedDeckY": 6.95,
+    "assumedTowerRise": 9.48
   }
 }

@@ -31,3 +31,28 @@ for(const [name,ids] of Object.entries({...m.itineraries,combined:[...main.slice
 assert.ok(!r.features.some(f=>f.properties.sources.includes('https://www.openstreetmap.org/way/442091782')));
 assert.equal(l.features.find(f=>f.id==='gongming').properties.traversable,false);
 assert.ok(l.features.find(f=>f.id==='niupu').properties.layer===1);console.log('Topology, joins, layers, projection, stationing OK');
+const review=get('bicycle.json');
+assert.equal(review.version,m.version);
+assert.deepEqual(Object.keys(review.audit.byRoute).sort(),[...edges.keys()].sort());
+const wayIds=new Set(),samples=new Set();
+for(const [id,edge] of edges){
+ const row=review.audit.byRoute[id];assert.equal(row.bicycle,edge.properties.bicycle);
+ assert.deepEqual(row.ways,edge.properties.sources.map(url=>Number(url.split('/').at(-1))));
+ row.ways.forEach(w=>wayIds.add(w));edge.geometry.coordinates.forEach(p=>samples.add(p.join()));
+}
+assert.equal(wayIds.size,review.audit.wayCount);
+assert.equal(samples.size,review.audit.nodeCount);
+for(const link of review.bridgeUse){
+ const f=l.features.find(f=>f.id===link.id);assert.equal(f.properties.layer,1);
+ assert.equal(f.properties.bicycle,'unknown');assert.equal(f.properties.traversable,false);
+ assert.ok(!edges.has(f.id));assert.ok(!f.properties.deck.some(p=>samples.has(p.join())));
+ for(const cross of f.properties.crossings||[]){
+  assert.equal(edges.get(cross.routeId).properties.layer,0);
+  assert.ok(m.itineraries[cross.itinerary].includes(cross.routeId));
+ }
+}
+for(const id of ['seven-honglai','daya-bridge']){
+ const p=l.features.find(f=>f.id===id).properties;
+ assert.equal(p.modelId,null);assert.equal(p.modelStatus,'location-only')
+}
+console.log('Bicycle audit, disconnected spans and location-only entries verified')

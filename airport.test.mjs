@@ -41,3 +41,13 @@ for(let f of landmarks.features){
  assert.equal(hit,0)
 }
 console.log('Full traversal and bridge preview relief verified')
+const zq=landmarks.features.find(f=>f.id==='zhongqing-cycle')
+const span=buildModel(T,zq,models[zq.id]);span.updateMatrixWorld(true)
+for(const c of zq.properties.crossings){
+ const route=lines[c.itinerary==='airportLoop'?'loop':'main'],a=route.point(c.chainageM),b=project(c.coordinates);
+ assert.ok(Math.hypot(a[0]-b[0],a[2]-b[2])<.02)
+ const ray=new T.Raycaster(new T.Vector3(...place(a)),new T.Vector3(0,1,0))
+ const hits=ray.intersectObject(span)
+ assert.ok(hits.length&&hits[0].distance>4.5)
+ console.log(c.itinerary,'crosses beneath cycle bridge without a routing join')
+}

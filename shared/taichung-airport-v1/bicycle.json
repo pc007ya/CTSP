@@ -1,0 +1,752 @@
+{
+  "version": "1.0.0-rc.3",
+  "scope": "公路中心線圖資審查，不提供實地導航。判定以主管機關公告與現地標誌為準。",
+  "sources": {
+    "safety": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=K0040013",
+    "sidewalk": "https://www.npa.gov.tw/ch/app/faq/view?id=2144&module=faq&serno=A1078870",
+    "greenway": "https://iplay.sports.gov.tw/BikewayTaiwan/Detail/8",
+    "opening": "https://www.taichung.gov.tw/948629/post",
+    "works": "https://www.taichung.gov.tw/1850807/post",
+    "osm": "https://download.geofabrik.de/asia/taiwan/taiwan-261219.osm.pbf"
+  },
+  "rules": [
+    {
+      "bicycle": "prohibited",
+      "scope": "lane-only",
+      "label": "禁行",
+      "note": "依標誌與標線通行。無指示時不得進入快車道或人行道騎乘，不得在禁止穿越處穿越。",
+      "authority": "道路交通安全規則第 124、124-1 條",
+      "source": "safety"
+    },
+    {
+      "bicycle": "push",
+      "scope": "conditional",
+      "label": "推行",
+      "note": "如需走未開放騎乘的人行道，應下車牽行。須另遵現場禁入或封閉規定。",
+      "authority": "警政署人行道規定與道路交通安全規則",
+      "source": "sidewalk"
+    },
+    {
+      "bicycle": "unknown",
+      "scope": "mapped-edges",
+      "label": "未核",
+      "note": "現有圖資不能確認逐段車道、路肩、現場標誌、施工及通行條件。不得據此推定可騎。",
+      "authority": "路線來源與節點核查",
+      "source": "osm"
+    }
+  ],
+  "itineraries": {
+    "main": {
+      "count": 24,
+      "unknown": 24,
+      "permitted": 0,
+      "prohibited": 0,
+      "push": 0
+    },
+    "airportLoop": {
+      "count": 26,
+      "unknown": 26,
+      "permitted": 0,
+      "prohibited": 0,
+      "push": 0
+    }
+  },
+  "bridgeUse": [
+    {
+      "id": "gongming",
+      "year": 2014,
+      "source": "opening",
+      "bicycle": "unknown",
+      "traversable": false,
+      "note": "2014 開放資料記載供行人及腳踏車通行。現場標誌待核。"
+    },
+    {
+      "id": "zhongqing-cycle",
+      "source": "greenway",
+      "bicycle": "unknown",
+      "traversable": false,
+      "note": "官方列為自行車專用橋，未核現場臨時封閉或限行。"
+    }
+  ],
+  "audit": {
+    "source": "https://download.geofabrik.de/asia/taiwan/taiwan-261219.osm.pbf",
+    "wayCount": 111,
+    "nodeCount": 870,
+    "fields": [
+      "bicycle",
+      "access",
+      "vehicle",
+      "motorroad",
+      "cycleway",
+      "traffic_sign",
+      "foot",
+      "barrier",
+      "sidewalk",
+      "oneway:bicycle",
+      "construction"
+    ],
+    "wayTags": {
+      "232725199": {
+        "sidewalk:right": "separate"
+      },
+      "1308630656": {
+        "sidewalk:right": "separate"
+      }
+    },
+    "nodeTags": {
+      "2165545518": {
+        "traffic_signals:direction": "forward"
+      },
+      "2868364304": {
+        "traffic_signals": "signal"
+      },
+      "2868364344": {
+        "traffic_signals": "signal"
+      },
+      "2868364375": {
+        "traffic_signals": "signal"
+      },
+      "2868364404": {
+        "traffic_signals": "signal"
+      },
+      "5411985851": {
+        "traffic_signals": "signal"
+      },
+      "5569278576": {
+        "traffic_signals": "signal"
+      },
+      "8174032746": {
+        "traffic_signals": "signal",
+        "traffic_signals:direction": "forward"
+      },
+      "8174032748": {
+        "traffic_signals": "signal",
+        "traffic_signals:direction": "forward"
+      },
+      "8175655832": {
+        "traffic_signals": "signal",
+        "traffic_signals:direction": "forward"
+      },
+      "8175656033": {
+        "traffic_signals": "signal",
+        "traffic_signals:direction": "forward"
+      },
+      "8175809089": {
+        "traffic_signals": "signal",
+        "traffic_signals:direction": "backward"
+      },
+      "8175809151": {
+        "traffic_signals": "signal",
+        "traffic_signals:direction": "forward"
+      },
+      "8175809159": {
+        "traffic_signals": "signal",
+        "traffic_signals:direction": "forward"
+      },
+      "8175809165": {
+        "traffic_signals": "signal",
+        "traffic_signals:direction": "forward"
+      },
+      "8175809171": {
+        "traffic_signals": "signal",
+        "traffic_signals:direction": "forward"
+      },
+      "8175897051": {
+        "traffic_signals": "signal",
+        "traffic_signals:direction": "forward"
+      },
+      "8175897061": {
+        "traffic_signals": "signal",
+        "traffic_signals:direction": "forward"
+      },
+      "8175897066": {
+        "traffic_signals": "signal",
+        "traffic_signals:direction": "forward"
+      },
+      "8175897074": {
+        "traffic_signals": "signal",
+        "traffic_signals:direction": "forward"
+      },
+      "8175897101": {
+        "traffic_signals": "signal",
+        "traffic_signals:direction": "forward"
+      },
+      "8175897104": {
+        "traffic_signals": "signal",
+        "traffic_signals:direction": "forward"
+      },
+      "14111653852": {
+        "traffic_signals": "signal",
+        "traffic_signals:direction": "forward"
+      }
+    },
+    "byRoute": {
+      "r8834254680-768592716": {
+        "ways": [
+          935756707,
+          232725203,
+          1308630656,
+          232725199
+        ],
+        "taggedNodes": [],
+        "name": "東大路二段",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r768592716-263007901": {
+        "ways": [
+          24289081
+        ],
+        "taggedNodes": [],
+        "name": "中清路六段",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r263007901-4837848823": {
+        "ways": [
+          104369362
+        ],
+        "taggedNodes": [],
+        "name": "中清路接中航路彎道",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r4837848823-4837848836": {
+        "ways": [
+          643126894,
+          491706490
+        ],
+        "taggedNodes": [],
+        "name": "中航路一段",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r4837848836-1204148970": {
+        "ways": [
+          359372153,
+          491706491,
+          491706479
+        ],
+        "taggedNodes": [],
+        "name": "中航路一段",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r1204148970-2133843706": {
+        "ways": [
+          242835511,
+          61652358,
+          1312476770
+        ],
+        "taggedNodes": [],
+        "name": "中清路六段",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r2133843706-263007890": {
+        "ways": [
+          242835509,
+          1050627255,
+          242840467
+        ],
+        "taggedNodes": [],
+        "name": "中清路五段",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r263007890-8307593868": {
+        "ways": [
+          893844011
+        ],
+        "taggedNodes": [],
+        "name": "中清路四段",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r8307593868-8307593869": {
+        "ways": [
+          893844012
+        ],
+        "taggedNodes": [],
+        "name": "中清路四段",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r8307593869-8307593866": {
+        "ways": [
+          644626617,
+          242835507,
+          1118659356
+        ],
+        "taggedNodes": [],
+        "name": "中清路四段",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r8307593866-2502863328": {
+        "ways": [
+          893844009
+        ],
+        "taggedNodes": [],
+        "name": "中清路四段",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r2502863328-8307593862": {
+        "ways": [
+          1050553591,
+          1118437040,
+          242835505
+        ],
+        "taggedNodes": [],
+        "name": "中清路四段",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r8307593862-8307593863": {
+        "ways": [
+          893844008
+        ],
+        "taggedNodes": [],
+        "name": "中清路四段",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r8307593863-1821025728": {
+        "ways": [
+          643126891,
+          1050792351
+        ],
+        "taggedNodes": [],
+        "name": "中清路四段",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r1821025728-3961912359": {
+        "ways": [
+          242835495,
+          1117713200,
+          1117713199,
+          545009634
+        ],
+        "taggedNodes": [],
+        "name": "中清路三段",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r3961912359-3961911952": {
+        "ways": [
+          393003481
+        ],
+        "taggedNodes": [],
+        "name": "大雅橋",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r3961911952-2640718951": {
+        "ways": [
+          1051060863,
+          1306789899,
+          1117713198,
+          242835499,
+          242835496,
+          1050627209,
+          584502524,
+          375846240
+        ],
+        "taggedNodes": [
+          2165545518,
+          8175897074
+        ],
+        "name": "中清路三段",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r2640718951-6260178802": {
+        "ways": [
+          1567194099,
+          1082124306,
+          690114396,
+          1568374553
+        ],
+        "taggedNodes": [
+          5411985851,
+          8175897066
+        ],
+        "name": "中清路二段",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r6260178802-2401099660": {
+        "ways": [
+          336767812
+        ],
+        "taggedNodes": [
+          8175655832
+        ],
+        "name": "牛埔橋",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r2401099660-2333043917": {
+        "ways": [
+          289081000,
+          1087029927,
+          584500334,
+          584905068,
+          1050627222,
+          584499206,
+          584334887,
+          584335009
+        ],
+        "taggedNodes": [
+          8175656033,
+          8175809171,
+          8175897051,
+          8175897061,
+          8175897101,
+          8175897104
+        ],
+        "name": "中清路二段",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r2333043917-2625594599": {
+        "ways": [
+          618279383
+        ],
+        "taggedNodes": [
+          8175809151,
+          8175809159,
+          8175809165,
+          14111653852
+        ],
+        "name": "敦化路二段",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r2625594599-2625594562": {
+        "ways": [
+          256939275
+        ],
+        "taggedNodes": [
+          8174032748
+        ],
+        "name": "經貿路一段",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r2625594562-6911753060": {
+        "ways": [
+          738166056
+        ],
+        "taggedNodes": [
+          8174032746,
+          8175809089
+        ],
+        "name": "經貿二路",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r6911753060-6911753065": {
+        "ways": [
+          738166053
+        ],
+        "taggedNodes": [],
+        "name": "經貿二路",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r4837848836-1221082764": {
+        "ways": [
+          1312476752,
+          1312476751,
+          232727089
+        ],
+        "taggedNodes": [],
+        "name": "和睦路三段",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r1221082764-316462773": {
+        "ways": [
+          907335539,
+          1119442888,
+          232727090,
+          1119442889,
+          1118437060,
+          903558815
+        ],
+        "taggedNodes": [],
+        "name": "和睦路二段",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r316462773-9761273480": {
+        "ways": [
+          233740133,
+          233739843,
+          233739841,
+          1182661642,
+          644239105,
+          644174296,
+          644239107,
+          1062555132
+        ],
+        "taggedNodes": [],
+        "name": "神清路",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r9761273480-9761273479": {
+        "ways": [
+          1062555133
+        ],
+        "taggedNodes": [],
+        "name": "陽明橋",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r9761273479-14481217738": {
+        "ways": [
+          233739842
+        ],
+        "taggedNodes": [],
+        "name": "神清路",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r14481217738-9761192661": {
+        "ways": [
+          376237646
+        ],
+        "taggedNodes": [],
+        "name": "神清路路口銜接段",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r9761192661-316462914": {
+        "ways": [
+          1182661640
+        ],
+        "taggedNodes": [],
+        "name": "神清路",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r316462914-316462921": {
+        "ways": [
+          233739833
+        ],
+        "taggedNodes": [],
+        "name": "三民路",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r316462921-8281335998": {
+        "ways": [
+          891008204,
+          1182661633
+        ],
+        "taggedNodes": [],
+        "name": "三民南路",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r8281335998-8281335999": {
+        "ways": [
+          891008205
+        ],
+        "taggedNodes": [],
+        "name": "三民南路",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r8281335999-8281336000": {
+        "ways": [
+          891008206
+        ],
+        "taggedNodes": [],
+        "name": "三民南路",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r8281336000-8281336001": {
+        "ways": [
+          891008207
+        ],
+        "taggedNodes": [],
+        "name": "三民南路",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r8281336001-2420790046": {
+        "ways": [
+          233739832
+        ],
+        "taggedNodes": [],
+        "name": "三民南路",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r2420790046-2420790042": {
+        "ways": [
+          1118437043,
+          233739839
+        ],
+        "taggedNodes": [],
+        "name": "神林路",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r2420790042-4422630866": {
+        "ways": [
+          583391281,
+          583390230,
+          281571273
+        ],
+        "taggedNodes": [
+          2868364375,
+          2868364404
+        ],
+        "name": "大林路",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r4422630866-2855458229": {
+        "ways": [
+          444802502
+        ],
+        "taggedNodes": [],
+        "name": "大林路",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r2855458229-2855458221": {
+        "ways": [
+          583080626,
+          583075729,
+          574684454,
+          582283514,
+          582126220,
+          582546338,
+          1118437042
+        ],
+        "taggedNodes": [
+          2868364304,
+          2868364344,
+          5569278576
+        ],
+        "name": "大林路",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r2855458221-2502863327": {
+        "ways": [
+          574672587
+        ],
+        "taggedNodes": [],
+        "name": "中清路四段",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r2502863327-8307593867": {
+        "ways": [
+          893844010
+        ],
+        "taggedNodes": [],
+        "name": "中清路四段",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r8307593867-8307593871": {
+        "ways": [
+          1118659383,
+          242835504,
+          1394081008,
+          644626614
+        ],
+        "taggedNodes": [],
+        "name": "中清路四段",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r8307593871-8307593870": {
+        "ways": [
+          893844014
+        ],
+        "taggedNodes": [],
+        "name": "中清路四段",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r8307593870-2139771317": {
+        "ways": [
+          893844013
+        ],
+        "taggedNodes": [],
+        "name": "中清路四段",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      },
+      "r2139771317-768592716": {
+        "ways": [
+          242835506,
+          1050627256,
+          242835508
+        ],
+        "taggedNodes": [],
+        "name": "中清路五段",
+        "bicycle": "unknown",
+        "basis": "no-segment-specific-confirmation",
+        "gradeSource": null
+      }
+    }
+  }
+}

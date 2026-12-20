@@ -11,7 +11,14 @@
 <div id="picker"><label for="poi">前往地標</label><select id="poi"></select></div>
 <p id="note"></p><div id="links"></div>
 </aside>
-<div id="notice">道路與高程為虛擬預覽　·　自行車通行未逐段核實　·　勿作導航</div>
+<button id="notice" aria-haspopup="dialog">自行車通行未核　·　勿作導航　<b>查看規則 ↗</b></button>
+<dialog id="rules" aria-labelledby="rule-heading">
+ <form method="dialog"><h2 id="rule-heading">自行車通行核對</h2><button id="close-rules" aria-label="關閉">×</button></form>
+ <p id="segment"></p><div id="classes"></div>
+ <h3>跨越中清路的兩座橋</h3>
+ <p>兩座橋均為獨立上層，主線從下方經過。橋上視角限於觀察，沒有接入騎乘路線。</p>
+ <div id="bridge-rules"></div><small id="coverage"></small>
+</dialog>
 <footer><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a></footer>
 <div id="load" role="status">載入公開道路與建築…</div>
 <script type="module" src="./airport.js"></script></body></html>

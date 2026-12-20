@@ -230,6 +230,75 @@ export function buildModel(T,f,spec){
    label('得 來 速',w*.76,2.36,-d*.47,1.84,.55,W,red,1.57)
   }
   for(let i=0;i<3;i++){b('#c9c4b9',-.36+i*.84,1.36,d/2-1.402,.055,2.67,.12);b(W,-.41+i*.84,1.2,d/2-1.31,.045,.65,.044)}
+ }else if(type==='greenway'){
+  // Source path runs from the east approach to the west. The imagery
+  // constrains colours and proportions, not the vertical profile.
+  const w=spec.assumedWidth*.5,level=spec.assumedDeckY,H=spec.assumedTowerRise;
+  const white='#d3d8cf',green='#1a543b',light='#447a50',yellow='#e8ae18',ochre='#b87c0c';
+  const deck=P.deck.map(c=>{
+   const [x,,z]=project(c),u=x-X,v=z-Z,C=Math.cos(P.yaw),S=Math.sin(P.yaw);
+   return [u*C-v*S,u*S+v*C]
+  });
+  const at=(s,u=0,h=0)=>{
+   let i=1;while(i<deck.length-1&&deck[i][1]>s)i++;
+   const [x,a]=deck[i-1],[y,e]=deck[i];
+   const t=Math.max(0,Math.min(1,(Math.abs(s)-48)/(s>0?85.51:100.28)));
+   return [x+(y-x)*(s-a)/(e-a)+u,.24+(level-.24)*(1-t*t*(3-2*t))+h,s]
+  };
+  const lo=deck.at(-1)[1],hi=deck[0][1],steps=Math.ceil((hi-lo)/1.92);
+  const plank=['#816b59','#796454','#846c5a','#725e50','#8a7361','#756152'];
+  for(let i=0;i<steps;i++){
+   const a=lo+(hi-lo)*i/steps,c=lo+(hi-lo)*(i+1)/steps;
+   const surface=(col,x,y,h=0)=>q(col,at(x,-w,h),at(y,-w,h),at(y,w,h),at(x,w,h));
+   if(Math.abs(a)<39){
+    for(let j=0;j<13;j++){
+     const s=a+j*(c-a)/13,t=a+(j+1)*(c-a)/13;
+     surface(plank[(13*i+j)%6],s,t-.007);surface('#53453d',t-.007,t)
+    }
+   }else surface('#747b7a',a,c);
+   surface('#686e69',a,c,-.74);
+   if(Math.abs(a)<38){
+    const shade=(u,v,t,h)=>q('#4c433d',at(u,t,.004),at(v,t,.004),at(v-.58,h,.004),at(u-.58,h,.004));
+    for(let i=0;i<10;i++)shade(a+(c-a)*i/10,a+(c-a)*i/10+.026,-w,-w+.63);
+    q('#54453f',at(a,-w+.61,.005),at(c,-w+.61,.005),at(c,-w+.68,.005),at(a,-w+.68,.005))
+   }
+   for(let side of [-1,1]){
+    const u=w*side,col=a< -20&&a> -43?white:green;
+    q('#b6b8ad',at(a,u),at(c,u),at(c,u,-.72),at(a,u,-.72));
+    r(col,at(a,u),at(a,u,1.41),.061,.061,5);
+    r(col,at(a,u,.07),at(c,u,.07),.038,.038,5);
+    r(col,at(a,u,1.24),at(c,u,1.24),.044,.044,6);
+    for(let j=1;j<12;j++){
+     const s=a+(c-a)*j/12;r(col,at(s,u,.066),at(s,u,1.24),.013,.013,4)
+    }
+   }
+  }
+  for(const s of [-128,-101,-74,-47,-22,32,55,78,101,124]){
+   const [x,y,z]=at(s);if(y<1)continue;
+   b('#9da299',x,(y-.71)/2,z,1.19,y-.71,1.06);
+   b('#a9ada6',x,y-1.04,z,w*1.79,.64,1.35)
+  }
+  const base=-19.7;
+  const mast=t=>at(base+9.8*t*t,w+.29+1.56*t*t,H*(1.33*t-.33*t*t));
+  for(let i=0;i<30;i++){
+   const a=i/30,c=(i+1)/30;
+   r(yellow,mast(a),mast(c),.43-a*.12,.43-c*.12,8);
+   if(i%2===0)r(ochre,mast(a),mast(a+.0034),.455-a*.12,.455-a*.12,8)
+  }
+  const [x,y,z]=mast(1);
+  b(yellow,x,y,z,.83,.43,.95);r('#585852',[x,y+.18,z],[x,y+3.02,z],.041,.026);
+  for(let i=0;i<10;i++){
+   const a=mast(.93+i*.0076),e=at(-13.88+i*4.44,w+.23,.08);
+   r(yellow,a,e,.044,.054,7);r(ochre,e,mix(e,a,.07),.094,.079,7)
+  }
+  for(let i=-3;i<=5;i++){
+   const [x,y,z]=at(i*21-8.9,-w-.14);
+   r('#434b46',[x,y-.24,z],[x,y+3.13,z],.054,.041);
+   r('#293832',[x,y+3.13,z],[x,y+3.44,z],.118,.183,8);
+   r('#344037',[x,y+3.44,z],[x,y+3.68,z],.32,.048,8)
+  }
+  const [sx,sy,sz]=at(22.98,w-.13,1.46);
+  b(green,sx,sy-.24,sz,.047,.56,.054);b(green,sx,sy,sz,.4,.188,.05);label('10.2K',sx,sy,sz+.027,.36,.146,W)
  }else if(type==='pedestrian'){
   const line=P.deck.map(c=>{const [x,,z]=project(c);return [x-X,0,z-Z]}),d=[0];
   for(let i=1;i<line.length;i++)d.push(d.at(-1)+Math.hypot(...line[i].map((a,j)=>a-line[i-1][j])));

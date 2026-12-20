@@ -49,7 +49,7 @@ export function makeRoads(pkg){
    }
   }
   let marker=0;
-  const clear=landmarks.features.filter(f=>f.properties.modelId||f.properties.modelStatus==='location-only'||f.properties.nodeId).map(f=>[...project(f.geometry.coordinates),({'rmq-t2':140,'rmq-t1':68,gongming:97,niupu:53}[f.id]||42)]);
+  const clear=landmarks.features.filter(f=>f.properties.modelId||f.properties.modelStatus==='location-only'||f.properties.nodeId).map(f=>[...project(f.geometry.coordinates),({'rmq-t2':140,'rmq-t1':68,gongming:97,'zhongqing-cycle':92,niupu:53}[f.id]||42)]);
   for(let f of routes.features){
    const prop=f.properties,pts=f.geometry.coordinates.map(project);
    const width=prop.highway==='primary'?5.4:prop.highway==='primary_link'?3.6:4.1;
@@ -105,7 +105,11 @@ export function makeRoads(pkg){
      const marker=locationSymbol(T,f);marker.name=f.id;
      if(f.properties.nodeId||f.id==='daya-bridge'){
       const d=f.properties.chainageM,pt=lines.main.point(d-12),at=lines.main.point(d+5),a=Math.atan2(pt[0]-at[0],pt[2]-at[2]);
-      marker.position.y=height(marker.position.x,marker.position.z);marker.rotation.y=a;marker.position.x+=8*Math.cos(a);marker.position.z-=8*Math.sin(a)
+      marker.position.y=height(marker.position.x,marker.position.z);marker.rotation.y=a;marker.position.x+=8*Math.cos(a);marker.position.z-=8*Math.sin(a);
+      if(f.id==='daya-bridge'){
+       const [x,,z]=lines.main.point(d);marker.rotation.y=Math.atan2(x-marker.position.x,z-marker.position.z);
+       marker.scale.setScalar(.66);marker.position.y+=.85
+      }
      }
      group.add(marker)
     }

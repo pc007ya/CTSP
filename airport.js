@@ -58,7 +58,7 @@ async function start(){
   }
   for(const g of block.children){
    if(!g.name)continue;
-   g.visible=!focus||g.name===selected.id||g.name==='streets'&&['niupu','gongming'].includes(selected.id)
+   g.visible=!focus||g.name===selected.id||g.name==='streets'&&['niupu','gongming','zhongqing-cycle'].includes(selected.id)
   }
   camera.position.copy(pos);camera.lookAt(target);camera.updateProjectionMatrix();renderer.render(scene,camera)
  }
@@ -85,7 +85,7 @@ async function start(){
    stroke(path,'#fafffc',large?8:4.7);stroke(path,col,large?4.7:2.9)
   }
   g.font='bold '+(large?13:10)+'px system-ui';g.lineWidth=3.4;g.strokeStyle='#e4efe9';g.fillStyle='#1e4451';
-  const names=large?[['ctsp','東大路',-56,6],['gongming','公明路橋',-70,17],['rmq-t2','臺中國際機場',-98,-6],['shuinan','水湳',-23,23],['mcd-daya','大雅',17,7],['niupu','牛埔橋',16,5]]:[['ctsp','中科',-32,10],['rmq-t2','機場',-37,-6],['shuinan','水湳',10,4]];
+  const names=large?[['ctsp','東大路',-56,6],['gongming','公明路橋',-70,17],['rmq-t2','臺中國際機場',-98,-6],['shuinan','水湳',-23,23],['mcd-daya','大雅',17,7],['niupu','牛埔橋',16,5],['zhongqing-cycle','中清陸橋',18,-8]]:[['ctsp','中科',-32,10],['rmq-t2','機場',-37,-6],['shuinan','水湳',10,4]];
   for(const [id,t,u,v] of names){
    const [x,y]=point(coords(marks.find(f=>f.id===id)));
    g.strokeText(t,x+u,y+v);g.fillText(t,x+u,y+v)
@@ -123,6 +123,8 @@ async function start(){
  }
  function render(){
   const p=locationAt(s);
+  const status=data.bicycle.audit.byRoute[p.id].bicycle;
+  $('notice').firstChild.nodeValue='自行車'+({unknown:'通行未核',prohibited:'禁行',push:'須牽行',permitted:'依現場標誌'}[status])+'　·　勿作導航　';
   $('section').textContent=p.name;$('dist').textContent=(s/1000).toFixed(2)+' / '+(line.length/1000).toFixed(2)+' km';
   $('seek').max=line.length;$('seek').value=s;
   if(mode==='map')draw(map,true);
@@ -143,10 +145,15 @@ async function start(){
   selected=f;$('poi').value=f.id;
   const p=f.properties,model=data.models[p.modelId];
   change('main',p.chainageM);$('look').disabled=!model;
-  $('note').textContent=p.address+'　'+(model?.estimate||(p.modelStatus==='location-only'?'外觀未核，僅標位置。':'拖曳轉向，按 W 前進、S 倒退。'));
+  $('note').textContent=p.address+'　'+(model?.estimate||p.review||(p.modelStatus==='location-only'?'外觀未核，僅標位置。':'拖曳轉向，按 W 前進、S 倒退。'));
   $('links').replaceChildren();
   for(let [n,url] of [['定位',p.sources[0]],['立面參考',model?.sources[0]]])if(url){
    const a=document.createElement('a');a.target='_blank';a.rel='noopener';a.href=url;a.textContent=n;$('links').append(a)
+  }
+  if(p.traversable===false){
+   const pass=document.createElement('button');pass.id='approach';pass.textContent='橋下道路';
+   pass.onclick=()=>{change('main',p.chainageM-(f.id==='gongming'?93:68));show('road');tilt=f.id==='gongming'?.19:.135;dirty=true};
+   $('links').append(pass)
   }
   show(model&&!force?'look':'road');
   if(!model&&p.modelStatus==='location-only'){
@@ -154,6 +161,27 @@ async function start(){
    offset=Math.atan2(spot.x-a[0],spot.z-a[2])-Math.atan2(b[0]-c[0],b[2]-c[2])
   }
  }
+ const access=data.bicycle;
+ function reference(parent,title,url){
+   const a=document.createElement('a');a.target='_blank';a.rel='noopener';a.href=url;a.textContent=title;
+   parent.append(a)
+ }
+ for(const item of access.rules){
+  const p=document.createElement('p'),key=document.createElement('span'),body=document.createElement('section');
+  key.textContent=item.label;body.textContent=item.note+' ';
+  if(item.source!=='osm')reference(body,'依據',access.sources[item.source]);
+  p.append(key,body);$('classes').append(p)
+ }
+ for(const item of access.bridgeUse){
+  const p=document.createElement('p');reference(p,marks.find(f=>f.id===item.id).properties.name,access.sources[item.source]);
+  p.append('　'+item.note);$('bridge-rules').append(p)
+ }
+ $('coverage').textContent='主線 '+access.itineraries.main.count+' 段、外圈 '+access.itineraries.airportLoop.count+' 段，共用 3 段。比對 '+access.audit.wayCount+' 條來源道路與 '+access.audit.nodeCount+' 個節點，'+data.routes.features.length+' 段均未核實。高程只作畫面分層。';
+ $('notice').onclick=()=>{
+  pause();pressed.clear();const loc=locationAt(s);
+  $('segment').textContent=loc.name+'　·　'+(s/1000).toFixed(2)+' km　·　此段通行未核';
+  $('rules').showModal()
+ };
  for(const f of marks)$('poi').append(new Option(f.properties.name,f.id));
  $('poi').onchange=e=>focus(marks.find(f=>f.id===e.target.value));
  for(const id of ['main','loop','full'])$(id).onclick=()=>{
@@ -169,7 +197,7 @@ async function start(){
  $('next').onclick=()=>seek(line.parts.find(p=>p.s>s+1)?.s??line.length);
  $('prev').onclick=()=>seek(line.parts.findLast(p=>p.s<s-1)?.s??0);
  window.addEventListener('keydown',e=>{
-  if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT'&&e.key.startsWith('Arrow'))return;
+  if($('rules').open||e.target.tagName==='SELECT'||e.target.tagName==='INPUT'&&e.key.startsWith('Arrow'))return;
   let k=e.key.toLowerCase();if(['w','s','arrowup','arrowdown'].includes(k)){if(mode!=='road')show('road');pause();pressed.add(k);e.preventDefault()}
   if(k===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('go').click()}
  });
@@ -178,6 +206,6 @@ async function start(){
  world.onpointermove=e=>{if(!drag)return;offset=drag[2]+(e.clientX-drag[0])*.008;tilt=clamp(drag[3]+(e.clientY-drag[1])*.004,-.58,1.1);dirty=true};
  world.onlostpointercapture=()=>drag=null;world.onwheel=e=>{zoom=clamp(zoom*Math.exp(.001*e.deltaY),.46,2.75);dirty=true};
  addEventListener('resize',resize);new ResizeObserver(resize).observe(document.querySelector('aside'));
- focus(marks.find(f=>f.id===params.get('focus'))||marks[0]);if(params.get('view')==='map')show('map');
+ focus(marks.find(f=>f.id===params.get('focus'))||marks[0]);if(params.get('view')==='map')show('map');if(params.get('view')==='approach')$('approach')?.click();
  render();load.hidden=true;requestAnimationFrame(frame)
 }

@@ -16,8 +16,8 @@ export function assemble(routes,ids){
 }
 export async function readPackage(base=new URL('./',import.meta.url)){
  const get=async n=>{const r=await fetch(new URL(n,base));if(!r.ok)throw Error(n);return r.json()};
- const [manifest,routes,nodes,landmarks,models,context]=await Promise.all(['manifest.json','routes.geojson','nodes.geojson','landmarks.geojson','models.json','context.json'].map(get));
- return {manifest,routes,nodes,landmarks,models,context}
+ const [manifest,routes,nodes,landmarks,models,context,bicycle]=await Promise.all(['manifest.json','routes.geojson','nodes.geojson','landmarks.geojson','models.json','context.json','bicycle.json'].map(get));
+ return {manifest,routes,nodes,landmarks,models,context,bicycle}
 }
 
 // Only the spatial topology is sourced. Render-only relief, never a race gradient.

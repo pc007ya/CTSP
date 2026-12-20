@@ -45,7 +45,17 @@ function shotName(i,k){
 let shot=Math.max(0,presets.findIndex((v,k)=>shotName(selected,k)===query.get('view')||v===query.get('view')))
 if(!cameras[selected]?.[shot])shot=0
 function spec(i,k){
- const matched=surveyPose(i,k,phone());if(matched)return matched;
+ const matched=surveyPose(i,k,phone());
+ if(matched){
+  // Keep both tower crowns below the desktop toolbar. The saved source
+  // camera and the mobile framing remain unchanged.
+  if(!phone()&&k===0&&(i===123||i===124)){
+   const gap=clamp(100/innerHeight-.065,0,.19),scale=1+gap*1.35;
+   matched.fov=360/Math.PI*Math.atan(Math.tan(matched.fov*Math.PI/360)*scale);
+   matched.shift=matched.shift/scale+gap*.46;
+  }
+  return matched;
+ }
  if(i===shopId)return shopView(k,phone())
  let [x,z,y,a,e,r,fov]=cameras[i][k]
  if(phone()&&(i===overview&&k===0||i===117&&k===3))return {x,z,y,a:-.32,e:1.37,r:1970,fov:77}

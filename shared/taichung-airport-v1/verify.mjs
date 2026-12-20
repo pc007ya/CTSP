@@ -1,0 +1,23 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';import {assemble,project,unproject} from './api.mjs';
+let get=n=>JSON.parse(fs.readFileSync(new URL(n,import.meta.url)));
+const m=get('manifest.json'),r=get('routes.geojson'),n=get('nodes.geojson'),l=get('landmarks.geojson'),models=get('models.json'),{main,airportLoop}=m.itineraries;
+const edges=new Map(r.features.map(f=>[f.id,f])),nodes=new Map(n.features.map(f=>[f.id,f.geometry.coordinates]));
+assert.equal(edges.size,r.features.length);assert.equal(nodes.size,n.features.length);
+for(const f of r.features){
+ const p=f.properties,c=f.geometry.coordinates;assert.equal(f.id,p.id);
+ assert.deepEqual(nodes.get(p.from),c[0]);assert.deepEqual(nodes.get(p.to),c.at(-1));
+ assert.equal(p.gradeSource,null);assert.ok(['primary','primary_link','secondary','tertiary'].includes(p.highway));
+ assert.ok(['unknown','push','permitted'].includes(p.bicycle));
+ for(let a of c){assert.equal(a[2],null);assert.ok(Math.hypot(...unproject(project(a)).slice(0,2).map((v,k)=>v-a[k]))<1e-9)}
+}
+for(let f of l.features){assert.equal(f.id,f.properties.id);if(f.properties.modelId)assert.ok(models[f.properties.modelId])}
+const a=assemble(r,airportLoop);assert.ok(a.length>2);assert.deepEqual(a[0],a.at(-1));assert.equal(new Set(a.map(x=>x.join())).size,a.length-1);
+assert.deepEqual(nodes.get(m.loopJunction),a[0]);assert.ok(main.includes(m.loopAfter));const i=main.indexOf(m.loopAfter)+1;
+for(const [name,ids] of Object.entries({...m.itineraries,combined:[...main.slice(0,i),...airportLoop,...main.slice(i)]})){
+ const line=assemble(r,ids).map(project);let d=0;
+ for(let k=1;k<line.length;k++){const s=Math.hypot(...line[k].map((v,j)=>v-line[k-1][j]));assert.ok(s>0);d+=s}
+ assert.ok(Math.abs(d-(m.distanceM[name]??m.distanceM.main+m.distanceM.airportLoop))<.025);console.log(name,ids.length,line.length,d.toFixed(2))
+}
+assert.ok(!r.features.some(f=>f.properties.sources.includes('https://www.openstreetmap.org/way/442091782')));
+assert.equal(l.features.find(f=>f.id==='gongming').properties.traversable,false);
+assert.ok(l.features.find(f=>f.id==='niupu').properties.layer===1);console.log('Topology, joins, layers, projection, stationing OK');

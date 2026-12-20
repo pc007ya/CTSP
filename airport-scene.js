@@ -30,7 +30,7 @@ export function makeRoads(pkg){
  const height=displayHeight(routes);
  function place(a){return [a[0],height(a[0],a[2]),a[2]]}
  function decorate(group){
-  const ground=new T.Mesh(new T.PlaneGeometry(27000,27000),new T.MeshLambertMaterial({color:'#a8be91'}));
+  const ground=new T.Mesh(new T.PlaneGeometry(18500,18500,112,112),new T.MeshLambertMaterial({color:'#a8be91'}));
   ground.rotation.x=-Math.PI/2;group.add(ground);
   const batches={};
   function block(x,z){let id=Math.floor(x/410)+':'+Math.floor(z/410);return batches[id]??=kit(T)}
@@ -49,7 +49,7 @@ export function makeRoads(pkg){
    }
   }
   let marker=0;
-  const clear=landmarks.features.filter(f=>f.properties.modelId).map(f=>[...project(f.geometry.coordinates),({'rmq-t2':140,'rmq-t1':68,gongming:97,niupu:53}[f.id]||42)]);
+  const clear=landmarks.features.filter(f=>f.properties.modelId||f.properties.modelStatus==='location-only'||f.properties.nodeId).map(f=>[...project(f.geometry.coordinates),({'rmq-t2':140,'rmq-t1':68,gongming:97,niupu:53}[f.id]||42)]);
   for(let f of routes.features){
    const prop=f.properties,pts=f.geometry.coordinates.map(project);
    const width=prop.highway==='primary'?5.4:prop.highway==='primary_link'?3.6:4.1;

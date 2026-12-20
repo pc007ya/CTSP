@@ -46,9 +46,15 @@ async function start(){
    target=rel(tx,ty,tz);camera.fov=clamp(360/Math.PI*Math.atan(Math.tan(fov*Math.PI/360)*Math.max(1,scale*.89)),12,106)
   }else{
    const sample=d=>place(line.point(trip==='loop'?(line.length+d)%line.length:d));
-   const a=sample(s),b=sample(s+13),c=sample(s-5);
+   const d=trip==='loop'?s:Math.min(s,line.length-23);
+   const a=sample(d),b=sample(d+13),c=sample(d-5);
    const dir=Math.atan2(b[0]-c[0],b[2]-c[2])+offset;camera.fov=clamp(61*zoom,36,92);
-   pos=new T.Vector3(a[0],a[1]+2.45,a[2]);target=pos.clone().add(new T.Vector3(Math.sin(dir)*15,-.95+tilt*13,Math.cos(dir)*15))
+   pos=new T.Vector3(a[0],a[1]+2.45,a[2]);target=pos.clone().add(new T.Vector3(Math.sin(dir)*15,-.95+tilt*13,Math.cos(dir)*15));
+   if(trip!=='loop'&&line.length-s<23){
+    const last=block.getObjectByName('shuinan').position;
+    const angle=Math.atan2(last.x-a[0],last.z-a[2])+offset;
+    target.lerp(pos.clone().add(new T.Vector3(Math.sin(angle)*15,tilt*13,Math.cos(angle)*15)),1-(line.length-s)/23)
+   }
   }
   for(const g of block.children){
    if(!g.name)continue;

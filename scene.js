@@ -1,3 +1,4 @@
+import {addShuinan} from './shuinan-site.js?v=19'
 import {quality} from './quality.js?v=10'
 import {ground,relief,loadGround,slopeScene} from './terrain.js?v=17'
 import {traffic} from './traffic.js?v=17'
@@ -64,6 +65,7 @@ export async function start(canvas,bytes){
   for(let i=0;i<p.f;i++)p.m[i]+=offset
   parts.push(p)
  }
+ addShuinan(parts,colors,ground,T,trees)
  const gl=canvas.getContext('webgl2',{antialias:true,powerPreference:'high-performance',alpha:true})
  if(!gl){
   const {software}=await import('./raster.js?v=17')

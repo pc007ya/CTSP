@@ -108,10 +108,34 @@ for(const [site,meta] of Object.entries(catalog)){
   for(const side of [-1,1])for(let j=0;j<50;j++)free(side*5,3+j*.035);
   const dry=buildInterior(T,{water:false});
   assert.equal(floorHeight(dry,0,4.88),0);
- }else{
+ }else if(site==='tsmc'){
   blocked(0,-2.45);blocked(2.44,-2.45);free(2.3,-.4);
   for(const side of [-1,1])for(const z of [-3.55,-8.45])blocked(side*8.12,z);
   blocked(0,-11.22);
  }
+ if(site==='shuinan-transit'){
+  blocked(0,0);blocked(4,0,5.7);blocked(8,0,8.55);free(-1.3,10);
+  for(const [x,z,d,h] of [[-1.4,9,-1,0],[6.6,-6.6,1,5.7]]){
+   let level=h;
+   for(let j=0;j<=390;j++){
+    const t=j>195?390-j:j;
+    level=floorHeight(main,x,z+d*t*.08,level);
+    assert(level!==null&&Math.abs(level-h-t*5.7/195)<1e-5,'two-way stair continuity');
+   }
+  }
+ }
+ if(site==='greenmuseum'){
+  blocked(.12,4.8);blocked(-15,-14);blocked(0,6,4.65);free(-6,9);
+  let level=0;
+  for(let j=0;j<=1100;j++){
+   const d=22+7*Math.PI,s=(j>550?1100-j:j)/550*d,a=(s-14)/7;
+   const [x,z]=s<=14?[-6,9-s]:s>=d-8?[8,3+s-d]:[1-7*Math.cos(a),-5-7*Math.sin(a)];
+   level=floorHeight(main,x,z,level);
+   assert(level!==null&&Math.abs(level-4.65*s/d)<.001,'two-way museum slope');
+  }
+ }
+ if(site==='ticec'){blocked(0,11);blocked(-20,2);blocked(6,0);blocked(11.6,2);free(-12,7);free(15,7)}
+ if(site==='park-visitor'){blocked(7.34,9.4);blocked(9.46,-5);blocked(1.3,-.82);free(2.7,-8);free(0,16)}
+ if(site==='film'){blocked(4.42,6.38);blocked(4,-11.8);blocked(0,3.24);free(11.5,5);free(0,-8)}
  console.log(site,world.hotspots.length,'stops: desktop + portrait reachability and collisions OK');
 }

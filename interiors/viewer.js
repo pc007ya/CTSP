@@ -1,5 +1,10 @@
 import * as T from './three-indoor-r187.js';
 export const catalog={
+ 'park-visitor':{title:'中央公園遊客中心',kicker:'CENTRAL PARK',accent:'#ffc970',place:'park-visitor',module:()=>import('./park-visitor.js?v=19')},
+ film:{title:'臺中流行影音中心',kicker:'CINEMA CONCEPT',accent:'#ec9979',place:'film',module:()=>import('./film.js?v=19')},
+ ticec:{title:'臺中國際會展中心',kicker:'TAICHUNG IEC',accent:'#4ccac7',place:'ticec',module:()=>import('./ticec.js?v=19')},
+ greenmuseum:{title:'臺中綠美圖',kicker:'GREEN MUSEUMBRARY',accent:'#89cca7',place:'greenmuseum',module:()=>import('./greenmuseum.js?v=19')},
+ 'shuinan-transit':{title:'水湳轉運中心',kicker:'SHUINAN TRANSIT',accent:'#f2b85b',place:'shuinan-transit',module:()=>import('./shuinan-transit.js?v=19')},
  giant:{title:'巨大集團全球總部',kicker:'GIANT GROUP',accent:'#36ace1',place:'giant',module:()=>import('./ctsp-giant.js?v=187')},
  tsmc:{title:'台積電十五廠',kicker:'TSMC FAB 15',accent:'#d86c69',place:'15b',module:()=>import('./ctsp-tsmc.js?v=184')},
  corning:{title:'台灣康寧台中廠',kicker:'CORNING TAICHUNG',accent:'#60d5c8',place:'corning',module:()=>import('./ctsp-corning.js?v=184')}
@@ -76,6 +81,10 @@ export async function openInterior(id,{returnFocus}={}){
    area.roomPlan.forEach(drawPath);
    if(level<.3){drawPath(area.reception);g.fill()}
   }
+  if(area.walkMap){
+   g.strokeStyle='#c9e1e4';g.lineWidth=1.45;
+   for(const path of area.walkMap){g.beginPath();for(const [x,z] of path)g.lineTo(X(x),Z(z));g.stroke()}
+  }
   world.hotspots.forEach((stop,i)=>{if((world.zones?.[stop.zone||"lobby"]||world)!==area)return;const [x,,z]=stop.target;g.beginPath();g.arc(X(x),Z(z),i===stopIndex?4.7:3.2,0,7);g.fillStyle=meta.accent;g.fill()});
   g.beginPath();g.moveTo(X(px),Z(pz));g.lineTo(X(px)-Math.sin(yaw)*10,Z(pz)-Math.cos(yaw)*10);g.strokeStyle='#fff';g.lineWidth=2;g.stroke();g.lineWidth=1;
   g.beginPath();g.arc(X(px),Z(pz),3,0,7);g.fillStyle='#fff';g.fill();
@@ -101,7 +110,7 @@ export async function openInterior(id,{returnFocus}={}){
   yaw=Math.atan2(px-x,pz-z);pitch=Math.atan2(y-eye[1],Math.hypot(px-x,pz-z));
   dialog.toggleAttribute("data-clear-stairs",!!stop.clearStairs);
   framing=!portrait&&stop.framing;blend=framing?1:0;
-  camera.fov=portrait?(stop.zone?82:72):(stop.fov||56);projection();
+  camera.fov=portrait?(world.portraitFov||(stop.zone?82:72)):(stop.fov||56);projection();
   note.textContent=stop.zone?'獨立創作展廊 · 非總部實景':world.notice||'室內示意 · 非實際平面或訪客動線';
   stopIndex=index;
   $('[data-stop]').textContent=index<0?stop.title:(index+1)+' / '+world.hotspots.length+'　'+stop.title;
@@ -148,7 +157,7 @@ export async function openInterior(id,{returnFocus}={}){
   if(!positionAllowed(world.spawn[0],world.spawn[2],world.bounds,world.colliders))throw Error('入口位置被阻擋');
   renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
   renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=id==='corning'?.83:id==='giant'?1.05:.94;
-  scene=new T.Scene();scene.background=new T.Color('#263441');scene.add(world.group);
+  scene=new T.Scene();scene.background=new T.Color(world.sky||'#263441');scene.add(world.group);
   scene.add(new T.HemisphereLight('#f3f8ff','#8e7564',2.25));
   const sun=new T.DirectionalLight('#fff4e0',1.85);sun.position.set(4,9,6);scene.add(sun);
   const fill=new T.DirectionalLight('#d9e9ff',1.05);fill.position.set(-7,4,-4);scene.add(fill);

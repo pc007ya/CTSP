@@ -1,9 +1,9 @@
 import {strict as assert} from 'node:assert';
 import {readFileSync} from 'node:fs';
-import {points,loadDistrict,locate,clearance} from './atlas.js?v=191';
-import {catalog} from './interiors/viewer.js?v=191';
-import {volumes,views,promenades,labels,visitor,overview,transit,footprint} from './shuinan.js?v=191';
-import {addShuinan} from './shuinan-site.js?v=191';
+import {points,loadDistrict,locate,clearance} from './atlas.js?v=192';
+import {catalog} from './interiors/viewer.js?v=192';
+import {volumes,views,promenades,labels,visitor,overview,transit,footprint} from './shuinan.js?v=192';
+import {addShuinan} from './shuinan-site.js?v=192';
 import * as T from './three.js';
 
 globalThis.Path2D=class {moveTo(){}lineTo(){}closePath(){}};
@@ -29,14 +29,14 @@ for(const terrain of [()=>0,(x,z)=>.02*x-.03*z]){
  const parts=[],palette=[],trees=[];
  addShuinan(parts,palette,terrain,T,trees);
  assert(trees.length>100);
- assert.deepEqual(new Set(parts.map(p=>Math.floor(p.layer/100))),new Set([112,113,117,119,120,121,...points.slice(122).map((p,i)=>i+122)]));
+ assert.deepEqual(new Set(parts.map(p=>Math.floor(p.layer/100))),new Set([112,113,115,114,117,119,120,121,...points.slice(122).map((p,i)=>i+122)]));
  for(const {v,f,n,indices,m} of parts){
   assert.equal(v.length,3*n);assert.equal(indices.length,3*f);assert.equal(m.length,f);
   assert(indices.every(i=>i<n));assert(m.every(i=>i<palette.length))
  }
 }
 console.log('Shuinan atlas, five zones, mesh ranges and terrain OK');
-const {cards,docks,length,sample,cyclePose,stationBase,loop,first,keys,shots}=await import('./waterfront.js?v=191');
+const {cards,docks,length,sample,cyclePose,stationBase,loop,first,keys,shots}=await import('./waterfront.js?v=192');
 assert.equal(cards.length,points.length-first);
 assert.equal(new Set(keys).size,cards.length);
 assert.equal(new Set(docks.map(d=>d[0])).size,25);
@@ -67,3 +67,30 @@ for(let i=0;i<length;i+=.5){
 }
 assert.equal(locate(4848,787),123);assert.equal(locate(5118,816),124);
 console.log('Flagship, tower replacement, park destinations, 25 stations and continuous loop OK');
+
+import {surveyShots,surveyPose} from './survey-views.js?v=192';
+import {rampNodes} from './henan.js?v=192';
+import {locateFrame} from './envelope.js?v=192';
+for(const [id,angles] of Object.entries(surveyShots)){
+ for(const [j,s] of angles.entries()){
+  if(!s)continue;
+  const [,,x,y,z]=s,[u,v]=locateFrame(+id)(x,z);
+  const pose=surveyPose(id,j,false);
+  for(const phone of [true,false]){
+   const p=surveyPose(id,j,phone);
+   assert(Object.values(p).every(Number.isFinite));
+   assert(p.r>0&&p.fov>0&&p.fov<110);
+  }
+  const {a,e,r}=pose;
+  assert(Math.hypot(u-pose.x-r*Math.sin(a)*Math.cos(e),v-pose.z-r*Math.cos(a)*Math.cos(e),y-pose.y-r*Math.sin(e))<.00001);
+ }
+}
+const ramp=rampNodes();
+assert.equal(ramp[0][5],.67);
+assert(Math.abs(ramp.at(-1)[5]-4.65)<.00001);
+assert(ramp.at(-1)[4]>60);
+for(let j=1;j<ramp.length;j++){
+ assert(ramp[j][4]>ramp[j-1][4]);
+ assert(ramp[j][5]>=ramp[j-1][5])
+}
+console.log('V19.2 reference cameras and continuous original design ramp OK');

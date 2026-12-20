@@ -1,3 +1,5 @@
+import {locateFrame} from './envelope.js?v=192';
+import {henanOutline} from './henan.js?v=192';
 // Static station names, addresses, nominal capacity and coordinates. YouBike open
 // station feed 2026-12-20. Final three fields are cartographic x, z and alignment.
 // For display, each row is shifted onto the closest modelled pavement where possible.
@@ -36,14 +38,14 @@ function place(slug,name,short,kind,address,copy,x,z,span,names,views,icon='map'
  cards.push({name,short,kind,brand,address,copy,x,z,y,a,e,r,icon,inside:false,info:''});
  keys.push(slug);spans.push(span);shots.push(list);titles.push(names)
 }
-place('giant-flagship','捷安特台中旗艦店','捷安特旗艦店','自行車門市 · 河南路','407 臺中市西屯區大河里河南路二段 117 號','GIANT 台中旗艦店一、二樓。由人行道走進玻璃門，沿右側樓梯上樓。樓層依官網，店裝與展示車為示意。',5369,2255,85,['門面','騎樓','入口','街區'],[[-2.81,.13,24,4.2,48],[-2.18,.21,30,4.3],[-2.85,.05,12,2.94,63],[-2.42,.92,97,6]],'bike','自行車');
+place('giant-flagship','捷安特台中旗艦店','捷安特旗艦店','自行車門市 · 河南路','407 臺中市西屯區大河里河南路二段 117 號','河南路、甘肅路口六層建築。依黃明威建築師圖面重建鋁板環帶、深窗與一二樓外坡道。現況通行未核實，店內陳列與動線為示意。',5370,2268,108,['街角','西立面','店招','門廊','坡道','鳥瞰'],[[-1.76,-.205,58,14,42],[-1.31,-.14,65,14,39],[-1.98,-.18,8.1,4.55,35,5358.7,2262.7],[-.68,-.045,13,2.44,58,5360.12,2266.49],[.11,.12,33,4.76,42],[-1.96,.77,82,12,45]],'bike','自行車');
 place('dangdai-one','潤隆當代一邸','當代一邸','水湳 · 預計完工樣貌','啟航路、經貿五路口','31 層單塔。四面流線陽台、轉角退縮、白色屋冠和二樓花園依公開規劃推估。',4848,787,207,['公園側','陽台','門廳','屋冠'],[[-2.2,.06,149,56,51],[-1.06,.09,65,62,52],[-1.24,.085,46,5.4,44],[-2.38,.36,72,106,47]]);
 place('dangdai-shoufu','潤隆當代首馥','當代首馥','水湳 · 預計完工樣貌','經貿路二段、經貿三路二段口','兩棟 29 層塔樓。折線陽台、分岔屋冠與挑高基座依預售透視圖推估。',5124,833,227,['雙塔','轉角','門廳','屋冠'],[[1.21,.045,149,55,51],[.64,.24,132,62,55],[1.215,.04,50,6.5,51],[1.07,.34,86,101,55]]);
 place('funkyland','Funkyland 咖啡廳','Funkyland','中央公園 · 味覺體驗區','經貿九路 138 號・味覺體驗區','中央公園北側草坡上的半戶外咖啡廳。木格柵、布幔與植栽環繞座位，可從步道走進吧台前。',4633,546,109,['草坡','格柵','入口','兩館之間'],[[.47,.26,37,3.1],[1.22,.25,30,4],[.05,.05,23,3,54],[.5,.74,302,7,56]]);
 place('flight-play','中央公園飛行美樂地遊戲場','飛行美樂地','中央公園 · 兒童遊戲場','經貿五路、僑大八街附近','兒童公園以水湳舊機場為靈感。環形飛碟、滑梯、攀爬網和 32 公尺雙軌滑索，設施與位置為示意。',4654,867,123,['飛碟','溜滑梯','雙軌滑索','全景'],[[.44,.26,39,3,54,4647,866],[-.61,.088,28,3.1,58,4645,867],[.96,.21,38,2,56,4668,864],[-.3,.97,74,3]]);
 place('park-lake','中央公園湖畔與滯洪池','公園湖畔','中央公園 · 水岸','敦化路以北・中央公園水岸','沿著滯洪池看木棧道、親水平台和岸邊植栽。水岸線依底圖，水色與水位為示意。',4745,1088,493,['湖畔','水上平台','下游','全景'],[[.48,.32,162,1.7,51],[.59,.145,15,1.87,60,4734,1063],[.57,.24,69,3,58,4820,1181],[.42,.98,458,2,52]]);
 place('park-north-lake','中央公園北側湖景','北側水岸','中央公園 · 水岸','經貿九路、科湳愛琴橋旁','北側滯洪水域。小徑與親水平台採示意配置，從這裡可以回望科湳愛琴橋。',4353,214,179,['湖景','棧台','橋景','北端'],[[.25,.1,31,1.65,54],[.12,.15,23,1.67,54,4348,220],[.18,.43,67,5,59],[-.22,1.19,132,3]]);
-place('park-cycle','中央公園自行車道','環園自行車道','中央公園 · 自行車','中央公園外圍環線','沿青綠車道環遊中央公園，或從 YouBike 列表選擇站點。路線與跨路段僅供虛擬導覽，現地請遵守交通標誌。',4691,997,1210,['綠廊','北側','南側','全線'],[[.13,.43,180,5,57,4703,619],[.11,.13,58,2,58,4652,562],[-.33,.53,240,3,57,5287,1997],[-1.12,1.22,1920,6,55,4900,1377]],'bike');
+place('park-cycle','中央公園自行車道','環園自行車道','中央公園 · 自行車','中央公園外圍環線','沿淺色車道環遊中央公園，或從 YouBike 列表選擇站點。路線與跨路段僅供虛擬導覽，現地請遵守交通標誌。',4691,997,1210,['綠廊','北側','南側','全線'],[[.13,.43,180,5,57,4703,619],[.11,.13,58,2,58,4652,562],[-.33,.53,240,3,57,5287,1997],[-1.12,1.22,1920,6,55,4900,1377]],'bike');
 for(const [no,n,addr,cap,lat,lng,x,z,a] of docks){
  // Face away from nearby volumes, including the wider portrait framing.
  const flip=['500606235','500606227','500606150'].includes(no)?Math.PI:0;
@@ -65,14 +67,17 @@ export function cyclePose(s){
  const [x,z]=sample(s),[u,v]=sample(s+10),[p,q]=sample(s-7);
  return {x,y:2.46,z,a:Math.atan2(p-u,q-v),e:.09,room:0,fov:74,ride:true}
 }
-export function indexFeatures(landmarks){
+export function indexFeatures(landmarks,lots){
+ const prior=lots.findIndex(([poly,h])=>Math.abs(h-20.1)<.1&&Math.abs(poly[0][0]-5376.75)<.09);
+ if(prior!==-1)lots.splice(prior,1);
+ landmarks[flagship]=[[henanOutline().map(([x,z])=>locateFrame(flagship)(x,z)),29.14]];
  const region=landmarks[111];
  if(region?.length===9){
   landmarks[one]=region.splice(0,1);landmarks[twins]=region.splice(-2)
  }
  for(let i=0;i<cards.length;i++){
   const {x,z}=cards[i],id=i+first;
-  if(id===one||id===twins||id>=lake&&id<=cycle)continue;
+  if(id===flagship||id===one||id===twins||id>=lake&&id<=cycle)continue;
   const [w,d,h,a]=id===flagship?[14,4,8.5,-.31]:id===taste?[20,14,6,0]:id===play?[42,28,8,0]:[9,2.5,2,docks[id-stationBase][8]];
   landmarks[id]=[[[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[x+u*w/2*Math.cos(a)-v*d/2*Math.sin(a),z+v*d/2*Math.cos(a)+u*w/2*Math.sin(a)]),h]]
  }

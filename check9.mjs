@@ -1,6 +1,6 @@
 import {readFileSync as read} from 'node:fs'
 import {strict as assert} from 'node:assert'
-const {points,locate,drawMap,loadDistrict,clearance}=await import('./atlas.js?v=191')
+const {points,locate,drawMap,loadDistrict,clearance}=await import('./atlas.js?v=192')
 const slugs=['fuke','pxmart','guoan-es','guoan-park2','ritz','ctsp-admin',"thu", "thu-farm", "thu-horse", "luce", "xitun3", "guoan2"]
 let params='?terrain=1&place=fuke'
 globalThis.innerWidth=390;globalThis.innerHeight=844;globalThis.devicePixelRatio=1
@@ -23,7 +23,7 @@ globalThis.document={querySelector:el,querySelectorAll:sel=>sel==='[data-shot]'?
 globalThis.fetch=async path=>new Response(read(new URL(path,location).pathname.split('/').pop()))
 let errors=[]
 console.error=(e)=>{errors.push(e);console.log(e)}
-await import('./app.js?v=191')
+await import('./app.js?v=192')
 for(let i=0;i<300&&!ticks;i++)await new Promise(r=>setTimeout(r,25))
 assert.equal(errors.length,0)
 ticks(190)

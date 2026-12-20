@@ -1,4 +1,4 @@
-import {studio} from './shuinan-kit.js?v=191';
+import {studio} from './shuinan-kit.js?v=192';
 // Interpretive café pavilion. The louvres and seating face a park lawn.
 export function buildInterior(T){
  const {box,cyl,ball,rod,block,circles,shadow,white,ink,oak,glow,metal,slab,plant,exterior,panel,stop,hotspots,rnd,finish}=studio(T,[-10,10,-8,14],42);

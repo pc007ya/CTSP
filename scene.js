@@ -1,4 +1,5 @@
-import {addShuinan} from './shuinan-site.js?v=191'
+import {surface} from './envelope.js?v=192';
+import {addShuinan} from './shuinan-site.js?v=192'
 import {quality} from './quality.js?v=10'
 import {ground,relief,loadGround,slopeScene} from './terrain.js?v=17'
 import {traffic} from './traffic.js?v=17'
@@ -110,7 +111,7 @@ export async function start(canvas,bytes){
   geo.setIndex(new T.BufferAttribute(used.size<65536?new Uint16Array(idx):idx,1))
   geo.setAttribute('position',new T.BufferAttribute(xyz,3));geo.setAttribute('color',new T.BufferAttribute(col,3,true))
   geo.computeVertexNormals();geo.computeBoundingBox()
-  let paint=material
+  let paint=surface(T,layer,geo,material)
   if(pane){
    paint=new T.MeshLambertMaterial({color:0x74b7cd,transparent:true,opacity:.21,depthWrite:false,side:T.DoubleSide})
    paint.forceSinglePass=true
@@ -236,6 +237,10 @@ export async function start(canvas,bytes){
    const near=cam.walk ? .075 : .55
    if(!cam.span&&camera.near!==near){camera.near=near;camera.updateProjectionMatrix()}
    let fov=cam.fov||(innerWidth<innerHeight?54:44);if(!cam.span&&fov!==camera.fov){camera.fov=fov;camera.updateProjectionMatrix()}
+   if(!cam.span){
+    if(cam.shift)camera.setViewOffset(innerWidth,innerHeight,0,-cam.shift*innerHeight,innerWidth,innerHeight);
+    else if(camera.view?.enabled)camera.clearViewOffset()
+   }
    camera.position.set(cam.x,cam.y,cam.z);camera.rotation.order='YXZ';camera.rotation.set(-cam.e,cam.a,0)
    scene.fog.density=cam.span?0:wide||cam.y>750?Math.min(.00046,.53/Math.max(1,cam.y-ground(cam.x,cam.z))):.00091
    if(sample)scene.fog.density*=.59

@@ -1,5 +1,6 @@
-import {studio,freeAt} from './shuinan-kit.js?v=191';
-import {showroomBikes} from './showroom-bikes.js?v=191';
+import {henan} from './../henan.js?v=192';
+import {studio,freeAt} from './shuinan-kit.js?v=192';
+import {showroomBikes} from './showroom-bikes.js?v=192';
 // A continuous public walking surface from the pavement through a clear doorway.
 // The address and storeys are from GIANT. Fittings and floor geometry are estimates.
 export function buildInterior(T){
@@ -12,23 +13,50 @@ export function buildInterior(T){
  slab(0,0,-3,14,18,'#aaaeb0',1.23);slab(0,0,10,40,8,'#c2bfb8',1.05);
  box('#454b55',0,-.11,17,44,.17,6);
  for(let x=-18;x<19;x+=4)box(white,x,-.015,17,1.86,.02,.12);
- box(blue,0,3.73,6.33,14,1.63,.49);panel(0,3.74,6.587,8.23,1.48,0,'G I A N T',blue);
- panel(5.57,3.69,6.589,2.36,.89,0,'台中旗艦店|TAICHUNG   117',blue);
- panel(-5.48,3.71,6.59,2.45,.85,0,'BICYCLES|GEAR   /   SERVICE',blue);
+ // Reuse the exterior mesh above the entrance. Floor level is 0.62 m above
+ // the street in the district. Keep the lower doorway fully traversable.
+ henan(id=>{
+  const k=id%100-10,v=[],rgb=[];
+  function quad(c,...pts){
+   if(k>=5||pts.some(([x,y,z])=>y<2.97||z<3.2||y>13.8)||pts.every(([x,y,z])=>z<6))return;
+   const col=new T.Color(c);
+   for(let i of [0,1,2,0,2,3]){
+    const [x,y,z]=pts[i];v.push(x+5.88,y-.62,z-1.34);rgb.push(col.r,col.g,col.b)
+   }
+  }
+  return {quad,box(c,x,y,z,w,h,d,a=0){
+    if(y-h/2<2.97||z<7||y>13.8)return;
+    box(c,x+5.88,y-.62,z-1.34,w,h,d,-a)
+   },finish(){
+    if(!v.length)return;
+    const geom=new T.BufferGeometry();
+    geom.setAttribute('position',new T.Float32BufferAttribute(v,3));
+    geom.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geom.computeVertexNormals();
+    kit.add(geom,kit.flat('#ffffff',{vertexColors:true,side:T.DoubleSide,transparent:k===2||k===3,opacity:k===2?.18:k===3?.35:1,depthWrite:k!==2&&k!==3}))
+   }}
+ },T);
  box(ink,0,8.42,6.14,14,.56,.36);windowWall(0,6,13.96,3.83,false,4.35,2.2);
  for(let s of [-1,1]){
   box(ink,s*6.91,4.23,-3,.2,8.56,18.26);
-  windowWall(s*4.19,6,5.55,3.06,false,0,1.86);block(s*4.19,6,5.55,.17);
-  box(metal,s*1.42,1.55,6.08,.128,3.1,.19);box(ink,s*6.87,1.57,6.13,.26,3.14,.3);
-  // Sliding leaves retracted alongside the fixed panes.
-  box(glass,s*2.15,1.43,6.17,1.38,2.79,.043);box(metal,s*2.82,1.43,6.18,.04,2.8,.04);
-  box(blue,s*4.17,1.23,6.215,5.41,.064,.027);
-  plant(s*6,0,7.12,1.28);block(s*6,7.12,.9,.9);
+  windowWall(s*4.41,7.22,5.04,3.06,false,0,1.35);
+  box(glass,s*1.91,1.53,6.61,.05,3.06,1.22);
+  for(const y of [.13,1.25,1.91,2.96]){
+   box(metal,s*4.41,y,7.26,5.04,.043,.044);box(metal,s*1.91,y,6.61,.057,.044,1.22)
+  }
+  block(s*4.17,6,5.55,.17);block(s*4.41,7.22,5.04,.17);
+  box(metal,s*1.42,1.38,6.08,.093,2.76,.14);
+  box(glass,s*2.15,1.39,6.17,1.38,2.78,.043);box(metal,s*2.82,1.38,6.18,.04,2.76,.04);
+  box(metal,s*1.5,1.14,6.24,.06,.76,.054);
+  const x=s*1.92;
+  block(x,8.2,.11,4.45);box(glass,x,.45,7.83,.026,.87,2.39);
+  for(const z of [6.7,7.87,8.93,10.16])cyl(metal,x,.48,z,.035,.96);
+  rod(metal,[x,.96,6.7],[x,.96,10.16],.036);
+  for(const z of [10.19,9.72,9.25,8.78])box('#adaeaf',0,.006,z,3.8,.012,.024);
   for(let k=0;k<4;k++){
-   const x=s*(8.3+2.8*k);box('#a39581',x,5,-3,2.81,10,18);
-   box('#4c6176',x,1.53,6.04,2.56,2.95,.19);box(white,x,3.65,6,2.81,1.21,.24)
+   const x=s*(8.3+2.8*k);box('#4c6176',x,1.53,6.04,2.56,2.95,.19)
   }
  }
+ box(metal,0,2.47,6.1,3.79,.08,.16);
  box(ink,0,.008,5.84,2.7,.015,1.27);
  // Two halls and an open stair bay on the right.
  box(white,-1.35,H-.16,-3,11.3,.30,18);
@@ -103,13 +131,13 @@ export function buildInterior(T){
   if(h>H-.14)return z<5.62&&freeAt(x,z,bounds,top)?H:null;
   return h<.14&&freeAt(x,z,bounds,colliders)?0:null
  }
- const entry=stop('河南路二段 117 號','沿正前方的人行道穿過開啟的玻璃門。左側是車架和配件，右側樓梯通往二樓。',[0,1.62,12.56],[0,2.04,2.7],71,[0,1.62,12.63],[0,2.18,1.3]);
+ const entry=stop('河南路二段 117 號','沿正前方的人行道穿過開啟的玻璃門。右側示意樓梯可上二樓。原設計外坡道現況未核實。',[0,1.62,12.56],[0,2.04,2.7],71,[0,1.62,12.63],[0,2.18,1.3]);
  hotspots.push(stop('一樓｜從入口看展車','沿中央走道直走到服務台，展車及配件依比例創作。',[0,1.62,5.16],[-.4,1.35,-5.1],79),
  stop('車架與安全帽','透過前後輪、花鼓、車架三角及曲柄看車身結構。',[-.32,1.62,4.56],[-3.47,.99,3],57),
  stop('售後服務','櫃台和工具區位置為示意。',[-.36,1.62,-4.92],[-.82,1.74,-9.9],68),
- stop('沿右側階梯上樓','向前走至平台，向左轉入二樓。',[5.55,1.62,4.14],[5.55,5.5,-7.21],74),
+ stop('右側階梯上樓｜示意','向前走至平台，向左轉入二樓。',[5.55,1.62,4.14],[5.55,5.5,-7.21],74),
  stop('二樓｜單車體驗','訓練台與展示車為虛擬配置。',[-3.35,H+1.62,-6.55],[-1,H+1.18,-9],68),
  stop('二樓｜回看街景','穿過中央走道，可由玻璃帷幕望向河南路。',[-.63,H+1.62,-4.53],[.28,H+1.24,5.36],78),
  stop('回到人行道','直行穿過店門回到戶外。',[.25,1.62,1.16],[0,1.61,10],69));
- return finish(entry,'河南路 117 號一、二樓 · 店裝與陳列為推估',floorAt)
+ return finish(entry,'河南路 117 號一、二樓 · 樓梯、店裝與動線為示意',floorAt)
 }

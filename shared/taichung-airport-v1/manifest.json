@@ -1,0 +1,66 @@
+{
+  "id": "taichung-airport-v1",
+  "version": "1.0.0-alpha.1",
+  "owner": "pc007ya/CTSP",
+  "status": "schema-only",
+  "navigation": false,
+  "crs": "WGS84",
+  "coordinates": [
+    "longitude",
+    "latitude",
+    "altitudeM|null"
+  ],
+  "scene": {
+    "units": "m",
+    "axes": [
+      "east",
+      "up",
+      "south"
+    ],
+    "origin": [
+      120.62,
+      24.23
+    ],
+    "metersPerDegree": [
+      101560,
+      110760
+    ]
+  },
+  "itineraries": {
+    "main": [],
+    "airportLoop": []
+  },
+  "closed": false,
+  "gaps": [
+    "Pending public-road graph and public access review"
+  ],
+  "sources": {
+    "osm": "https://www.openstreetmap.org/copyright"
+  },
+  "files": {
+    "README.md": {
+      "bytes": 1564,
+      "sha256": "54445610c609ab93f7f3a8f29b0a0b2b323842c1262a5160c46860ed9beb43fb"
+    },
+    "api.mjs": {
+      "bytes": 1198,
+      "sha256": "ffcebafbe5fdb51d500ddb6e701b39cb590f1c8ee4f3cb809aee197ed5b5fbba"
+    },
+    "landmarks.geojson": {
+      "bytes": 43,
+      "sha256": "6d18edfe75b3149104038dcbca4d0096bbcb923f0f9fa4b49f4815344e75bb90"
+    },
+    "models.json": {
+      "bytes": 3,
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    "nodes.geojson": {
+      "bytes": 43,
+      "sha256": "6d18edfe75b3149104038dcbca4d0096bbcb923f0f9fa4b49f4815344e75bb90"
+    },
+    "routes.geojson": {
+      "bytes": 43,
+      "sha256": "6d18edfe75b3149104038dcbca4d0096bbcb923f0f9fa4b49f4815344e75bb90"
+    }
+  }
+}

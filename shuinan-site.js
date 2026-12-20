@@ -1,4 +1,5 @@
-import {sitePoint,hub,promenades,volumes} from './shuinan.js?v=19';
+import {buildWaterfront} from './waterfront-site.js?v=191';
+import {sitePoint,hub,promenades,volumes} from './shuinan.js?v=191';
 // Generate the same indexed triangles for WebGL, picking and the CPU rasterizer.
 // Locations use streets17 coordinates. Preserve the two reference buildings.
 export function addShuinan(parts,colors,ground,T,trees){
@@ -239,4 +240,5 @@ export function addShuinan(parts,colors,ground,T,trees){
   }
   finish()
  }
+ buildWaterfront(parts,trees,layer)
 }

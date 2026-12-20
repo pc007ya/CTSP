@@ -1,5 +1,7 @@
 import * as T from './three-indoor-r187.js';
 export const catalog={
+ 'giant-flagship':{title:'捷安特台中旗艦店',kicker:'GIANT  /  TAICHUNG',accent:'#59b3fa',place:'giant-flagship',module:()=>import('./giant-flagship.js?v=191')},
+ funkyland:{title:'Funkyland 咖啡廳',kicker:'CENTRAL PARK  /  TASTE',accent:'#eaac68',place:'funkyland',module:()=>import('./funkyland.js?v=191')},
  'park-visitor':{title:'中央公園遊客中心',kicker:'CENTRAL PARK',accent:'#ffc970',place:'park-visitor',module:()=>import('./park-visitor.js?v=19')},
  film:{title:'臺中流行影音中心',kicker:'CINEMA CONCEPT',accent:'#ec9979',place:'film',module:()=>import('./film.js?v=19')},
  ticec:{title:'臺中國際會展中心',kicker:'TAICHUNG IEC',accent:'#4ccac7',place:'ticec',module:()=>import('./ticec.js?v=19')},

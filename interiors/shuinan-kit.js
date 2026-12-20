@@ -144,7 +144,7 @@ export function studio(T,bounds,seed=19){
   }
   return {group,entry,spawn:entry.eye,hotspots,colliders,circles,bounds,walkMap,notice,floorAt,portraitFov:87,sky:'#d7e9f1'}
  }
- return {group,mat,flat,add,box,cyl,ball,rod,ribbon,guard,stair,paint,panel,shadow,plant,slab,exterior,windowWall,white,metal,ink,oak,glass,glow,block,colliders,circles,walkMap,stop,hotspots,finish,rnd}
+ return {group,inst,mat,flat,add,box,cyl,ball,rod,ribbon,guard,stair,paint,panel,shadow,plant,slab,exterior,windowWall,white,metal,ink,oak,glass,glow,block,colliders,circles,walkMap,stop,hotspots,finish,rnd}
 }
 export function freeAt(x,z,bounds,rects,rounds=[],r=.30){
  return x>=bounds[0]+r&&x<=bounds[1]-r&&z>=bounds[2]+r&&z<=bounds[3]-r&&

@@ -1,4 +1,4 @@
-import {addShuinan} from './shuinan-site.js?v=19'
+import {addShuinan} from './shuinan-site.js?v=191'
 import {quality} from './quality.js?v=10'
 import {ground,relief,loadGround,slopeScene} from './terrain.js?v=17'
 import {traffic} from './traffic.js?v=17'

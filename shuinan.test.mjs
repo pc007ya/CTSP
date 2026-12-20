@@ -1,15 +1,15 @@
 import {strict as assert} from 'node:assert';
 import {readFileSync} from 'node:fs';
-import {points,loadDistrict,locate,clearance} from './atlas.js?v=19';
-import {catalog} from './interiors/viewer.js?v=19';
-import {volumes,views,promenades,labels,visitor,overview,transit,footprint} from './shuinan.js?v=19';
-import {addShuinan} from './shuinan-site.js?v=19';
+import {points,loadDistrict,locate,clearance} from './atlas.js?v=191';
+import {catalog} from './interiors/viewer.js?v=191';
+import {volumes,views,promenades,labels,visitor,overview,transit,footprint} from './shuinan.js?v=191';
+import {addShuinan} from './shuinan-site.js?v=191';
 import * as T from './three.js';
 
 globalThis.Path2D=class {moveTo(){}lineTo(){}closePath(){}};
 globalThis.fetch=async path=>new Response(readFileSync(path));
 await loadDistrict();
-assert.equal(points.length,122);
+assert.equal(points.length,155);
 assert.deepEqual([transit,visitor,overview],[119,120,121]);
 for(const i of [112,113,114,117,transit,visitor,overview]){
  const {x,z}=points[i];
@@ -29,10 +29,41 @@ for(const terrain of [()=>0,(x,z)=>.02*x-.03*z]){
  const parts=[],palette=[],trees=[];
  addShuinan(parts,palette,terrain,T,trees);
  assert(trees.length>100);
- assert.deepEqual(new Set(parts.map(p=>Math.floor(p.layer/100))),new Set([112,113,117,119,120,121]));
+ assert.deepEqual(new Set(parts.map(p=>Math.floor(p.layer/100))),new Set([112,113,117,119,120,121,...points.slice(122).map((p,i)=>i+122)]));
  for(const {v,f,n,indices,m} of parts){
   assert.equal(v.length,3*n);assert.equal(indices.length,3*f);assert.equal(m.length,f);
   assert(indices.every(i=>i<n));assert(m.every(i=>i<palette.length))
  }
 }
 console.log('Shuinan atlas, five zones, mesh ranges and terrain OK');
+const {cards,docks,length,sample,cyclePose,stationBase,loop,first,keys,shots}=await import('./waterfront.js?v=191');
+assert.equal(cards.length,points.length-first);
+assert.equal(new Set(keys).size,cards.length);
+assert.equal(new Set(docks.map(d=>d[0])).size,25);
+for(let i=0;i<cards.length;i++){
+ const {x,z}=cards[i];assert.equal(locate(x,z),first+i);assert(shots[i].every(s=>s.every(Number.isFinite)));
+ if(i+first>=stationBase)assert.equal(keys[i],'yb-'+docks[i+first-stationBase][0])
+}
+for(const [i,[num,name,addr,cap,lat,lng,x,z,a]] of docks.entries()){
+ assert.equal(+(num),Number(keys[i+stationBase-first].slice(3)));
+ for(let u=-6;u<=6;u+=2)for(let v=-2;v<=2;v++){
+  assert(clearance(x+u*Math.cos(a)-v*Math.sin(a),z+u*Math.sin(a)+v*Math.cos(a))<=8,'station edge '+name)
+ }
+ for(const [u,v,y,t,e,r] of shots[i+stationBase-first].slice(0,3)){
+  for(let j=0;j<=r*1.45;j+=.4)assert(clearance(u+j*Math.sin(t),v+j*Math.cos(t))<=8,'blocked station view '+name)
+ }
+}
+assert.deepEqual(loop.at(-1),loop[0]);
+assert(length>3900&&length<4800);
+for(let i=0;i<length;i+=.5){
+ const [x,z]=sample(i),[u,v]=sample(i+.5);
+ assert(Math.hypot(x-u,z-v)<.501);
+ assert.equal(clearance(x,z),3,'building near cycle track at '+i);
+ const pose=cyclePose(i);assert(Number.isFinite(pose.a));
+ assert.notEqual(locate(x,z),125,'path through cafe');
+ assert(![122,123,124,126].includes(locate(x,z)));
+ assert(locate(x,z)<stationBase,'path through station');
+ assert(Math.hypot(x-4633,z-546)>15,'cafe stair clearance')
+}
+assert.equal(locate(4848,787),123);assert.equal(locate(5118,816),124);
+console.log('Flagship, tower replacement, park destinations, 25 stations and continuous loop OK');

@@ -137,5 +137,22 @@ for(const [site,meta] of Object.entries(catalog)){
  if(site==='ticec'){blocked(0,11);blocked(-20,2);blocked(6,0);blocked(11.6,2);free(-12,7);free(15,7)}
  if(site==='park-visitor'){blocked(7.34,9.4);blocked(9.46,-5);blocked(1.3,-.82);free(2.7,-8);free(0,16)}
  if(site==='film'){blocked(4.42,6.38);blocked(4,-11.8);blocked(0,3.24);free(11.5,5);free(0,-8)}
+ if(site==='giant-flagship'){
+  blocked(-4,6);blocked(2.54,3);blocked(-.25,-8.58);blocked(1,6,4.1);
+  for(let i=0;i<265;i++){const z=12.56-.05*i;free(0,z);free(.75,z)}
+  let y=0;
+  for(let i=0;i<=520;i++){
+   const z=3.6-Math.min(i,520-i)*.05;
+   const h=floorHeight(main,5.55,z,y);
+   assert(h!==null&&Math.abs(h-y)<.03,'flagship stair continuity');
+   y=h;if(i===260)assert.equal(y,4.1)
+  }
+  assert.equal(y,0);
+  for(const x of [3.9,5.55])assert.equal(floorHeight(main,x,-9,4.1),4.1)
+ }
+ if(site==='funkyland'){
+  for(let i=0;i<330;i++)free(0,13.42-i*.05);
+  blocked(3.2,5);blocked(-2,-4.72);blocked(5.69,2.05)
+ }
  console.log(site,world.hotspots.length,'stops: desktop + portrait reachability and collisions OK');
 }

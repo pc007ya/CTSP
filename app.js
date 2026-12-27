@@ -2,7 +2,7 @@ import {shopId,slug,shotNames,shopView,cameraList,door,beginWalk,step,local} fro
 import {ground,relief,loadGround,slopeScene} from './terrain.js?v=17'
 import {sim} from './traffic.js?v=17'
 import {icon} from './icons.js?v=9'
-import {points,footprints,drawMap,loadDistrict,locate,clearance} from './atlas.js?v=182'
+import {points,footprints,drawMap,loadDistrict,locate,clearance} from './atlas.js?v=lm1'
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,f)=>a+(b-a)*f,lerpAngle=(a,b,t)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t
 const world=$('#world'),plan=$('#plan'),map=plan.getContext('2d'),mini=$('#mini').getContext('2d'),panel=$('#panel'),pad=$('#stick')

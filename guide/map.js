@@ -41,8 +41,10 @@ function district(ctx,id,mini,s){
    if(mini&&width<8)continue
    ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke(path)
   }else{
+   if(layer.id===110)ctx.globalAlpha=layer.id===id?.46:.15
    ctx.fillStyle=layer.id===id?'#80b5ff':color;ctx.fill(path)
    if(layer.id>=0&&!mini){ctx.lineWidth=Math.min(2,1.3/s);ctx.strokeStyle=layer.id===id?'#2664dd':'#839bb2';ctx.stroke(path)}
+   if(layer.id===110)ctx.globalAlpha=1
   }
  }
  ctx.restore()

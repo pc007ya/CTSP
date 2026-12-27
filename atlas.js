@@ -30,7 +30,9 @@ const cell=(x,z)=>Math.floor(x/80)+160*Math.floor(z/80)
 export async function loadDistrict(){
  const response=await fetch('./streets17.json')
  if(!response.ok)throw new Error('District data unavailable')
- const {roads,lots,green,landmarks}=await response.json()
+ const {roads:base,lots,green,landmarks}=await response.json()
+ const zone=await import('./guide/links.js').then(m=>m.supplement(base)).catch(()=>null)
+ const roads=zone?.roads||base
  shopMap(lots,landmarks)
  // 中港大樓與雨棚分別提供飛行淨空。
  landmarks[109]=[[[[1394.62,2681.81],[1424.78,2723.7],[1435.29,2725.3],[1442.81,2677.52],[1396.4,2670.41]],75],[[[1387.5858,2694.0324],[1410.9576,2726.494],[1421.3859,2718.9858],[1398.0141,2686.5242]],6.7]]
@@ -64,6 +66,11 @@ export async function loadDistrict(){
  }
  const blocks=group('#cdd7dc')
  for(let [poly,h] of lots){line(blocks,poly);index(poly,h,-1)}
+ // Keep the additional ground plans out of the WebGL flight clearance index.
+ if(zone){
+  const front=group('#b6c9cc')
+  for(const [poly] of zone.lots)line(front,poly)
+ }
  for(let [id,list] of Object.entries(landmarks)){
   let path=group(({水湳:'#c6b09b',醫院:'#dd9da3',道路:'#dbc588',星巴克:'#42816a',全家:'#3688bd','7-ELEVEN':'#e88743',麥當勞:'#d75346',商場:'#d6ae74'})[points[id]?.brand]||([46,48].includes(+id)?'#89b974':'#aabfd1'),0,+id)
   for(let [poly,h] of list){line(path,poly);index(poly,h,+id)}
@@ -110,13 +117,16 @@ function district(ctx,id,mini,s){
    if(mini&&width<8)continue
    ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke(path)
   }else{
+   if(layer.id===110)ctx.globalAlpha=layer.id===id?.46:.15
    ctx.fillStyle=layer.id===id?'#80b5ff':color;ctx.fill(path)
    if(layer.id>=0&&!mini){ctx.lineWidth=Math.min(2,1.3/s);ctx.strokeStyle=layer.id===id?'#2664dd':'#839bb2';ctx.stroke(path)}
+   if(layer.id===110)ctx.globalAlpha=1
   }
  }
  ctx.restore()
 }
 const streetNames=[
+ [3547,1963,'黎明路三段',1.54],[3930,1658,'漢翔路',-.31],[4105,2030,'西安街',-.42],[4217,2128,'福星路',1.24],[4210,2307,'逢甲路',-.45],[4460,2400,'文華路',1.18],[4695,1769,'凱旋七路',-.32],[3764,1539,'福星北路',.23],[4732,351,'經貿八路',-.03],
  [2777,2553,'福科路',-.07],[3830,-113,'廣福陸橋',-.04],[4305,47,'科湳愛琴橋',.81],[4944,563,'中科路',.56],[5300,1166,'經貿路一段',1.14],[3597,2681,'黎明路三段',1.28],[5060,763,'月牙灣',-.35],[4812,1112,'中央公園',1.2],
  [51,3280,'約農路',-1.46],[420,3408,'力行路',-.14],[-259,3663,'文理大道',-.02],[1640,2160,'西屯路三段',.14],
  [310,1793,'國祥街',-1.455],[256,1740,'國安二路',.045],[777,-236,'科雅路',-1.55],[643,-318,'科雅一路',.059],

@@ -78,6 +78,9 @@ async function init(){
  if(!response.ok)throw Error('missing base')
  const source=await response.json()
  roads=networks(source.roads)
+ // Keep the five independent itineraries on their original stationing.
+ const overlay=await import('./links.js').then(m=>m.supplement(source.roads)).catch(()=>null)
+ if(overlay){source.roads=overlay.roads;source.lots.push(...overlay.lots)}
  prepare(source)
  show=guide(roads,view,select)
  for(const [i,p] of [...notes,...points].entries()){

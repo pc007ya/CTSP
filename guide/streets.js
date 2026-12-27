@@ -1,0 +1,252 @@
+import {supplement} from './links.js'
+import {drop,extra,points} from './data.js'
+const $=sel=>document.querySelector(sel), canvas=$('#map'),ctx=canvas.getContext('2d',{alpha:false})
+const stops=[
+ ['A','福科路','福科路 × 黎明路三段','main',3499.15,'沿福科路的兩座橋接進黎明路三段。把滑桿拉到最左側，可從中科端查看整條主線。'],
+ ['B','黎明路','黎明路三段北段','main',4465,'從福星北路口往北，接凱旋路與中科路。科湳愛琴橋是另一層的橋梁，未把投影相交處當成路口。'],
+ ['C','逢甲','福星路 × 西安街','wu',676.9,'福星路由黎明路接向逢甲路。原本省略的西安街路口已對位，校園內部留在街區路網之外。'],
+ ['D','漢翔','漢翔路 × 福星北路','han',790,'沿漢翔路看福星北路的兩個交會點，再到漢翔東路與文華路。僅呈現一般街區。'],
+ ['E','水湳','中科路 × 經貿八路','main',6273.01,'沿用黎明路三段接中科路的地面路口，再接經貿八路。附近建物資料稀疏，空白處仍待核對。'],
+ ['F','西安街','西安街接凱旋七路','park',1210,'沿逢甲北側抵達凱旋七路。圖上保留凱旋路兩側各自的路口，繼續到公園旁。'],
+ ['G','文華路','逢甲路 × 文華路','market',456.7,'在逢甲路口接文華路南段，北段另由西安街相接。校園與商圈步行空間不畫成車行捷徑。'],
+ ['H','福星北','福星北路接福星路','north',620,'由黎明路三段一側看福星北路的道路曲線，經漢翔路、福星北二街往福星路。']
+]
+const labels=[
+ [3533,2484,'福科路口'],[3535,2185,'黎明路三段'],[4175,1960,'西安街口'],[4020,1627,'漢翔路口'],[4281,2272,'逢甲路口'],[4536,290,'黎明路三段口'],[4661,353,'經貿八路口'],[4839,1725,'凱旋路口'],
+ [2640,2563,'福安橋'],[2960,2540,'福墩橋'],[3310,2517,'福科路'],[2290,2555,'福科路'],[3557,1518,'福星北路口'],[3561,2102,'福星路口'],[3572,1772,'漢翔路口'],[4165,585,'凱旋路口'],[4176,1573,'漢翔東路口'],[4414,2229,'文華路口'],[4662,1784,'凱旋七路'],[3922,2070,'西安街'],[4312,1955,'文華路'],[4700,392,'中科路'],[4540,2421,'文華路'],[5020,1668,'凱旋東街'],[4366,421,'黎明路三段'],[3714,1009,'黎明路三段'],[3528,2300,'黎明路三段'],[3908,1537,'福星北路'],[3810,1690,'漢翔路'],[3670,1760,'漢翔北街'],[3977,1947,'福星路'],[4175,2320,'逢甲路'],[3775,1854,'福星北二街'],[3422,2575,'福科二路'],[3755,2750,'黎明路三段'],[4950,533,'中科路'],[5175,1554,'中央公園'],[4400,148,'科湳愛琴橋'],[4551,415,'會展中心'],[4722,570,'綠美圖'],[1758,2478,'福科路'],[1080,2388,'福科路'],[605,2471,'福科路'],[76,2582,'東大路口']
+]
+const SQ=Math.sqrt(.91),clip=(a,b,c)=>Math.max(b,Math.min(c,a)),gap=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1])
+let db,base,links,paths,blocks,roads,green,ray,ids,at=0,mode=0,scale=1,dx=0,dz=0,active,night=false,tilt=false,prior=false,task=0,drag=null
+function schedule(){
+ if(!task)task=requestAnimationFrame(()=>{task=0;paint()})
+}
+function model(p){
+ let len=0,pts=[]
+ for(let i=1;i<p.length;i++){
+  const a=p[i-1],b=p[i],l=gap(a,b)
+  if(l){pts.push({a,b,len,l});len+=l}
+ }
+ return {len,pts}
+}
+function sample(p,s){
+ let k=p.pts.find(q=>s<=q.len+q.l)||p.pts.at(-1)
+ return k.a.map((v,j)=>v+(k.b[j]-v)*clip((s-k.len)/k.l,0,1))
+}
+function select(i){
+ halt()
+ mode=i;const [id,short,name,key,start,story]=stops[i]
+ ray=paths[key];ids=links.paths[key];at=start;dx=dz=0;scale=1
+ $('#area').textContent=id+'　'+(key==='main'?'中科至水湳':'街區支線')
+ $('#name').textContent=name;$('#summary').textContent=story
+ document.querySelectorAll('#stops button').forEach((b,j)=>b.ariaPressed=String(i===j))
+ if(location.hash!=='#sources')history.replaceState(null,'','#'+id)
+ schedule()
+}
+function bounds(p){
+ let x=0,z=0
+ for(let q of p){x+=q[0];z+=q[1]}
+ const c=[x/p.length,z/p.length]
+ return {p,c,r:Math.max(...p.map(q=>gap(q,c)))}
+}
+function style(c,p,fill,line,w=1,closed=true){
+ if(!p.length)return
+ c.beginPath();c.moveTo(...p[0]);for(let j=1;j<p.length;j++)c.lineTo(...p[j])
+ if(closed)c.closePath()
+ if(fill){c.fillStyle=fill;c.fill()}
+ if(line){c.strokeStyle=line;c.lineWidth=w;c.stroke()}
+}
+function dot(c,p,r,fill,line,width){
+ c.beginPath();c.arc(...p,r,0,2*Math.PI);c.fillStyle=fill;c.fill()
+ if(line){c.strokeStyle=line;c.lineWidth=width;c.stroke()}
+}
+function overview(point) {
+ const c=$('#overview').getContext('2d'),T=([x,z])=>[88+(SQ*x-.3*z)*.093,-71+(.3*x+SQ*z)*.093]
+ c.fillStyle='#e9f0ed';c.fillRect(0,0,600,304);c.lineCap='round'
+ for(const layer of roads[+prior])if(layer.c[1]>-180&&layer.c[0]>-180)style(c,layer.p.map(T),null,'#cbdad7',1.45,false)
+ for(const key of ['main','han','park','wu','market','north','east'])style(c,paths[key].line.map(T),null,'#6f93c4',4,false)
+ style(c,ray.line.map(T),null,'#00796d',6,false)
+ c.fillStyle='#294e56';c.font='600 22px system-ui'
+ for(const [text,x,z]of [['中科',42,123],['福科路',168,164],['水湳',458,51],['逢甲',437,290]])c.fillText(text,x,z)
+ dot(c,T(point),10,'#ed773b','#fff',4)
+}
+function paint(){
+ if(!ray)return
+ const W=canvas.clientWidth,H=canvas.clientHeight,R=window.devicePixelRatio||1
+ const point=sample(ray,at),x=point[0]+dx,z=point[1]+dz
+ const unit=scale*Math.min(W/500,H/365);const a=tilt?.49:Math.PI/2,f=H*.76,L=f/unit,si=Math.sin(a),co=Math.cos(a),h=H*(tilt?.54:.52)
+ if(canvas.width!==Math.round(W*R)||canvas.height!==Math.round(H*R)){canvas.width=Math.round(W*R);canvas.height=Math.round(H*R)}
+ const c=ctx;c.setTransform(R,0,0,R,0,0);c.lineJoin='round';c.lineCap='round'
+ const flat=p=>[SQ*(p[0]-x)-.30*(p[1]-z),.30*(p[0]-x)+SQ*(p[1]-z)]
+ const project=(p,y=0)=>{const [u,v]=flat(p),s=f/Math.max(1,L-v*co-y*si);return [W/2+u*s,h+(v*si-y*co)*s]}
+ const T=p=>project(p),H0=tilt?h-f*si/co:0,day=!night
+ const visible=q=>{
+  const [u,v]=flat(q.c),d=L-co*v,extra=q.r+65
+  return d+extra>0&&Math.abs(u)<(d+extra)*W*.55/f+extra&&v>-L*3.8-extra&&v<L+extra
+ }
+ const accent=day?'#007b71':'#45ebc4',other=day?'#557bbb':'#88b9ff',line=day?'#697f82':'#334f5d'
+ c.fillStyle=day?'#eae9df':'#182c34';c.fillRect(0,0,W,H)
+ for(const q of green)if(visible(q))style(c,q.p.map(T),day?q.color:(['#85c4dd','#94cede'].includes(q.color)?'#21435e':'#1c4239'))
+ const near=roads[+prior].filter(visible)
+ for(const [p]of base.landmarks[110])style(c,p.map(T),day?'#a5ada9':'#30404a')
+ // Individual faces project both edges; joins are round. A casing is a map symbol, never a lane marking.
+ function stroke(q,col,wide,minimum){
+  if(!tilt)return style(c,q.p.map(T),null,col,Math.max(minimum,wide*unit),false)
+  let prev,prevV
+  for(const p of q.p){
+   const v=flat(p)[1]
+   if(prev&&Math.min(v,prevV)<L&&Math.max(v,prevV)>-4*L){
+    const n=Math.max(1,Math.ceil(Math.abs(v-prevV)/(L*.15)))
+    let last=T(prev)
+    for(let j=1;j<=n;j++){
+     let vv=prevV+(v-prevV)*j/n
+     const b=T([prev[0]+(p[0]-prev[0])*j/n,prev[1]+(p[1]-prev[1])*j/n])
+     if(vv<L*1.1&&vv>-5*L)style(c,[last,b],null,col,Math.max(minimum,wide*f/Math.max(L*.22,L-co*vv)),false)
+     last=b
+    }
+   }
+   prev=p;prevV=v
+  }
+ }
+ const buildings=blocks.filter(q=>visible(q)&&!(prior&&q.new))
+ if(tilt)for(const q of buildings){
+  if(flat(q.c)[1]>L)continue
+  style(c,q.p.map(([a,b])=>T([a+q.height*.45,b+q.height*.31])),day?'#21404922':'#06111877')
+ }
+ for(const q of near)stroke(q,line,q.w+1.9,2.6)
+ for(const q of near)stroke(q,tilt?(day?'#879093':'#394c5b'):(day?'#fff':'#374c56'),q.w,1.6)
+ const selected=new Set(ids.map(Math.abs))
+ if(!prior){
+  for(const q of near)if(q.other&&!selected.has(q.index))stroke(q,other,q.w*.46,2.3)
+  for(const q of near)if(selected.has(q.index))stroke(q,day?'#e8fff8':'#153037',q.w*.70,5)
+  for(const q of near)if(selected.has(q.index))stroke(q,accent,q.w*.49,3.3)
+ }
+ buildings.sort((a,b)=>flat(a.c)[1]-flat(b.c)[1])
+ for(const q of buildings){
+  const v=flat(q.c)[1];if(tilt&&(v>L||v< -3.6*L))continue
+  const roof=q.p.map(p=>project(p,tilt?q.height:0))
+  if(tilt){
+   const nearFace=[]
+   for(let i=0;i<q.p.length;i++){
+    const j=(i+1)%q.p.length,A=T(q.p[i]),B=T(q.p[j])
+    const score=flat(q.p[i])[1]+flat(q.p[j])[1]
+    nearFace.push({i,j,A,B,score})
+   }
+   for(const {i,j,A,B} of nearFace.sort((a,b)=>a.score-b.score)){
+    let shade=(B[1]-A[1])/(gap(A,B)||1),mid=shade>.1
+    const wall=day?(q.new?(mid?'#85a9aa':'#adc4be'):(mid?'#9daeb7':'#becdd1')):(mid?'#304658':'#475969')
+    style(c,[A,B,roof[j],roof[i]],wall,day?'#6c878a50':'#273a48',.5)
+    const floors=Math.min(19,Math.round(q.height/3.18))
+    if(gap(A,B)>10&&gap(roof[i],A)>floors*3.9&&floors>1){
+     for(let m=1;m<floors;m++){
+      const a=project(q.p[i],q.height*m/floors),b=project(q.p[j],q.height*m/floors)
+      style(c,[a,b],null,day?'#45718080':(m+i+q.id)%4===0?'#ffd891':'#203543',day?1.2:1.5,false)
+     }
+    }
+   }
+  }
+  const fill=day?(q.new?(tilt?'#d3e3df':'#9dbebe'):q.land?'#c3a687':'#ced6db'):(q.new?'#446c75':q.land?'#856e55':'#465766')
+  style(c,roof,fill,day?'#849b9e':'#263f50',.7)
+ }
+ if(tilt){
+  const mist=c.createLinearGradient(0,H0,0,H*.39)
+  mist.addColorStop(0,day?'#ebf3ef':'#344659');mist.addColorStop(.4,day?'#ecf2efdd':'#344659dd');mist.addColorStop(1,day?'#effafa00':'#30405000')
+  c.fillStyle=mist;c.fillRect(0,H0,W,H*.4)
+  const sky=c.createLinearGradient(0,0,0,H0)
+  sky.addColorStop(0,day?'#94cee3':'#0d213b');sky.addColorStop(1,day?'#ebf3ef':'#344659');c.fillStyle=sky;c.fillRect(0,0,W,H0+.5)
+ }
+ const on=(p,margin)=>p[0]>=margin&&p[0]<W-margin&&p[1]>Math.max(H0+20,margin)&&p[1]<H-margin
+ let count=0
+ if(!prior)for(const [id,p,branches,had]of links.junctions){
+  let q=T(p)
+  if(!had&&on(q,8)&&(!tilt||flat(p)[1]>-2*L&&flat(p)[1]<L)){dot(c,q,4.9,'#ffb345','#754424',1.25);count++}
+ }
+ let u=T(point)
+ const pad=W<500?13:15
+ c.font='650 '+pad+'px system-ui';c.textBaseline='middle';c.textAlign='center'
+ const boxes=[[0,0,235,61],[W-79,H-175,W,H],[W-78,0,W,78],[0,H-60,120,H],[u[0]-16,u[1]-16,u[0]+16,u[1]+16]]
+ const seen=new Set()
+ for(const [a,b,t] of labels){
+  if(seen.has(t))continue
+  const [X,Y]=T([a,b]),w=c.measureText(t).width*.5+6
+  if(tilt&&(flat([a,b])[1]<-1.9*L||flat([a,b])[1]>.92*L))continue
+  if(X<w+3||X>W-w-3||Y<Math.max(H0+32,45)||Y>H-24)continue
+  for(const yy of [Y-23,Y+24]){
+   const box=[X-w,yy-13,X+w,yy+13]
+   if(boxes.some(([l,b,r,d])=>box[0]<r+5&&box[2]>l-5&&box[1]<d+5&&box[3]>b-5))continue
+   boxes.push(box);seen.add(t)
+   c.beginPath();c.roundRect(X-w,yy-12,w*2,24,6);c.fillStyle=day?'#fffefaed':'#10252deb';c.fill()
+   c.fillStyle=day?'#174850':'#e9f9fa';c.fillText(t,X,yy);break
+  }
+ }
+ if(on(u,0)){dot(c,u,15,'#ed713939');dot(c,u,8,'#ec6b32','white',3);dot(c,u,2,'white')}
+ c.fillStyle=day?'#193f46':'#fff';c.fillText('N',W-28,19)
+ style(c,[[W-28,31],[W-21,48],[W-28,44],[W-35,48]],day?'#123e45':'#fff')
+ if(!tilt){
+  const size=[1,2,5,10,20,50,100,200,500,1000].filter(n=>n*unit<85).at(-1)||1
+  c.textAlign='left';c.lineWidth=4;c.strokeStyle=day?'#ffffff':'#182c34';c.strokeText(size+' m',16,H-38);c.fillText(size+' m',16,H-38)
+  style(c,[[16,H-27],[16,H-22],[16+size*unit,H-22],[16+size*unit,H-27]],null,c.fillStyle,2,false)
+ }
+ let d=at,k=ids.at(-1)
+ for(const id of ids){k=id;const len=roads[0][Math.abs(id)].len;if(d<=len)break;d-=len}
+ const [,width,title]=db.roads[Math.abs(k)]
+ $('#road').textContent=title;$('#measure').textContent=Math.round(at)+' / '+Math.round(ray.len)+' m'
+ $('#station').value=at/ray.len*10000
+ document.querySelector('.legend').style.visibility=prior?'hidden':'visible'
+ $('#detail').textContent=(prior?'原圖 3299f80　':'更新圖　')+'模型路幅 '+width+' m　·　'+(tilt?'立面示意':'北向圖')+'　·　'+(prior?'舊建物':buildings.filter(q=>q.new&&on(T(q.c),0)).length+' 筆新增外廓在視野內')
+ $('#forward').disabled=at>=ray.len;$('#back').disabled=at<=0
+ $('#play').textContent=active?'暫停':at===ray.len?'重看':'沿線看'
+ canvas.dataset.station=at.toFixed(2);canvas.dataset.state=[stops[mode][0],prior?'before':'after',night?'night':'day',tilt?'oblique':'map'].join('-')
+ canvas.dataset.center=[x,z].map(n=>n.toFixed(2)).join(',');canvas.dataset.nodes=count
+ overview(point)
+}
+function halt(){if(active)cancelAnimationFrame(active);active=0}
+function seek(s){at=clip(s,0,ray.len);dx=dz=0;schedule()}
+function run(){
+ if(active){halt();schedule();return}
+ if(at>=ray.len)at=0
+ let last=performance.now()
+ function tick(now){
+  if(now-last>=60){seek(at+Math.min(now-last,150)*.075);last=now}
+  active=at>=ray.len?0:requestAnimationFrame(tick)
+ }
+ active=requestAnimationFrame(tick)
+}
+async function boot(){
+ const response=await fetch('../streets17.json')
+ if(!response.ok)throw Error('原街圖無法取得')
+ base=await response.json();db=await supplement(base.roads);links=db.link
+ paths=Object.fromEntries(Object.entries(db.paths).map(([k,p])=>[k,{line:p,...model(p)}]))
+ const mapRoad=([p,w,n],i)=>({...bounds(p),w,index:i,other:Object.hasOwn(links.ways,i),len:model(p).len})
+ roads=[db.roads.map(mapRoad),base.roads.map(mapRoad)]
+ const mass=([p,height],id)=>({...bounds(p),height,id})
+ blocks=[...base.lots.filter((_,i)=>!drop.includes(i)).map(mass),...Object.entries({...base.landmarks,...extra}).filter(([k])=>k!=='110').flatMap(([k,b])=>b.map((m,i)=>({...mass(m,i),land:true}))),...db.lots.map((b,i)=>({...mass(b,i),new:true}))]
+ green=base.green.map(([p,color])=>({...bounds(p),color}))
+ for(const [i,[id,title]] of stops.entries()){
+  const b=document.createElement('button'),code=document.createElement('b');code.textContent=id;b.append(code,title);b.id='zone-'+id;b.onclick=()=>select(i);$('#stops').append(b)
+ }
+ for(const [sel,toggle]of [['#tilt',()=>tilt=!tilt],['#night',()=>night=!night],['#compare',()=>prior=!prior]]){
+  const b=$(sel);b.onclick=()=>{halt();b.ariaPressed=String(toggle());$('#compare').textContent=prior?'看更新':'看原圖';schedule()}
+ }
+ $('#play').onclick=run
+ $('#station').oninput=e=>{halt();seek(ray.len*e.target.value/10000)}
+ $('#back').onclick=()=>{halt();seek(at-50)};$('#forward').onclick=()=>{halt();seek(at+50)}
+ const zoom=n=>{scale=clip(scale*n,.23,3.6);schedule()}
+ $('#plus').onclick=()=>zoom(1.4);$('#minus').onclick=()=>zoom(1/1.4)
+ $('#locate').onclick=()=>{halt();dx=dz=0;scale=1;schedule()}
+ canvas.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.18:1/1.18)}
+ canvas.onpointerdown=e=>{halt();canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,dx,dz];schedule()}
+ canvas.onpointermove=e=>{
+  if(!drag||!canvas.hasPointerCapture(e.pointerId))return
+  const s=scale*Math.min(canvas.clientWidth/500,canvas.clientHeight/365),X=(e.clientX-drag[0])/s,Z=(e.clientY-drag[1])/s/(tilt?.47:1)
+  dx=clip(drag[2]-SQ*X-.30*Z,-850,850);dz=clip(drag[3]+.30*X-SQ*Z,-850,850);schedule()
+ }
+ canvas.onlostpointercapture=()=>drag=null
+ canvas.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();halt();seek(at+(e.key==='ArrowLeft'?-50:50))}}
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){halt();schedule()}})
+ const pick=()=>select(Math.max(0,stops.findIndex(s=>s[0]===location.hash.slice(1))))
+ addEventListener('hashchange',pick);new ResizeObserver(schedule).observe(canvas)
+ $('#wait').hidden=true
+ if(location.hash==='#sources')$('#sources').open=true
+ pick()
+}
+boot().catch(e=>{console.error(e);$('#wait').textContent='街圖未能完整載入。請重新整理，或由上方返回分流導覽。'})

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>福科路到水湳｜中科漫遊</title>
+<meta name="theme-color" content="#103e43"><link rel="icon" href="data:,">
+<link rel="stylesheet" href="./streets.css">
+</head>
+<body>
+<header><nav><a href="../" id="home">‹　中科漫遊</a><span>西屯街區</span><a href="./" id="flow">分流導覽　↗</a></nav></header>
+<main>
+<div class="heading"><h1>福科路到水湳</h1><span>街區模型・非實地導航</span></div>
+<div id="stops" aria-label="選擇街區"></div>
+<div class="grid">
+<section>
+<div id="stage">
+<canvas id="map" aria-label="中科與水湳街區。可拖曳檢視，使用下方滑桿沿道路移動。" tabindex="0"></canvas>
+<div class="tools"><button id="tilt" aria-pressed="false">斜視</button><button id="night" aria-pressed="false">夜景</button><button id="compare" aria-pressed="false">看原圖</button></div>
+<div id="zoom"><button id="plus" aria-label="放大">＋</button><button id="minus" aria-label="縮小">−</button><button id="locate">復位</button></div>
+<div id="credit">© OpenStreetMap contributors　·　臺中市政府</div>
+<div id="wait" role="status">載入原街圖與沿街建物…</div>
+</div>
+<div class="legend"><span><i></i>所選路段</span><span><i></i>其餘接段</span><span><i></i>補回路口</span><span><i></i>增補建物</span></div>
+</section>
+<aside>
+<small id="area"></small><h2 id="name"></h2>
+<p id="summary"></p>
+<div id="track"><b id="road"></b><output for="station" id="measure"></output></div>
+<input type="range" min="0" max="10000" step="1" id="station" value="0" aria-label="沿選定圖線移動">
+<div class="actions"><button id="back">− 50 m</button><button id="play">沿線看</button><button id="forward">＋ 50 m</button></div>
+<p id="detail"></p>
+<canvas id="overview" width="600" height="304" aria-label="街區位置總圖，圓點為觀察站位"></canvas>
+<p class="fine">沿線看會跟隨圖上的道路中心線。你可以拖動地圖，按「復位」回到觀察點。斜視使用平地上的建物外廓估高，日夜光影為示意。</p>
+</aside>
+</div>
+<details id="sources"><summary>道路、建物與資料限制</summary>
+<p>原圖已有福科路、福安橋、福墩橋及黎明路三段。對照圖使用同一鏡位，依 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors／ODbL</a> 的同一條道路補回簡化時略去的節點。<a href="./link-road.json">路口與道路差異資料</a> 採 ODbL 1.0。中科路高架與地面路口分開，校內或未確認通行的連接不納入。路寬是模型顯示值，跟隨圖線的方向與長度不代表通行權、路線建議或實測里程。橋面高度與縱坡未核實。</p>
+<p>沿街建物採 <a href="https://data.gov.tw/dataset/169806">臺中市政府 114 年建物成果資料</a>，依 <a href="https://data.gov.tw/license">政府資料開放授權條款第 1 版</a> 轉換座標、裁選，新增 1,160 個建物外廓。樓層欄位每層以 3.18 m 顯示，外牆與窗格為示意。原圖與新圖皆有未收錄建物，空白不代表空地。</p>
+<p>對照依據　<a href="https://www.taichung.gov.tw/1975232/post">中科路與經貿八路口</a>　<a href="https://www.construction.taichung.gov.tw/1346947/post">西安街銜接水湳</a>　<a href="https://web.admission.fcu.edu.tw/114/college/spc/fcumap.pdf">逢甲校區圖</a>　<a href="https://www.taichung.gov.tw/1535345/post">科湳愛琴橋</a>。公告反映當時工程，未核實現行管制。漢翔只呈現街道與一般沿街量體。沒有新增校內通道或自行車導航。</p>
+</details>
+</main>
+<script type="module" src="./streets.js"></script>
+</body></html>

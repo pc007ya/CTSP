@@ -22,6 +22,13 @@
  body.map:has(#indoor-enter:not([hidden])) #scale{bottom:calc(280px + env(safe-area-inset-bottom))!important}
  body:has(#indoor-enter:not([hidden])) #controls{bottom:calc(273px + env(safe-area-inset-bottom))}
 }
+#street-go{position:absolute;top:calc(var(--pad) + 63px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#0b5451;color:white;padding:8px 15px;border-radius:28px;text-decoration:none;box-shadow:0 2px 10px #163f4326;font-weight:700;font-size:14px;white-space:nowrap}
+#street-go:hover{background:#103b43}
+.fly #street-go,.render #street-go{display:none}
+@media(max-width:750px){#street-go{top:calc(124px + env(safe-area-inset-top));font-size:13px;padding:7px 12px}}
+@media(max-height:530px){#street-go{display:none}}
+#street-list{display:none;font-weight:700;text-align:center;color:#16584c;padding:7px}
+#panel:has(#queryPlace) #street-list{display:block}
 </style>
 </head>
 <body>
@@ -39,6 +46,7 @@
 </nav>
 <div class="tools"><button id="help" class="glass round" aria-label="操作說明" title="操作說明"><i data-i="help"></i></button><button id="full" class="glass round" aria-label="全螢幕" title="全螢幕"><i data-i="full"></i></button></div>
 </header>
+<a href="./guide/streets.html" id="street-go">福科路・逢甲・水湳　↗</a>
 <section id="card" class="glass">
 <div class="row"><span id="category"></span><span class="count"><b id="num"></b> / 119</span><button id="prev" aria-label="上一個地標"><i data-i="left"></i></button><button id="next" aria-label="下一個地標"><i data-i="right"></i></button></div>
 <h1 id="name"></h1><p id="description"></p>
@@ -62,9 +70,9 @@
 <div id="radar" class="glass"><canvas id="mini" width="400" height="248" aria-label="園區縮圖，點擊前往"></canvas><button id="expand" title="切換 2D 地圖" aria-label="切換 2D 地圖"><i data-i="expand"></i></button></div>
 <div id="scale"></div>
 <div id="flight"><div id="walking" hidden class="glass" role="status"></div><div id="stick" class="joystick"><div></div></div><div id="alt"><button data-key="KeyE" aria-label="上升"><i data-i="up"></i></button><button data-key="KeyQ" aria-label="下降"><i data-i="down"></i></button></div><button id="exit" class="glass"><i data-i="left"></i><span id="exitText">退出飛行</span></button><button id="turn" class="glass" hidden>轉身</button></div>
-<div id="credit"><a href="https://registry.opendata.aws/copernicus-dem/">Copernicus DEM</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
+<div id="credit"><a href="./guide/streets.html#sources">臺中市政府建物</a> · <a href="https://registry.opendata.aws/copernicus-dem/">Copernicus DEM</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
 <div id="loading"><span></span>正在載入中科與西屯</div>
 <div role="status" id="toast"></div>
-<dialog id="panel" class="glass"><button id="close" aria-label="關閉"><i data-i="close"></i></button><a id="guide-list" href="./guide/">分流導覽 · 155 個地標與水湳資訊</a><div id="modal"></div></dialog>
-<script type="module" src="./app.js?v=187"></script>
+<dialog id="panel" class="glass"><button id="close" aria-label="關閉"><i data-i="close"></i></button><a id="guide-list" href="./guide/">分流導覽 · 155 個地標與水湳資訊</a><a id="street-list" href="./guide/streets.html">福科路到水湳・街區漫遊</a><div id="modal"></div></dialog>
+<script type="module" src="./app.js?v=lm1"></script>
 </body></html>

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#103e43">
+<title>分流導覽｜中科漫遊</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="./guide.css">
+</head><body>
+<header><div class="bar"><a href="../" id="home">‹　中科漫遊</a><span>2D 分流導覽</span><button id="directory" aria-controls="side" aria-expanded="false">地標列表</button></div></header>
+<main>
+<aside id="side"><h1>探索地標</h1>
+<div class="quick"><button data-pick="campus">東海步行</button><button data-pick="south">東大路</button><button data-pick="visit">中央公園</button></div>
+<label for="query">搜尋 155 個地標與 2 則資訊</label>
+<input id="query" type="search" autocomplete="off" placeholder="地標、門市、站號或路名">
+<div id="count" role="status"></div><div id="list"></div></aside>
+<div id="content"><section id="modal"><div id="network-guide" tabindex="-1"><h2>正在開啟地圖…</h2><p>若無法載入，請重新整理或<a href="../">返回中科漫遊</a>。</p></div></section>
+<section id="more"><b>水湳拾景</b><div class="quick"><button data-pick="p119">轉運中心</button><button data-pick="flyjoy">飛樂</button><button data-pick="park-senses">感官與步道</button><button data-pick="ring">環園自行車</button></div></section>
+<footer>圖面及位置供虛擬導覽，未核實的路口不接線。機場外圈待核。<br>底圖 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>　·　<a href="https://www.youbike.com.tw/region/i/stations/list/">YouBike 站點查詢</a></footer></div>
+</main><script type="module" src="./guide.js"></script></body></html>

@@ -4,10 +4,25 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="theme-color" content="#e7f3fe">
 <title>中科漫遊 · CTSP Explorer</title>
-<meta name="description" content="從東大路出發，以 2D 地圖、3D 建築和自由飛行，探索中科臺中園區與西屯街區的三十處地標。">
+<meta name="description" content="探索中科與西屯的 3D 地標，或開啟分流導覽，查看東海、東大路與中央公園的 2D 路線及 155 個地標。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%232559ef' d='M0 26 14 3 21 15 15 26Z'/%3E%3Cpath fill='%2327c5ad' d='M16 26 24 12 32 26Z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="./style.css?v=182">
 <link rel="stylesheet" href="./interiors/viewer.css?v=185">
+<style>
+#card .action{gap:6px}
+#card .action button{white-space:nowrap;gap:4px}
+#guide-link,#guide-list{display:flex;align-items:center;justify-content:center;border-radius:12px;background:#d5f4ed;color:#005753;text-decoration:none;font-weight:700;font-size:14px}
+#guide-link{padding:0 10px;align-self:stretch;min-height:34px}
+#guide-link:hover,#guide-list:hover{background:#b8eddf}
+#guide-list{display:none;margin:12px 56px 0 20px;min-height:38px}
+#panel:has(#queryPlace) #guide-list{display:flex}
+@media(max-width:355px),(max-height:530px){#card .action button,#guide-link{font-size:12px}#guide-link{padding:0 7px}#card .action i{display:none}}
+.map #scale{white-space:nowrap}
+@media(max-width:750px) and (min-height:691px){
+ body.map:has(#indoor-enter:not([hidden])) #scale{bottom:calc(280px + env(safe-area-inset-bottom))!important}
+ body:has(#indoor-enter:not([hidden])) #controls{bottom:calc(273px + env(safe-area-inset-bottom))}
+}
+</style>
 </head>
 <body>
 <main id="viewport" aria-label="中科與西屯互動場景">
@@ -29,7 +44,7 @@
 <h1 id="name"></h1><p id="description"></p>
 <button hidden id="signal" title="暫停或繼續車流模擬" aria-pressed="false"></button><div id="shots" hidden><div class="views" aria-label="建築視角"><button data-shot="0">正立面</button><button data-shot="1">街道仰視</button><button data-shot="2">入口</button><button data-shot="3">街景</button><button data-shot="4" hidden>西側</button><button data-shot="5" hidden>東側</button></div><button type="button" id="walk" class="primary" hidden>從人行道步行進店</button><small id="omitted"></small></div>
 <button id="indoor-enter" type="button" hidden>進入室內漫遊</button>
-<div class="row action"><button id="tour" class="primary"><i data-i="play"></i><span>開始導覽</span></button><button id="places"><i data-i="list"></i>地標列表</button></div><div id="progress"></div>
+<div class="row action"><button id="tour" class="primary"><i data-i="play"></i><span>開始導覽</span></button><button id="places"><i data-i="list"></i>地標列表</button><a id="guide-link" href="./guide/">分流導覽</a></div><div id="progress"></div>
 </section>
 <div id="hints" class="glass"></div>
 <aside id="controls">
@@ -50,6 +65,6 @@
 <div id="credit"><a href="https://registry.opendata.aws/copernicus-dem/">Copernicus DEM</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
 <div id="loading"><span></span>正在載入中科與西屯</div>
 <div role="status" id="toast"></div>
-<dialog id="panel" class="glass"><button id="close" aria-label="關閉"><i data-i="close"></i></button><div id="modal"></div></dialog>
+<dialog id="panel" class="glass"><button id="close" aria-label="關閉"><i data-i="close"></i></button><a id="guide-list" href="./guide/">分流導覽 · 155 個地標與水湳資訊</a><div id="modal"></div></dialog>
 <script type="module" src="./app.js?v=187"></script>
 </body></html>

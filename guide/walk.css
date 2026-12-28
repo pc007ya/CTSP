@@ -1,0 +1,18 @@
+#road3{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#road3:active{cursor:grabbing}
+#hint{font-size:13px;padding:11px 14px;color:#3b575d}
+#onroad,#notice{position:absolute;bottom:20px;left:12px;padding:7px 11px;background:#103e43e8;color:white;font-size:14px;font-weight:600;border-radius:9px;pointer-events:none;font-variant-numeric:tabular-nums}
+#notice{max-width:70%}
+#web{background:#076350;color:white}
+#bridge{color:#81501b;background:#fff7e5}
+@media(max-width:730px){
+ .tools{flex-wrap:wrap;max-width:calc(100% - 16px);gap:4px}
+ .tools button{padding:5px 7px}
+ #hint{font-size:11px;padding:8px}
+ #onroad{font-size:12px;bottom:21px;left:8px}
+}
+@media(max-height:530px) and (min-width:731px){
+ #hint{font-size:11px;padding:5px 12px}
+ .tools{top:8px;left:8px}
+ .tools button{padding:4px 9px;min-height:32px}
+}

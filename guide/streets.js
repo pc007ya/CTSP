@@ -17,6 +17,52 @@ const labels=[
 ]
 const SQ=Math.sqrt(.91),clip=(a,b,c)=>Math.max(b,Math.min(c,a)),gap=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1])
 let db,base,links,paths,blocks,roads,green,ray,ids,at=0,mode=0,scale=1,dx=0,dz=0,active,night=false,tilt=false,prior=false,task=0,drag=null
+const surface=$('#road3')
+let viewer,show3=false,yaw=0,pitch=0,high=false,gesture
+function setView(on){
+ show3=on
+ if(!on){$('#name').textContent=stops[mode][2];$('#summary').textContent=stops[mode][5]}
+ surface.hidden=$('#look').hidden=$('#rise').hidden=$('#hint').hidden=$('#onroad').hidden=!on
+ $('#tilt').hidden=$('#compare').hidden=$('#plus').hidden=$('#minus').hidden=on
+ $('.legend').style.display=on?'none':''
+ canvas.style.visibility=on?'hidden':'visible'
+ $('#web').ariaPressed=String(on);$('#web').textContent=on?'回地圖':'3D 漫遊'
+ if(!on)viewer?.release()
+ schedule()
+}
+function fallback(error){
+ halt();setView(false);viewer?.close();viewer=null
+ $('#notice').hidden=false
+ $('#notice').textContent='街景無法載入，已保留圖面。可重試 3D 漫遊。'
+ console.warn('街景',error)
+}
+async function open3(bridge){
+ halt();yaw=pitch=dx=dz=0
+ if(bridge){high=false;$('#rise').textContent='抬高';select(0);seek(2518)}
+ else if(show3){setView(false);return}
+ $('#notice').hidden=true
+ if(!viewer){
+  $('#web').disabled=$('#bridge').disabled=true
+  $('#web').textContent='載入中'
+  try{
+   const {walk}=await import('./walk.js')
+   viewer=await walk(surface,{db,blocks,green,roads:roads[0]})
+  }catch(e){fallback(e);return}
+  finally{$('#web').disabled=$('#bridge').disabled=false}
+ }
+ prior=false;$('#compare').ariaPressed='false';$('#compare').textContent='看原圖'
+ setView(true)
+}
+surface.onpointerdown=e=>{halt();surface.setPointerCapture(e.pointerId);gesture=[e.clientX,e.clientY,yaw,pitch];schedule()}
+surface.onpointermove=e=>{
+ if(!gesture||!surface.hasPointerCapture(e.pointerId))return
+ yaw=gesture[2]-(e.clientX-gesture[0])*3/surface.clientWidth
+ pitch=clip(gesture[3]+(e.clientY-gesture[1])*1.8/surface.clientHeight,-.72,.85);schedule()
+}
+surface.onlostpointercapture=()=>gesture=null
+surface.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback('context lost')})
+$('#rise').onclick=()=>{high=!high;$('#rise').textContent=high?'人視':'抬高';pitch=0;schedule()}
+
 function schedule(){
  if(!task)task=requestAnimationFrame(()=>{task=0;paint()})
 }
@@ -34,7 +80,7 @@ function sample(p,s){
 }
 function select(i){
  halt()
- mode=i;const [id,short,name,key,start,story]=stops[i]
+ yaw=pitch=0;mode=i;const [id,short,name,key,start,story]=stops[i]
  ray=paths[key];ids=links.paths[key];at=start;dx=dz=0;scale=1
  $('#area').textContent=id+'　'+(key==='main'?'中科至水湳':'街區支線')
  $('#name').textContent=name;$('#summary').textContent=story
@@ -73,6 +119,12 @@ function paint(){
  if(!ray)return
  const W=canvas.clientWidth,H=canvas.clientHeight,R=window.devicePixelRatio||1
  const point=sample(ray,at),x=point[0]+dx,z=point[1]+dz
+ let count=0,detail=''
+ if(show3){
+  try{
+   viewer.draw({point,ahead:sample(ray,at+8),behind:sample(ray,at-5),night,R,W,H,yaw,pitch,high})
+  }catch(e){fallback(e);return}
+ }else{
  const unit=scale*Math.min(W/500,H/365);const a=tilt?.49:Math.PI/2,f=H*.76,L=f/unit,si=Math.sin(a),co=Math.cos(a),h=H*(tilt?.54:.52)
  if(canvas.width!==Math.round(W*R)||canvas.height!==Math.round(H*R)){canvas.width=Math.round(W*R);canvas.height=Math.round(H*R)}
  const c=ctx;c.setTransform(R,0,0,R,0,0);c.lineJoin='round';c.lineCap='round'
@@ -155,7 +207,6 @@ function paint(){
   sky.addColorStop(0,day?'#94cee3':'#0d213b');sky.addColorStop(1,day?'#ebf3ef':'#344659');c.fillStyle=sky;c.fillRect(0,0,W,H0+.5)
  }
  const on=(p,margin)=>p[0]>=margin&&p[0]<W-margin&&p[1]>Math.max(H0+20,margin)&&p[1]<H-margin
- let count=0
  if(!prior)for(const [id,p,branches,had]of links.junctions){
   let q=T(p)
   if(!had&&on(q,8)&&(!tilt||flat(p)[1]>-2*L&&flat(p)[1]<L)){dot(c,q,4.9,'#ffb345','#754424',1.25);count++}
@@ -186,13 +237,23 @@ function paint(){
   c.textAlign='left';c.lineWidth=4;c.strokeStyle=day?'#ffffff':'#182c34';c.strokeText(size+' m',16,H-38);c.fillText(size+' m',16,H-38)
   style(c,[[16,H-27],[16,H-22],[16+size*unit,H-22],[16+size*unit,H-27]],null,c.fillStyle,2,false)
  }
+ detail=prior?'舊建物':buildings.filter(q=>q.new&&on(T(q.c),0)).length+' 筆新增外廓在視野內'
+ }
  let d=at,k=ids.at(-1)
  for(const id of ids){k=id;const len=roads[0][Math.abs(id)].len;if(d<=len)break;d-=len}
  const [,width,title]=db.roads[Math.abs(k)]
+ if(show3){
+  let nearby=stops[mode][2]
+  if(ray===paths.main)nearby=at<1580?'福科路西段':at<1840?'永福路口':at<2110?'福安路人行天橋':at<2420?'福科路東段':at<2780?'福安橋':at<3040?'福墩橋':at<3650?'福科路 × 黎明路三段':at<4250?'黎明路三段':at<4710?'福星北路口':at<5810?'黎明路三段北段':at<6410?'中科路 × 經貿八路':'經貿八路'
+  $('#name').textContent=nearby
+  $('#summary').textContent=nearby==='福安橋'?'藍色雙拱、橫梁和斜吊桿依市府影像製作。橋面由兩端地形估算，切換夜景可看光色示意。':nearby==='福墩橋'?'福墩橋僅顯示路面，結構及橋面高程仍待核對。':ray===paths.main&&nearby!==stops[mode][2]?'沿福科路、黎明路三段與經貿八路的模型中心線觀察。拖曳可回看街角，按復位恢復前視。':stops[mode][5]
+  $('#onroad').textContent=title+'　'+(at/1000).toFixed(2)+' km　·　'+(high?'高視角':'人視')
+  surface.dataset.station=at.toFixed(2)
+ }
  $('#road').textContent=title;$('#measure').textContent=Math.round(at)+' / '+Math.round(ray.len)+' m'
  $('#station').value=at/ray.len*10000
  document.querySelector('.legend').style.visibility=prior?'hidden':'visible'
- $('#detail').textContent=(prior?'原圖 3299f80　':'更新圖　')+'模型路幅 '+width+' m　·　'+(tilt?'立面示意':'北向圖')+'　·　'+(prior?'舊建物':buildings.filter(q=>q.new&&on(T(q.c),0)).length+' 筆新增外廓在視野內')
+ $('#detail').textContent=show3?'街景示意　·　模型路幅 '+width+' m　·　非實測坡度':(prior?'原圖 3299f80　':'更新圖　')+'模型路幅 '+width+' m　·　'+(tilt?'立面示意':'北向圖')+'　·　'+detail
  $('#forward').disabled=at>=ray.len;$('#back').disabled=at<=0
  $('#play').textContent=active?'暫停':at===ray.len?'重看':'沿線看'
  canvas.dataset.station=at.toFixed(2);canvas.dataset.state=[stops[mode][0],prior?'before':'after',night?'night':'day',tilt?'oblique':'map'].join('-')
@@ -200,13 +261,14 @@ function paint(){
  overview(point)
 }
 function halt(){if(active)cancelAnimationFrame(active);active=0}
-function seek(s){at=clip(s,0,ray.len);dx=dz=0;schedule()}
+function seek(s){if(Math.abs(s-at)>12)yaw=pitch=0;at=clip(s,0,ray.len);dx=dz=0;schedule()}
 function run(){
  if(active){halt();schedule();return}
  if(at>=ray.len)at=0
+ yaw=pitch=0
  let last=performance.now()
  function tick(now){
-  if(now-last>=60){seek(at+Math.min(now-last,150)*.075);last=now}
+  if(now-last>=(show3?15:60)){seek(at+Math.min(now-last,150)*(show3?.010:.075));last=now}
   active=at>=ray.len?0:requestAnimationFrame(tick)
  }
  active=requestAnimationFrame(tick)
@@ -219,7 +281,7 @@ async function boot(){
  const mapRoad=([p,w,n],i)=>({...bounds(p),w,index:i,other:Object.hasOwn(links.ways,i),len:model(p).len})
  roads=[db.roads.map(mapRoad),base.roads.map(mapRoad)]
  const mass=([p,height],id)=>({...bounds(p),height,id})
- blocks=[...base.lots.filter((_,i)=>!drop.includes(i)).map(mass),...Object.entries({...base.landmarks,...extra}).filter(([k])=>k!=='110').flatMap(([k,b])=>b.map((m,i)=>({...mass(m,i),land:true}))),...db.lots.map((b,i)=>({...mass(b,i),new:true}))]
+ blocks=[...base.lots.map(mass).filter(q=>!drop.includes(q.id)),...Object.entries({...base.landmarks,...extra}).filter(([k])=>k!=='110').flatMap(([k,b])=>b.map((m,i)=>({...mass(m,i),land:+k||true}))),...db.lots.map((b,i)=>({...mass(b,i),new:true}))]
  green=base.green.map(([p,color])=>({...bounds(p),color}))
  for(const [i,[id,title]] of stops.entries()){
   const b=document.createElement('button'),code=document.createElement('b');code.textContent=id;b.append(code,title);b.id='zone-'+id;b.onclick=()=>select(i);$('#stops').append(b)
@@ -232,7 +294,15 @@ async function boot(){
  $('#back').onclick=()=>{halt();seek(at-50)};$('#forward').onclick=()=>{halt();seek(at+50)}
  const zoom=n=>{scale=clip(scale*n,.23,3.6);schedule()}
  $('#plus').onclick=()=>zoom(1.4);$('#minus').onclick=()=>zoom(1/1.4)
- $('#locate').onclick=()=>{halt();dx=dz=0;scale=1;schedule()}
+ $('#look').onclick=()=>{
+  halt()
+  const s=$('#look').textContent==='看會展'?6250:6330
+  select(4);seek(s)
+  const target=at<6300?[4540,395]:[4720,491],p=sample(ray,at),a=sample(ray,at+8),b=sample(ray,at-5)
+  yaw=Math.atan2(target[1]-p[1],target[0]-p[0])-Math.atan2(a[1]-b[1],a[0]-b[0])
+  $('#look').textContent=at<6300?'看綠美圖':'看會展';pitch=.202;high=false;$('#rise').textContent='抬高';schedule()
+ }
+ $('#locate').onclick=()=>{halt();yaw=pitch=dx=dz=0;scale=1;schedule()}
  canvas.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.18:1/1.18)}
  canvas.onpointerdown=e=>{halt();canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,dx,dz];schedule()}
  canvas.onpointermove=e=>{
@@ -243,6 +313,10 @@ async function boot(){
  canvas.onlostpointercapture=()=>drag=null
  canvas.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();halt();seek(at+(e.key==='ArrowLeft'?-50:50))}}
  document.addEventListener('visibilitychange',()=>{if(document.hidden){halt();schedule()}})
+ surface.onkeydown=canvas.onkeydown
+ $('#web').onclick=()=>open3(false)
+ $('#bridge').onclick=()=>open3(true)
+ $('#web').disabled=$('#bridge').disabled=false
  const pick=()=>select(Math.max(0,stops.findIndex(s=>s[0]===location.hash.slice(1))))
  addEventListener('hashchange',pick);new ResizeObserver(schedule).observe(canvas)
  $('#wait').hidden=true

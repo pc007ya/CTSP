@@ -1,5 +1,8 @@
+import {edgeLayer} from './sidewalk.js'
+import {bankVertex,paintBase} from './fudun.js'
 // Street display only. Never mutate lots, route, traffic graph or ground heights.
 import * as T from '../three.js'
+import {envelope,wallCoords} from './cladding.js'
 import {gridCell} from './profile.js'
 const clamp=(n,min=0,max=1)=>Math.min(max,Math.max(min,n))
 const dist=([x,z],[a,b])=>Math.hypot(x-a,z-b)
@@ -46,20 +49,30 @@ export function reliefMap({db,blocks,green,roads,trees,terrain}){
  const asphalt='#626972',S=7,P=7,N=size*S+2*P
  const streets=roads.filter(q=>atGrade(q,db))
  const stock=blocks.filter(q=>![49,50,51,52,53,57,71,112,113,115].includes(q.land))
- const {y,vertex}=terrain
+ const {y}=terrain,vertex=bankVertex(terrain.vertex,green,roads)
+ const kerbs=edgeLayer({db,streets,stock,trees,green,y,size})
  const noise=document.createElement('canvas');noise.width=noise.height=128
  const pen=noise.getContext('2d'),pic=pen.createImageData(128,128)
  let seed=42
  for(let i=0;i<pic.data.length;i+=4){
   seed=(Math.imul(1664525,seed)+1013904223)>>>0
-  pic.data[i]=pic.data[i+1]=pic.data[i+2]=seed>>>24;pic.data[i+3]=20
+  pic.data[i]=pic.data[i+1]=pic.data[i+2]=seed>>>24;pic.data[i+3]=8
  }
  pen.putImageData(pic,0,0)
+ // Reuse a small pool of full-resolution pavement maps when changing streets.
+ const available=[]
+ function clearPool(){
+  for(const tex of available){tex.dispose();tex.image.width=tex.image.height=1}
+  available.length=0
+ }
  function pavement(root,x,z,close){
   // World UV apron around each tile prevents cracks at mip boundaries.
-  const cv=document.createElement('canvas');cv.width=cv.height=N
+  const texture=()=>{
+  const spare=available.pop()
+  const cv=spare?.image||document.createElement('canvas')
+  if(!spare)cv.width=cv.height=N
   const c=cv.getContext('2d',{alpha:false})
-  c.fillStyle='#c9c6b9';c.fillRect(0,0,N,N)
+  c.resetTransform();c.setLineDash([]);c.fillStyle='#c9c6b9';c.fillRect(0,0,N,N)
   c.setTransform(S,0,0,S,P-x*S,P-z*S);c.lineJoin=c.lineCap='round'
   function trace(p,w,col,dash=[]){
    if(p.length<2)return
@@ -67,9 +80,34 @@ export function reliefMap({db,blocks,green,roads,trees,terrain}){
    if(w){c.lineWidth=w;c.strokeStyle=col;c.setLineDash(dash);c.stroke()}
    else{c.fillStyle=col;c.fill()}
   }
-  for(const q of green)if(close(q))trace(q.p,0,q.color)
+  for(const q of green)if(close(q)){
+   // Fade a narrow inner band within the mapped water. Retain the original
+   // Fudun treatment below. The path and the elevation mesh do not move.
+   if(q.color==='#85c4dd'||q.color==='#94cede'){
+    c.save()
+    trace(q.p,0,q.color==='#85c4dd'?'#6a999f':'#79a8ad')
+    c.clip()
+    trace(q.p,5,'#b8b59147');trace(q.p,1.8,'#a8a07880')
+    c.restore()
+   }else trace(q.p,0,q.color)
+  }
+  // Desaturate the existing water fill locally. Blend at the boundary, with a
+  // soft, clipped bank stroke. No extra stream, buildings or new alignments.
+  if(x<=3030&&x+size>=2890&&z<=2610&&z+size>=2460&&green[151]?.color==='#85c4dd'){
+   const water=green[151].p
+   c.save()
+   const fade=c.createRadialGradient(2960,2536,32,2960,2536,69)
+   fade.addColorStop(0,'#709999');fade.addColorStop(1,'#70999900')
+   trace(water,0,fade);c.clip()
+   for(const [width,rgb]of [[6,'#8d9274'],[3,'#aca999']]){
+    const edge=c.createRadialGradient(2960,2536,32,2960,2536,69)
+    edge.addColorStop(0,rgb);edge.addColorStop(1,rgb+'00')
+    trace(water,width,edge)
+   }
+   c.restore();paintBase(db,trace)
+  }
   const rr=streets.filter(close)
-  for(const [d,col] of [[.94,'#999a91'],[.62,'#e4e1d6'],[.15,'#4a5058'],[0,asphalt]]){
+  for(const [d,col] of [[.94,'#85857d'],[.70,'#c2c0b3'],[.36,'#a59f92'],[.16,'#444c51'],[0,asphalt]]){
    for(const q of rr)trace(q.p,q.w+d,col)
   }
   function offset(p,r){
@@ -98,29 +136,39 @@ export function reliefMap({db,blocks,green,roads,trees,terrain}){
   }
   // Foot of each shell has contact shading. No image assets or inferred extra lots.
   for(const q of stock)if(close(q)&&q.p.length>=3&&!q.land)trace(outline(q,db.roads),.92,'#20293232')
-  c.resetTransform();c.fillStyle=c.createPattern(noise,'repeat');c.fillRect(0,0,N,N)
-  const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;map.flipY=false
+  // World-lock the texture at tile seams, including the 1 m mip apron.
+  c.resetTransform();c.translate(P-x*S,P-z*S)
+  c.fillStyle=c.createPattern(noise,'repeat');c.fillRect(x*S-P,z*S-P,N,N)
+  const map=spare||new T.CanvasTexture(cv);map.needsUpdate=true;map.colorSpace=T.SRGBColorSpace;map.flipY=false
   map.anisotropy=4;map.offset.setScalar(P/N);map.repeat.setScalar(size*S/N)
+  return map
+  }
   const g=new T.BufferGeometry(),{pos,uv,idx}=gridCell(x,z,size,vertex)
   g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
   g.setIndex(idx);g.computeVertexNormals()
-  const material=new T.MeshLambertMaterial({map})
-  // Short-range grain in world metres only. Fade before the pixel footprint aliases.
-  material.onBeforeCompile=shader=>{
-   shader.vertexShader='varying vec2 groundXZ;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n groundXZ=position.xz;')
-   shader.fragmentShader='varying vec2 groundXZ;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-    vec2 ip=floor(groundXZ*42.);
-    vec3 t=fract(vec3(ip.xyx)*.1031);
-    t+=dot(t,t.yzx+33.33);
-    float grain=fract((t.x+t.y)*t.z)-.5;
-    diffuseColor.rgb*=1.+.32*grain*(1.-smoothstep(1.,12.,length(vViewPosition)));
-   `)
-  }
+  g.computeBoundingBox()
+  const material=new T.MeshLambertMaterial()
   const mesh=new T.Mesh(g,material)
   mesh.name='ground';mesh.receiveShadow=true;root.add(mesh)
+  mesh.userData.recycle=()=>{
+   const map=material.map
+   material.map=null
+   if(!map)return
+   if(available.length<6)available.push(map)
+   else{map.dispose();map.image.width=map.image.height=1}
+  }
+  mesh.userData.prepare=frustum=>{
+   mesh.visible=frustum.intersectsBox(g.boundingBox)
+   if(!mesh.visible&&material.map)mesh.userData.recycle()
+   if(mesh.visible&&!material.map){
+    material.map=texture()
+    material.needsUpdate=true
+   }
+   return mesh.visible
+  }
  }
  function shells(root,owns){
-  const xyz=[],colors=[],tmp=new T.Color()
+  const xyz=[],uv=[],colors=[],tmp=new T.Color()
   const tri=(a,b,c,col,shade=1)=>{
    xyz.push(...a,...b,...c);tmp.setHex(col).multiplyScalar(shade)
    for(let i=0;i<3;i++)colors.push(tmp.r,tmp.g,tmp.b)
@@ -136,11 +184,19 @@ export function reliefMap({db,blocks,green,roads,trees,terrain}){
    const pt=(a,H)=>[a[0],H,a[1]]
    for(let i=0;i<p.length;i++){
     const a=p[i],b=p[(i+1)%p.length],h1=y(...a),h2=y(...b)
+    if(a[0]===b[0]&&a[1]===b[1])continue // shared centimetre-rounded vertex
     const A=pt(a,h1-1.8),B=pt(b,h2-1.8)
     const band=(lo,hi,col,s)=>quad(pt(a,lo),pt(b,lo),pt(b,hi),pt(a,hi),col,s)
     const bot=Math.min((h1+h2)/2+(commercial?2.85:.45),roof)
     quad(A,B,pt(b,bot),pt(a,bot),commercial?0x4d6268:paint,.63)
-    if(roof>bot)band(bot,roof,paint,1)
+    if(roof>bot){
+     const offset=xyz.length
+     band(bot,roof,paint,1)
+     if(!commercial&&!q.land&&q.c[0]>=2820&&q.c[1]<=2640){
+      while(uv.length<offset)uv.push(0)
+      wallCoords(uv,bot,roof,(h1+h2)/2,roof,dist(a,b))
+     }
+    }
     if(commercial&&roof>bot+1){
      // Freestanding ground-floor glazing, lintel and abstract bays on the public commercial strip.
      const length=dist(a,b),bays=Math.max(1,Math.round(length/3.4))
@@ -171,7 +227,26 @@ export function reliefMap({db,blocks,green,roads,trees,terrain}){
   if(!xyz.length)return
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals()
-  const item=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
+  while(uv.length<xyz.length)uv.push(0)
+  g.setAttribute('wallUV',new T.Float32BufferAttribute(uv,3))
+  // Use existing bays only. Sill, mullions and reflected sky are generic
+  // material cues. No building enlargement, signs, photography or added maps.
+  const material=envelope(),baseShader=material.onBeforeCompile
+  material.onBeforeCompile=s=>{
+   baseShader(s)
+   s.fragmentShader=s.fragmentShader.replace('vec3 finish=mix(cladding,glass,pane*.88);',`
+    float inset=min(min(uv.x-.15,.85-uv.x),min(uv.y-.22,.7-uv.y));
+    float rim=smoothstep(-.026,-.016,inset)*(1.-smoothstep(-.008,.006,inset));
+    float sill=smoothstep(.158,.174,uv.y)*(1.-smoothstep(.204,.226,uv.y))*step(.126,uv.x)*step(uv.x,.874);
+    float fade=1.-smoothstep(25.,70.,length(vViewPosition));
+    float head=smoothstep(.56,.70,uv.y);
+    vec3 facade=cladding*(1.-.36*rim*fade+.16*sill*fade);
+    vec3 glazing=glass*(1.-.41*head*fade+.07*step(.5,uv.x));
+    vec3 finish=mix(facade,glazing,pane*.89);
+   `)
+  }
+  material.customProgramCacheKey=()=>'CTSP streets wall 1'
+  const item=new T.Mesh(g,material)
   item.receiveShadow=item.castShadow=true;root.add(item)
  }
  function grove(root,owns,close){
@@ -186,23 +261,36 @@ export function reliefMap({db,blocks,green,roads,trees,terrain}){
      const f=1+.11*Math.cos(x*7+Y*4)*Math.sin(10*z-Y*9)+.07*Math.cos(z*8+x*7-Y)
      p.setXYZ(j,x*f,Y*f,z*f)
     }
-    mesh.geometry.computeVertexNormals()
+    // One baked colour per crown vertex. Smooth the silhouette lighting while
+    // keeping the original outer envelope, location, count and vertex count.
+    const normals=mesh.geometry.attributes.normal,shade=new Float32Array(p.count*3)
+    const v=new T.Vector3()
+    for(let j=0;j<p.count;j++){
+     v.fromBufferAttribute(p,j).normalize()
+     normals.setXYZ(j,v.x,v.y,v.z)
+     const tone=.88+.22*v.y+.08*Math.sin(v.x*5+v.z*6)
+     shade.set([tone*.99,tone,tone*.96],j*3)
+    }
+    mesh.geometry.setAttribute('color',new T.BufferAttribute(shade,3));mesh.material.vertexColors=true
    }
    const o=new T.Object3D()
-   chosen.forEach(([x,z,h],i)=>{
+   chosen.forEach(([x,z,h,r=1],i)=>{
     o.position.set(x,y(x,z)+h*(crown?.71:.26),z)
-    o.rotation.y=x;o.scale.set(...(crown?[h*.34,h*.33,h*.3]:[1,h*.61,1]))
+    o.rotation.y=x;o.scale.set(...(crown?[h*.34*r,h*.33,h*.3*r]:[1,h*.61,1]))
     o.updateMatrix();mesh.setMatrixAt(i,o.matrix)
     if(crown)mesh.setColorAt(i,new T.Color([0x536e44,0x6f8844,0x467658,0x79894c][i%4]))
    })
    mesh.castShadow=mesh.receiveShadow=true;root.add(mesh)
   }
  }
- return (i,j)=>{
+ const build=(i,j)=>{
   const x=i*size,z=j*size,owns=([a,b])=>a>=x&&a<x+size&&b>=z&&b<z+size
   const close=q=>Math.abs(q.c[0]-x-size/2)<size/2+q.r+20&&Math.abs(q.c[1]-z-size/2)<size/2+q.r+20
   const group=new T.Group()
   pavement(group,x,z,close);shells(group,owns);grove(group,owns,close)
+  kerbs(group,i,j,close)
   return group
  }
+ build.clearPool=clearPool
+ return build
 }

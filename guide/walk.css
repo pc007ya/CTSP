@@ -16,3 +16,48 @@
  .tools{top:8px;left:8px}
  .tools button{padding:4px 9px;min-height:32px}
 }
+
+.itinerary{display:flex;gap:8px;align-items:center;padding:9px 12px;margin:0 0 12px;background:#e1eee8;border-radius:13px;color:#124847;font-size:13px}
+.itinerary label{font-weight:700;white-space:nowrap}
+.itinerary select{font:inherit;color:inherit;min-width:0;height:36px;padding:0 7px;border-radius:8px;border:1px solid #b6d2c8;background:#fff;cursor:pointer}
+#depart{background:#076350;color:white;min-height:36px;font-size:13px;white-space:nowrap;padding:5px 13px}
+#depart:disabled{opacity:.65}
+#it-note{margin-left:6px;line-height:1.4}
+#onroad{max-width:calc(100% - 77px);line-height:1.35}
+#onroad[hidden],#road3[hidden]{display:none}
+#stage{min-height:clamp(390px,54vh,740px)}
+.grid{align-items:start}
+#overview{aspect-ratio:600/304}
+@media(min-width:731px){#stage{height:clamp(435px,calc(100dvh - 304px),760px)}}
+@media(max-width:940px){#it-note{display:none}}
+@media(max-width:730px){
+ .itinerary{display:grid;grid-template-columns:1fr auto auto;padding:5px;margin-bottom:7px;gap:4px}
+ .itinerary label{display:none}.itinerary select,#depart{font-size:12px;padding:4px}
+ #stage{min-height:0;height:clamp(263px,41dvh,510px)}
+ #onroad{font-size:11.5px;padding:6px 8px}
+ .tools button{font-size:12px;min-height:32px}
+ aside{padding:10px 13px}
+ #summary{line-height:1.36}
+}
+@media(max-height:530px) and (min-width:731px){
+ .itinerary{padding:3px 6px;gap:6px;margin:4px 0 7px}.itinerary select,#depart{height:31px;min-height:30px}
+ #stage{height:clamp(205px,calc(100dvh - 165px),366px);min-height:205px}
+ #onroad{font-size:12px;padding:5px 8px}
+ .tools{gap:3px}.tools button{padding:4px 7px;font-size:12px}
+ .actions button{font-size:12px;min-height:33px}
+ aside{gap:4px;padding:8px}
+ #hint{font-size:10px}
+}
+
+@media(max-width:730px) and (max-height:750px){
+ /* Keep the playback controls in the same viewport as the whole street. */
+ aside .actions{grid-row:1}
+ aside h2,aside small{grid-row:2}
+ aside .actions button{min-height:36px}
+ #hint{padding:5px 8px}
+ .heading{padding:4px 3px}
+}
+@media(max-width:730px) and (max-height:590px){
+ .heading{display:none}
+ #stops{margin:4px 0}
+}

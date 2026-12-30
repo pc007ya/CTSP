@@ -27,6 +27,13 @@
 .fly #street-go,.render #street-go{display:none}
 @media(max-width:750px){#street-go{top:calc(124px + env(safe-area-inset-top));font-size:13px;padding:7px 12px}}
 @media(max-height:530px){#street-go{display:none}}
+@media(max-width:750px) and (min-height:531px) and (max-height:690px){
+ body.map:has(#indoor-enter:not([hidden])) #controls{bottom:calc(215px + env(safe-area-inset-bottom));gap:3px}
+ body.map #controls .round{width:34px;height:34px}
+}
+@media(min-width:660px) and (min-height:378px) and (max-height:530px){
+ body.map #street-go,body.orbit #street-go{display:block;left:calc(16px + env(safe-area-inset-left));transform:none;top:calc(88px + env(safe-area-inset-top));font-size:13px;padding:8px 14px}
+}
 #street-list{display:none;font-weight:700;text-align:center;color:#16584c;padding:7px}
 #panel:has(#queryPlace) #street-list{display:block}
 </style>
@@ -74,5 +81,5 @@
 <div id="loading"><span></span>正在載入中科與西屯</div>
 <div role="status" id="toast"></div>
 <dialog id="panel" class="glass"><button id="close" aria-label="關閉"><i data-i="close"></i></button><a id="guide-list" href="./guide/">分流導覽 · 155 個地標與水湳資訊</a><a id="street-list" href="./guide/streets.html">福科路到水湳・街區漫遊</a><div id="modal"></div></dialog>
-<script type="module" src="./app.js?v=lm1"></script>
+<script type="module" src="./app.js?v=city1"></script>
 </body></html>

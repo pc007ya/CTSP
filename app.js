@@ -179,7 +179,26 @@ function moveTo(dest,seconds=1.32){
 function stop(){
  touring=false;path=null;$('#tour').innerHTML=icon('play')+'開始導覽';$('#progress').style.width='0%'
 }
+// An explicit 2D entry must not allocate the whole orbit scene.
+let mapOnly=false, loadingWorld=false
+async function activateWorld(action){
+ if(loadingWorld)return
+ loadingWorld=true
+ const cover=$('#loading')
+ cover.hidden=false;document.querySelector('nav').inert=true;$('#card').inert=true
+ try{
+  const {start}=await import('./scene.js?v=182')
+  view=await start(world)
+  ready=true;mapOnly=false;resize()
+ }catch(err){
+  console.warn('3D 未能載入',err)
+  view=null;ready=false
+  say('3D 未能載入，仍可使用 2D 地圖')
+ }finally{loadingWorld=false;cover.hidden=true;document.querySelector('nav').inert=false;$('#card').inert=false}
+ if(ready)action()
+}
 function setMode(next){
+ if(mapOnly&&next!=='map')return activateWorld(()=>setMode(next))
  if(!ready&&next!=='map'){say('此裝置目前使用 2D 地圖');return}
  if(next===mode)return
  if(mode==='fly'){clearTimeout(alertId);$('#toast').classList.remove('show')}
@@ -262,6 +281,7 @@ function choose(i,auto=false){
  else{if(mode==='fly')setMode('orbit');if(leavingRoom||points[selected].inside){path=null;o=standard(selected)}else moveTo(standard(selected),auto?2.7:1.4)}
 }
 function startTour(){
+ if(mapOnly)return activateWorld(startTour)
  if(touring){stop();return}
  if(!ready){say('3D 場景尚未載入');return}
  if(mode!=='orbit')setMode('orbit')
@@ -270,7 +290,7 @@ function startTour(){
 }
 $('#tour').onclick=startTour
 $('#prev').onclick=()=>choose(selected-1);$('#next').onclick=()=>choose(selected+1)
-$('#brand').onclick=()=>{setMode(ready?'orbit':'map');choose(0)}
+$('#brand').onclick=()=>{if(mapOnly)return activateWorld(()=>{setMode('orbit');choose(0)});setMode(ready?'orbit':'map');choose(0)}
 all('[data-mode]').forEach(el=>el.onclick=()=>{
  if(mode==='fly'&&flight.walk&&el.dataset.mode==='fly')setMode('orbit')
  setMode(el.dataset.mode)
@@ -579,7 +599,20 @@ png.onclick=()=>{
  setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
 
+let worldEnded=false
+addEventListener('pagehide',()=>{
+ if(document.body.dataset.indoor)document.getElementById('indoor-close')?.click()
+ // A map-only visit never creates or looks up a WebGL context.
+ if(!world.dataset.engine)return
+ worldEnded=true
+ const gl=world.getContext('webgl2')
+ if(gl&&!gl.isContextLost())gl.getExtension('WEBGL_lose_context')?.loseContext()
+ world.dataset.ended=gl?.isContextLost()?'released':'disposed'
+ world.width=world.height=1;view=null;ready=false
+})
+addEventListener('pageshow',e=>{if(e.persisted&&worldEnded)location.reload()})
 function animate(now){
+ if(worldEnded)return
  if(document.body.dataset?.indoor){t0=now;requestAnimationFrame(animate);return;}
  let dt=clamp((now-t0)/1000,0,.15);t0=now
  if(panel.open||document.hidden)dt=0
@@ -667,7 +700,12 @@ function animate(now){
 resize();card();modeUI()
 async function init(){
  await loadGround().catch(e=>{console.error(e);say('高程載入失敗，可切回平地版')});await loadDistrict().catch(err=>{console.error(err);say("西屯底圖載入失敗，請重新整理")})
- try{
+ mapOnly=query.get('mode')==='map'&&!query.has('resume')
+ if(mapOnly){
+  setMode('map')
+  if(!query.has('place'))$('#home').click()
+  else choose(selected)
+ }else try{
   const {start}=await import('./scene.js?v=182')
   view=await start(world);ready=true;resize();view.render(absolutePose(orbitCam()),0,false)
   if(resume()){}else if(selected===shopId&&query.get('mode')==='walk')enterShop()

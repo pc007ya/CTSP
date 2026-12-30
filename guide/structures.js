@@ -63,7 +63,7 @@ export function fuan(root,b,y){
    if(i<15)beam(xyz(t,r,h(t)),xyz(t+1/16,s,.45),.077,.077,'wire')
   }
   for(const [a,w,mat] of [[.18,.43,'base'],[.5,.085,'base'],[1.16,.1,'rail']])beam(xyz(0,s,a),xyz(1,s,a),w,w,mat)
-  for(let i=0;i<=160;i++)beam(xyz(i/160,s,.42),xyz(i/160,s,1.16),.065,.065,'rail')
+  for(let i=0;i<=160;i++)beam(xyz(i/160,s,.40),xyz(i/160,s,1.16),.065,.065,'rail')
  }
  for(let i=2;i<=14;i+=2){
   const t=i/16

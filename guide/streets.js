@@ -19,14 +19,14 @@ const labels=[
 const SQ=Math.sqrt(.91),clip=(a,b,c)=>Math.max(b,Math.min(c,a)),gap=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1])
 let db,base,links,paths,blocks,roads,green,ray,ids,at=0,mode=0,scale=1,dx=0,dz=0,active,night=false,tilt=false,prior=false,task=0,drag=null
 const surface=$('#road3')
-let retired=false
+let retired=false,context=null,forgetRenderer
 // Keep one context for 2D/3D toggles in this document. End it when leaving the document.
 addEventListener('pagehide',()=>{
- if(!surface.dataset.engine&&!viewer)return
- retired=true;halt()
+ retired=true;launchToken++;halt()
  if(task){cancelAnimationFrame(task);task=0}
  viewer?.close();viewer=null
- const gl=surface.dataset.engine?surface.getContext('webgl2'):null
+ forgetRenderer?.(surface)
+ const gl=context;context=null
  if(gl&&!gl.isContextLost())gl.getExtension('WEBGL_lose_context')?.loseContext()
  surface.dataset.ended=gl?.isContextLost()?'released':'disposed'
  surface.width=surface.height=1
@@ -59,12 +59,20 @@ async function open3(bridge){
  if(!viewer){
   $('#web').disabled=$('#bridge').disabled=$('#fudun').disabled=true
   $('#web').textContent='載入中'
+  const token=launchToken
   try{
-   const {walk}=await import('./walk.js?v=city1')
-   viewer=await walk(surface,{db,blocks,green,roads:roads[0]})
-   if(retired){viewer.close();viewer=null;return}
-  }catch(e){if(!retired)fallback(e);return}
-  finally{$('#web').disabled=$('#bridge').disabled=$('#fudun').disabled=false}
+   const {walk,forget}=await import('./walk.js?v=city2')
+   if(retired||token!==launchToken)return
+   forgetRenderer=forget
+   context=surface.getContext('webgl2',{antialias:true,alpha:false})
+   const next=await walk(surface,{db,blocks,green,roads:roads[0]},()=>retired||token!==launchToken)
+   if(retired||token!==launchToken){next?.close();return}
+   viewer=next
+  }catch(e){if(!retired&&token===launchToken)fallback(e);return}
+  finally{
+   $('#web').disabled=$('#bridge').disabled=$('#fudun').disabled=false
+   if(!show3&&!viewer)$('#web').textContent='3D 漫遊'
+  }
  }
  prior=false;$('#compare').ariaPressed='false';$('#compare').textContent='看原圖'
  setView(true)
@@ -76,12 +84,17 @@ surface.onpointermove=e=>{
  pitch=clip(gesture[3]+(e.clientY-gesture[1])*1.8/surface.clientHeight,-.72,.85);schedule()
 }
 surface.onlostpointercapture=()=>gesture=null
-surface.addEventListener('webglcontextlost',e=>{if(!retired){e.preventDefault();fallback('context lost')}})
+surface.addEventListener('webglcontextlost',e=>{if(!retired){e.preventDefault();fallback('context lost');forgetRenderer?.(surface)}})
 $('#rise').onclick=()=>{high=!high;$('#rise').textContent=high?'人視':'抬高';pitch=0;schedule()}
 
 function schedule(){
  if(retired)return
- if(!task)task=requestAnimationFrame(()=>{task=0;paint()})
+ if(!task)task=requestAnimationFrame(()=>{
+  task=0
+  // Coalesce dragging and seeking to the newest pose. Never wait on the UI thread.
+  if(show3&&viewer&&!viewer.ready()){schedule();return}
+  paint()
+ })
 }
 function model(p){
  let len=0,pts=[]
@@ -326,7 +339,11 @@ async function depart(){
   run()
  }finally{$('#depart').disabled=false}
 }
-function halt(){if(active)cancelAnimationFrame(active);active=0}
+function halt(){
+ if(active)cancelAnimationFrame(active)
+ active=0
+ if(show3)$('#play').textContent=at===ray.len?'重看':'沿線看'
+}
 function seek(s){if(Math.abs(s-at)>12)yaw=pitch=0;at=clip(s,0,ray.len);dx=dz=0;schedule()}
 function run(){
  if(active){halt();schedule();return}

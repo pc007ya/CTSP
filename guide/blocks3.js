@@ -3,7 +3,7 @@ import {bankVertex,paintBase} from './fudun.js'
 // Street display only. Never mutate lots, route, traffic graph or ground heights.
 import * as T from '../three.js'
 import {envelope,wallCoords} from './cladding.js'
-import {gridCell} from './profile.js'
+import {gridCell,step} from './profile.js'
 const clamp=(n,min=0,max=1)=>Math.min(max,Math.max(min,n))
 const dist=([x,z],[a,b])=>Math.hypot(x-a,z-b)
 const at=([x,z],[a,b],t)=>[x+(a-x)*t,z+(b-z)*t]
@@ -49,8 +49,17 @@ export function reliefMap({db,blocks,green,roads,trees,terrain}){
  const asphalt='#626972',S=7,P=7,N=size*S+2*P
  const streets=roads.filter(q=>atGrade(q,db))
  const stock=blocks.filter(q=>![49,50,51,52,53,57,71,112,113,115].includes(q.land))
- const {y}=terrain,vertex=bankVertex(terrain.vertex,green,roads)
+ const {y}=terrain,sampleTerrain=bankVertex(terrain.vertex,green,roads)
  const kerbs=edgeLayer({db,streets,stock,trees,green,y,size})
+ // Bins keep original record order and ownership, even at a negative grid edge.
+ const byTile=new Map()
+ function bin([x,z]){
+  const key=Math.floor(x/size)+':'+Math.floor(z/size)
+  if(!byTile.has(key))byTile.set(key,{trees:[],lots:[]})
+  return byTile.get(key)
+ }
+ for(const q of stock)bin(q.c).lots.push(q)
+ for(const t of trees)bin(t).trees.push(t)
  const noise=document.createElement('canvas');noise.width=noise.height=128
  const pen=noise.getContext('2d'),pic=pen.createImageData(128,128)
  let seed=42
@@ -60,15 +69,22 @@ export function reliefMap({db,blocks,green,roads,trees,terrain}){
  }
  pen.putImageData(pic,0,0)
  // Reuse a small pool of full-resolution pavement maps when changing streets.
- const available=[]
+ // Only store the immutable geometry and material, never an instance
+ // buffer or tile. forest.dispose owns cleanup when the walk closes.
+ const shapes=[]
+ const available=new Map()
  function clearPool(){
-  for(const tex of available){tex.dispose();tex.image.width=tex.image.height=1}
-  available.length=0
+  for(const tex of available.values()){tex.dispose();tex.image.width=tex.image.height=1}
+  available.clear();shapes.length=0
  }
  function pavement(root,x,z,close){
   // World UV apron around each tile prevents cracks at mip boundaries.
   const texture=()=>{
-  const spare=available.pop()
+  const id=x+':'+z
+  const hit=available.get(id)
+  if(hit){available.delete(id);return hit}
+  const spare=available.size?available.values().next().value:null
+  if(spare)available.delete(available.keys().next().value)
   const cv=spare?.image||document.createElement('canvas')
   if(!spare)cv.width=cv.height=N
   const c=cv.getContext('2d',{alpha:false})
@@ -143,9 +159,25 @@ export function reliefMap({db,blocks,green,roads,trees,terrain}){
   map.anisotropy=4;map.offset.setScalar(P/N);map.repeat.setScalar(size*S/N)
   return map
   }
+  // Generate a padded tile exactly once. Read the centre out of it instead
+  // of interpolating 961 duplicate elevations during a cell transition.
+  const halo=gridCell(x-step,z-step,size+step*2,sampleTerrain)
+  const stride=size/step+3
+  const vertex=(X,Z)=>halo.pos[3*((1+(Z-z)/step)*stride+1+(X-x)/step)+1]
   const g=new T.BufferGeometry(),{pos,uv,idx}=gridCell(x,z,size,vertex)
   g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
-  g.setIndex(idx);g.computeVertexNormals()
+  g.setIndex(idx)
+  // Shared normals need all six adjacent triangles, including the next cell.
+  // Only the centre grid is uploaded. UVs, vertex heights and indices are immutable.
+  const h=new T.BufferGeometry()
+  h.setAttribute('position',new T.Float32BufferAttribute(halo.pos,3));h.setIndex(halo.idx)
+  h.computeVertexNormals()
+  const w=size/step+1,normals=new Float32Array(w*w*3)
+  for(let row=0;row<w;row++){
+   const j=((row+1)*(w+2)+1)*3
+   normals.set(h.attributes.normal.array.subarray(j,j+w*3),row*w*3)
+  }
+  g.setAttribute('normal',new T.BufferAttribute(normals,3))
   g.computeBoundingBox()
   const material=new T.MeshLambertMaterial()
   const mesh=new T.Mesh(g,material)
@@ -154,12 +186,17 @@ export function reliefMap({db,blocks,green,roads,trees,terrain}){
    const map=material.map
    material.map=null
    if(!map)return
-   if(available.length<6)available.push(map)
-   else{map.dispose();map.image.width=map.image.height=1}
+   available.set(x+':'+z,map)
+   if(available.size>5){
+    const [key,old]=available.entries().next().value
+    available.delete(key);old.dispose();old.image.width=old.image.height=1
+   }
   }
-  mesh.userData.prepare=frustum=>{
+  mesh.userData.mark=frustum=>{
    mesh.visible=frustum.intersectsBox(g.boundingBox)
    if(!mesh.visible&&material.map)mesh.userData.recycle()
+  }
+  mesh.userData.prepare=()=>{
    if(mesh.visible&&!material.map){
     material.map=texture()
     material.needsUpdate=true
@@ -167,7 +204,7 @@ export function reliefMap({db,blocks,green,roads,trees,terrain}){
    return mesh.visible
   }
  }
- function shells(root,owns){
+ function shells(root,lots){
   const xyz=[],uv=[],colors=[],tmp=new T.Color()
   const tri=(a,b,c,col,shade=1)=>{
    xyz.push(...a,...b,...c);tmp.setHex(col).multiplyScalar(shade)
@@ -175,8 +212,7 @@ export function reliefMap({db,blocks,green,roads,trees,terrain}){
   }
   const quad=(a,b,c,d,col,s=1)=>{tri(a,b,c,col,s);tri(a,c,d,col,s)}
   const palette=[0xccc7b9,0xb6b7b4,0xebddca,0xc3cbd0,0xd5c8ba,0xdaccb6,0xbbb8ad]
-  for(const q of stock){
-   if(!owns(q.c))continue
+  for(const q of lots){
    const p=outline(q,db.roads)
    if(p.length<3)continue
    const roof=y(...q.c)+q.height,paint=palette[q.id%palette.length]
@@ -240,39 +276,48 @@ export function reliefMap({db,blocks,green,roads,trees,terrain}){
     float sill=smoothstep(.158,.174,uv.y)*(1.-smoothstep(.204,.226,uv.y))*step(.126,uv.x)*step(uv.x,.874);
     float fade=1.-smoothstep(25.,70.,length(vViewPosition));
     float head=smoothstep(.56,.70,uv.y);
-    vec3 facade=cladding*(1.-.36*rim*fade+.16*sill*fade);
-    vec3 glazing=glass*(1.-.41*head*fade+.07*step(.5,uv.x));
+    // The schematic bays follow the existing wall UV, with no new storefronts.
+    float reveal=smoothstep(.62,.70,uv.y)*step(uv.y,.71);
+    float tie=1.-smoothstep(.006,.022,abs(uv.x-.50));
+    float lip=smoothstep(.172,.193,uv.y)*step(uv.y,.219);
+    vec3 facade=cladding*(1.-.41*rim*fade+.18*sill*fade-.13*lip*fade);
+    vec3 glazing=glass*(1.-.43*head*fade+.07*step(.5,uv.x)-.14*reveal*fade-.10*tie*fade+.13*fade*uv.y);
     vec3 finish=mix(facade,glazing,pane*.89);
    `)
   }
-  material.customProgramCacheKey=()=>'CTSP streets wall 1'
+  material.customProgramCacheKey=()=>'CTSP streets wall 2'
   const item=new T.Mesh(g,material)
   item.receiveShadow=item.castShadow=true;root.add(item)
  }
- function grove(root,owns,close){
-  const rr=streets.filter(close),chosen=trees.filter(p=>owns(p)&&!onRoad(p,rr))
+ function grove(root,local,close){
+  const rr=streets.filter(close),chosen=local.filter(p=>!onRoad(p,rr))
   if(!chosen.length)return
   for(const crown of [false,true]){
-   const mesh=new T.InstancedMesh(crown?new T.IcosahedronGeometry(1,1):new T.CylinderGeometry(.075,.13,1,6),new T.MeshLambertMaterial({color:crown?0xffffff:0x645142}),chosen.length)
-   if(crown){
-    const p=mesh.geometry.attributes.position
-    for(let j=0;j<p.count;j++){
-     const x=p.getX(j),z=p.getZ(j),Y=p.getY(j)
-     const f=1+.11*Math.cos(x*7+Y*4)*Math.sin(10*z-Y*9)+.07*Math.cos(z*8+x*7-Y)
-     p.setXYZ(j,x*f,Y*f,z*f)
+   const key=+crown
+   if(!shapes[key]){
+    const geometry=crown?new T.IcosahedronGeometry(1,1):new T.CylinderGeometry(.075,.13,1,6),material=new T.MeshLambertMaterial({color:crown?0xffffff:0x645142})
+    if(crown){
+     const p=geometry.attributes.position
+     for(let j=0;j<p.count;j++){
+      const x=p.getX(j),z=p.getZ(j),Y=p.getY(j)
+      const f=1+.11*Math.cos(x*7+Y*4)*Math.sin(10*z-Y*9)+.07*Math.cos(z*8+x*7-Y)
+      p.setXYZ(j,x*f,Y*f,z*f)
+     }
+     // One baked colour per crown vertex. Smooth the silhouette lighting while
+     // keeping the original outer envelope, location, count and vertex count.
+     const normals=geometry.attributes.normal,shade=new Float32Array(p.count*3)
+     const v=new T.Vector3()
+     for(let j=0;j<p.count;j++){
+      v.fromBufferAttribute(p,j).normalize()
+      normals.setXYZ(j,v.x,v.y,v.z)
+      const tone=.88+.22*v.y+.08*Math.sin(v.x*5+v.z*6)
+      shade.set([tone*.99,tone,tone*.96],j*3)
+     }
+     geometry.setAttribute('color',new T.BufferAttribute(shade,3));material.vertexColors=true
     }
-    // One baked colour per crown vertex. Smooth the silhouette lighting while
-    // keeping the original outer envelope, location, count and vertex count.
-    const normals=mesh.geometry.attributes.normal,shade=new Float32Array(p.count*3)
-    const v=new T.Vector3()
-    for(let j=0;j<p.count;j++){
-     v.fromBufferAttribute(p,j).normalize()
-     normals.setXYZ(j,v.x,v.y,v.z)
-     const tone=.88+.22*v.y+.08*Math.sin(v.x*5+v.z*6)
-     shade.set([tone*.99,tone,tone*.96],j*3)
-    }
-    mesh.geometry.setAttribute('color',new T.BufferAttribute(shade,3));mesh.material.vertexColors=true
+    shapes[key]=[geometry,material]
    }
+   const mesh=new T.InstancedMesh(...shapes[key],chosen.length)
    const o=new T.Object3D()
    chosen.forEach(([x,z,h,r=1],i)=>{
     o.position.set(x,y(x,z)+h*(crown?.71:.26),z)
@@ -284,10 +329,10 @@ export function reliefMap({db,blocks,green,roads,trees,terrain}){
   }
  }
  const build=(i,j)=>{
-  const x=i*size,z=j*size,owns=([a,b])=>a>=x&&a<x+size&&b>=z&&b<z+size
+  const x=i*size,z=j*size,local=bin([x,z])
   const close=q=>Math.abs(q.c[0]-x-size/2)<size/2+q.r+20&&Math.abs(q.c[1]-z-size/2)<size/2+q.r+20
   const group=new T.Group()
-  pavement(group,x,z,close);shells(group,owns);grove(group,owns,close)
+  pavement(group,x,z,close);shells(group,local.lots);grove(group,local.trees,close)
   kerbs(group,i,j,close)
   return group
  }

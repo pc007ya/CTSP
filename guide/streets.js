@@ -7,7 +7,7 @@ const stops=[
  ['B','黎明路','黎明路三段北段','main',4465,'從福星北路口往北，接凱旋路與中科路。科湳愛琴橋是另一層的橋梁，未把投影相交處當成路口。'],
  ['C','逢甲','福星路 × 西安街','wu',676.9,'福星路由黎明路接向逢甲路。原本省略的西安街路口已對位，校園內部留在街區路網之外。'],
  ['D','漢翔','漢翔路 × 福星北路','han',790,'沿漢翔路看福星北路的兩個交會點，再到漢翔東路與文華路。僅呈現一般街區。'],
- ['E','水湳','中科路 × 經貿八路','main',6273.01,'沿用黎明路三段接中科路的地面路口，再接經貿八路。附近建物資料稀疏，空白處仍待核對。'],
+ ['E','水湳','中科路 × 經貿八路','main',6273.01,'經貿八路兩側有開闊街廓，右側為綠美圖方向。地表分色與路緣為示意，部分建物尚缺。'],
  ['F','西安街','西安街接凱旋七路','park',1210,'沿逢甲北側抵達凱旋七路。圖上保留凱旋路兩側各自的路口，繼續到公園旁。'],
  ['G','文華路','逢甲路 × 文華路','market',456.7,'在逢甲路口接文華路南段，北段另由西安街相接。校園與商圈步行空間不畫成車行捷徑。'],
  ['H','福星北','福星北路接福星路','north',620,'由黎明路三段一側看福星北路的道路曲線，經漢翔路、福星北二街往福星路。']
@@ -61,7 +61,7 @@ async function open3(bridge){
   $('#web').textContent='載入中'
   const token=launchToken
   try{
-   const {walk,forget}=await import('./walk.js?v=city2')
+   const {walk,forget}=await import('./walk.js?v=city3')
    if(retired||token!==launchToken)return
    forgetRenderer=forget
    context=surface.getContext('webgl2',{antialias:true,alpha:false})

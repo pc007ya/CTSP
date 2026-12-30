@@ -1,10 +1,10 @@
-import {forest,partition} from './city-batch.js?v=city2'
+import {forest,partition} from './city-batch.js?v=city3'
 import {additions} from './fudun-lots.js'
 import * as T from '../three.js'
 import {bridgeEdge} from './fudun.js'
 import {heights} from './profile.js'
 import {nativeLayer,unpack,fuan} from './structures.js?v=city2'
-import {reliefMap,size} from './blocks3.js?v=city2'
+import {reliefMap,size} from './blocks3.js?v=city3'
 function dispose(group){
  group.traverse(o=>{
   if(o.isInstancedMesh)o.dispose()
@@ -112,7 +112,7 @@ export async function walk(canvas,source,cancelled=()=>false){
  }
  canvas.dataset.tapered=limited
  canvas.dataset.added=extra.length
- const build=reliefMap({...source,blocks,trees:keep,terrain})
+ const build=reliefMap({...source,blocks,trees:keep,terrain,gl:canvas.getContext?.('webgl2')})
  // Retain the renderer's four neutral texture handles and its depth programs
  // with the single document context. Never cache city tiles or live scene objects here.
  const renderer=devices.get(canvas)||new T.WebGLRenderer({canvas,context:gl,antialias:true})
@@ -126,13 +126,13 @@ export async function walk(canvas,source,cancelled=()=>false){
  sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.05;sun.shadow.bias=-.00035
  const sky=new T.Mesh(new T.SphereGeometry(190,32,16),new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,uniforms:{zen:{value:new T.Color()},rim:{value:new T.Color()}},
-  vertexShader:'varying float h; void main(){h=position.y/190.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  vertexShader:'varying float h; void main(){h=position.y/190.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w;}',
   fragmentShader:`varying float h;uniform vec3 zen,rim;
    void main(){gl_FragColor=vec4(mix(rim,zen,pow(clamp(h*1.45,0.,1.),.66)),1.);
    #include <colorspace_fragment>
    }`
  }))
- sky.renderOrder=-5;scene.add(sky);scene.fog=new T.Fog(0xdbe8ee,84,149)
+ sky.renderOrder=5;scene.add(sky);scene.fog=new T.Fog(0xdbe8ee,84,149)
  let shadowKey
  const live=new Map(),frustum=new T.Frustum(),vp=new T.Matrix4()
  // One outstanding frame. All UI actions remain independent of GPU polling.
@@ -190,6 +190,9 @@ export async function walk(canvas,source,cancelled=()=>false){
   frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
   let visible=0
   for(const group of live.values())group.children[0].userData.mark(frustum)
+  // Reclaim matching warm maps first. New tiles must not overwrite a
+  // resident neighbour before it has a chance to reclaim its texture.
+  for(const group of live.values())group.children[0].userData.reclaim()
   for(const group of live.values())if(group.children[0].userData.prepare())visible++
   canvas.dataset.pavement=visible
   delete canvas.dataset.released
@@ -233,6 +236,6 @@ export async function walk(canvas,source,cancelled=()=>false){
   canvas.dataset.calls=renderer.info.render.calls;canvas.dataset.faces=renderer.info.render.triangles
   canvas.dataset.cells=live.size;canvas.dataset.textures=renderer.info.memory.textures
  }
- return {draw,ready,release,close(){release();dispose(root);sky.geometry.dispose();sky.material.dispose();sun.shadow.dispose()
+ return {draw,ready,release,close(){release();build.end();dispose(root);sky.geometry.dispose();sky.material.dispose();sun.shadow.dispose()
   if(!gl.isContextLost()){renderer.setSize(1,1,false);renderer.resetState()}}}
 }

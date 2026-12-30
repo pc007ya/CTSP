@@ -97,6 +97,9 @@ export function edgeLayer({db,streets,stock,trees,green,y,size}){
        Math.max(a[1],b[1])<z-12||Math.min(a[1],b[1])>z+size+12||len(a,b)<.1)continue
     const v=normal(a,b),n=k>1?joint(v,normal(p[k-2],a)):v,m=k+1<p.length?joint(v,normal(b,p[k+1])):v
     for(const s of [-1,1]){
+     // #1678 has a marked centre opposite #1862 for this straight only.
+     // Preserve its outer kerb and the fork, avoid an invented central island.
+     if(index===1678&&s===-1&&k<=2)continue
      const A=plus(a,n,s*(w/2+.24)),B=plus(b,m,s*(w/2+.24))
      if((B[0]-A[0])*(b[0]-a[0])+(B[1]-A[1])*(b[1]-a[1])<=0)continue
      const count=Math.ceil(len(A,B)/2.3)

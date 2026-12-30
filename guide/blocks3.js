@@ -1,4 +1,9 @@
-import {edgeLayer} from './sidewalk.js'
+import {pavementTexture,cpuRasterizer} from './pavement.js'
+import {edgeLayer} from './sidewalk.js?v=city3'
+import {pavementWindow} from './city-batch.js?v=city3'
+import {paintPlaza} from './plaza.js'
+import {streetGround,streetFinish} from './exchange.js'
+import {avenue} from './avenue.js'
 import {bankVertex,paintBase} from './fudun.js'
 // Street display only. Never mutate lots, route, traffic graph or ground heights.
 import * as T from '../three.js'
@@ -45,11 +50,13 @@ export function onRoad(pt,roads){
 export const size=150
 const gradeSeparated=/高速公路|交流道|快速公路/
 export const atGrade=(q,db)=>![1258,1259].includes(q.index)&&!gradeSeparated.test(db.roads[q.index][2])
-export function reliefMap({db,blocks,green,roads,trees,terrain}){
+export function reliefMap({db,blocks,green,roads,trees,terrain,gl}){
  const asphalt='#626972',S=7,P=7,N=size*S+2*P
  const streets=roads.filter(q=>atGrade(q,db))
  const stock=blocks.filter(q=>![49,50,51,52,53,57,71,112,113,115].includes(q.land))
  const {y}=terrain,sampleTerrain=bankVertex(terrain.vertex,green,roads)
+ // Keep native tree order and tints. Only sourced, separated street additions.
+ trees=trees.concat(avenue)
  const kerbs=edgeLayer({db,streets,stock,trees,green,y,size})
  // Bins keep original record order and ownership, even at a negative grid edge.
  const byTile=new Map()
@@ -71,10 +78,19 @@ export function reliefMap({db,blocks,green,roads,trees,terrain}){
  // Reuse a small pool of full-resolution pavement maps when changing streets.
  // Only store the immutable geometry and material, never an instance
  // buffer or tile. forest.dispose owns cleanup when the walk closes.
+ // CPU path shares one painter. Retain the full native texture on unknown
+ // or accelerated renderers. Nothing here reads back the WebGL framebuffer.
+ const scratch=gl&&cpuRasterizer(gl)?document.createElement('canvas'):null
+ if(scratch)scratch.width=scratch.height=N
  const shapes=[]
  const available=new Map()
+ function discard(tex){
+  tex.dispose()
+  if(tex.isDataTexture){tex.mipmaps.length=0;tex.image.data=null}
+  else tex.image.width=tex.image.height=1
+ }
  function clearPool(){
-  for(const tex of available.values()){tex.dispose();tex.image.width=tex.image.height=1}
+  for(const tex of available.values())discard(tex)
   available.clear();shapes.length=0
  }
  function pavement(root,x,z,close){
@@ -85,9 +101,9 @@ export function reliefMap({db,blocks,green,roads,trees,terrain}){
   if(hit){available.delete(id);return hit}
   const spare=available.size?available.values().next().value:null
   if(spare)available.delete(available.keys().next().value)
-  const cv=spare?.image||document.createElement('canvas')
-  if(!spare)cv.width=cv.height=N
-  const c=cv.getContext('2d',{alpha:false})
+  const cv=scratch||spare?.image||document.createElement('canvas')
+  if(!scratch&&!spare)cv.width=cv.height=N
+  const c=cv.getContext('2d',{alpha:false,willReadFrequently:!!scratch})
   c.resetTransform();c.setLineDash([]);c.fillStyle='#c9c6b9';c.fillRect(0,0,N,N)
   c.setTransform(S,0,0,S,P-x*S,P-z*S);c.lineJoin=c.lineCap='round'
   function trace(p,w,col,dash=[]){
@@ -96,6 +112,7 @@ export function reliefMap({db,blocks,green,roads,trees,terrain}){
    if(w){c.lineWidth=w;c.strokeStyle=col;c.setLineDash(dash);c.stroke()}
    else{c.fillStyle=col;c.fill()}
   }
+  streetGround(trace,x,z,db.roads)
   for(const q of green)if(close(q)){
    // Fade a narrow inner band within the mapped water. Retain the original
    // Fudun treatment below. The path and the elevation mesh do not move.
@@ -122,6 +139,7 @@ export function reliefMap({db,blocks,green,roads,trees,terrain}){
    }
    c.restore();paintBase(db,trace)
   }
+  paintPlaza(trace,x,z)
   const rr=streets.filter(close)
   for(const [d,col] of [[.94,'#85857d'],[.70,'#c2c0b3'],[.36,'#a59f92'],[.16,'#444c51'],[0,asphalt]]){
    for(const q of rr)trace(q.p,q.w+d,col)
@@ -150,12 +168,13 @@ export function reliefMap({db,blocks,green,roads,trees,terrain}){
     trace(p,.15,'#f7f4eb',[4,6])
    }
   }
+  streetFinish(trace,offset,x,z,db.roads,asphalt)
   // Foot of each shell has contact shading. No image assets or inferred extra lots.
   for(const q of stock)if(close(q)&&q.p.length>=3&&!q.land)trace(outline(q,db.roads),.92,'#20293232')
   // World-lock the texture at tile seams, including the 1 m mip apron.
   c.resetTransform();c.translate(P-x*S,P-z*S)
   c.fillStyle=c.createPattern(noise,'repeat');c.fillRect(x*S-P,z*S-P,N,N)
-  const map=spare||new T.CanvasTexture(cv);map.needsUpdate=true;map.colorSpace=T.SRGBColorSpace;map.flipY=false
+  const map=scratch?pavementTexture(c,N,spare):spare||new T.CanvasTexture(cv);map.needsUpdate=true;map.colorSpace=T.SRGBColorSpace;map.flipY=false
   map.anisotropy=4;map.offset.setScalar(P/N);map.repeat.setScalar(size*S/N)
   return map
   }
@@ -189,11 +208,20 @@ export function reliefMap({db,blocks,green,roads,trees,terrain}){
    available.set(x+':'+z,map)
    if(available.size>5){
     const [key,old]=available.entries().next().value
-    available.delete(key);old.dispose();old.image.width=old.image.height=1
+    available.delete(key);discard(old)
+   }
+  }
+  const within=pavementWindow(g)
+  mesh.userData.reclaim=()=>{
+   if(!mesh.visible||material.map)return
+   const key=x+':'+z
+   if(available.has(key)){
+    material.map=available.get(key);available.delete(key)
+    material.needsUpdate=true
    }
   }
   mesh.userData.mark=frustum=>{
-   mesh.visible=frustum.intersectsBox(g.boundingBox)
+   mesh.visible=within(frustum)
    if(!mesh.visible&&material.map)mesh.userData.recycle()
   }
   mesh.userData.prepare=()=>{
@@ -228,14 +256,17 @@ export function reliefMap({db,blocks,green,roads,trees,terrain}){
     if(roof>bot){
      const offset=xyz.length
      band(bot,roof,paint,1)
-     if(!commercial&&!q.land&&q.c[0]>=2820&&q.c[1]<=2640){
+     if(!commercial&&!q.land&&((q.c[0]>=2820&&q.c[1]<=2640)||(q.c[0]>=60&&q.c[0]<370&&near(q.c,db.roads[659][0])[0]<74))){
       while(uv.length<offset)uv.push(0)
-      wallCoords(uv,bot,roof,(h1+h2)/2,roof,dist(a,b))
+      wallCoords(uv,bot,roof,(h1+h2)/2,roof,dist(a,b)*[1,.84,1.12,.94][q.id%4])
      }
     }
     if(commercial&&roof>bot+1){
      // Freestanding ground-floor glazing, lintel and abstract bays on the public commercial strip.
-     const length=dist(a,b),bays=Math.max(1,Math.round(length/3.4))
+     const type=q.id%4
+     const length=dist(a,b),bays=Math.max(1,Math.round(length/[3.4,4.1,3.1,3.75][type]))
+     const glass=[0x57737c,0x49606b,0x667577,0x4d6665][type]
+     const gap=[.15,.23,.11,.18][type],sash=[.50,.57,.40,.50][type]
      if(length<.35)continue
      const u=(a[1]-b[1])/length,v=(b[0]-a[0])/length
      const normal=Math.sign((a[0]-q.c[0])*u+(a[1]-q.c[1])*v)||1
@@ -248,12 +279,12 @@ export function reliefMap({db,blocks,green,roads,trees,terrain}){
      for(let j=0;j<bays;j++){
       const left=j/bays
       panel(bot-3.5,bot,left,left+.09/bays,.085,0xbbb8ae)
-      panel(bot-2.5,bot-.17,left+.1/bays,left+.94/bays,.045,0x627579)
+      panel(bot-2.5,bot-.17,left+.1/bays,left+.94/bays,.045,glass)
       panel(bot-2.5,bot-.17,left+.5/bays,left+.52/bays,.085,0x394850)
       for(let h=bot+1.2;h+1.16<roof;h+=3.18){
-       panel(h,h+1.04,left+.15/bays,left+.85/bays,.06,0x49606b)
+       panel(h,h+1.04,left+gap/bays,left+(1-gap)/bays,.06,glass)
        panel(h-.08,h,left+.11/bays,left+.89/bays,.12,0x8c8c86)
-       panel(h,h+1.04,left+.49/bays,left+.51/bays,.11,0x9facad)
+       panel(h,h+1.04,left+(sash-.012)/bays,left+(sash+.012)/bays,.11,0x9facad)
       }
      }
     }
@@ -337,5 +368,6 @@ export function reliefMap({db,blocks,green,roads,trees,terrain}){
   return group
  }
  build.clearPool=clearPool
+ build.end=()=>{if(scratch)scratch.width=scratch.height=1}
  return build
 }

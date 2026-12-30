@@ -9,7 +9,7 @@ export function partition(mesh) {
  const g=mesh.geometry,p=g.attributes.position
  if(g.index||p.count<360||mesh.isInstancedMesh)return
  const groups=[]
- const chunk=96
+ const chunk=36
  for(let first=0;first<p.count;first+=chunk){
   const end=Math.min(first+chunk,p.count),box=new T.Box3(),v=new T.Vector3()
   for(let i=first;i<end;i++)box.expandByPoint(v.fromBufferAttribute(p,i))
@@ -130,4 +130,36 @@ export function forest(scene){
   types.clear()
  }
  return {absorb,update,dispose}
+}
+
+// Each 150 m pavement uses a 30x30 grid. Keep the native face order.
+// An index run covers five adjacent quads and ALL their heights. Reject
+// only when a common camera plane excludes every vertex. No caster here.
+export function pavementWindow(g){
+ const index=g.index,src=index.array.slice(),p=g.attributes.position
+ if(src.length!==5400||p.count!==961)throw Error('街景網格規格已變更')
+ const groups=[],v=new T.Vector3()
+ for(let j=0;j<src.length;j+=30){
+  const box=new T.Box3()
+  for(let k=0;k<30;k++)box.expandByPoint(v.fromBufferAttribute(p,src[j+k]))
+  groups.push({box:box.expandByScalar(.005),start:j,active:true})
+ }
+ index.setUsage(T.DynamicDrawUsage)
+ g.setDrawRange(0,src.length)
+ return frustum=>{
+  if(!frustum.intersectsBox(g.boundingBox))return false
+  let dirty=false
+  for(const run of groups){
+   const inside=frustum.intersectsBox(run.box)
+   if(inside!==run.active){run.active=inside;dirty=true}
+  }
+  if(dirty){
+   let k=0
+   for(const {active,start} of groups)if(active)
+    for(let j=start;j<start+30;j++)index.array[k++]=src[j]
+   g.setDrawRange(0,k)
+   if(k){index.clearUpdateRanges();index.addUpdateRange(0,k);index.needsUpdate=true}
+  }
+  return g.drawRange.count!==0
+ }
 }

@@ -337,7 +337,7 @@ function paint(){
   if(onMain&&id===1518)nearby='福墩橋'
   if(onMain&&(id===1864||id===1678))nearby='中科路 × 經貿八路'
   $('#name').textContent=nearby
-  $('#summary').textContent=nearby==='中科路 × 經貿八路'?'綠美圖周邊路口列入 2027 年分期改善規劃。圖中保留原街景，施工與完工狀態待核。':nearby==='福安橋'?(approach?'福科路橋前視角。':'')+'藍色雙拱、橫梁和斜吊桿依市府影像製作。橋面由兩端地形估算，切換夜景可看光色示意。':nearby==='福墩橋'?'市府登錄為跨港尾仔溪的梁式橋。黃欄、綠柱參照 2020 年側拍，雙側配置為示意。橋長及高程未核。':piece?description(piece):ray===paths.main&&nearby!==stops[mode][2]?'沿福科路、黎明路三段與經貿八路的模型中心線觀察。拖曳可回看街角，按復位恢復前視。':stops[mode][5]
+  $('#summary').textContent=nearby==='中科路 × 經貿八路'?'綠美圖行人友善區已公告實施。中科路與經貿八路口改善列入 2027 年規劃，圖中未套用規劃標線。':nearby==='福安橋'?(approach?'福科路橋前視角。':'')+'藍色雙拱、橫梁和斜吊桿依市府影像製作。橋面由兩端地形估算，切換夜景可看光色示意。':nearby==='福墩橋'?'市府登錄為跨港尾仔溪的梁式橋。黃欄、綠柱參照 2020 年側拍，雙側配置為示意。橋長及高程未核。':piece?description(piece):ray===paths.main&&nearby!==stops[mode][2]?'沿福科路、黎明路三段與經貿八路的模型中心線觀察。拖曳可回看街角，按復位恢復前視。':stops[mode][5]
   $('#onroad').textContent=title+'　'+(at/1000).toFixed(2)+' km　·　'+(high?'高視角':'人視')+(nearby==='福墩橋'?' · 橋緣示意':'')
   surface.dataset.station=at.toFixed(3)
   surface.dataset.route=ray.key||stops[mode][3]

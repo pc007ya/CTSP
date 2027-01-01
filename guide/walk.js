@@ -26,7 +26,7 @@ export async function walk(canvas,source,cancelled=()=>false){
  const gl=canvas.getContext('webgl2',{antialias:true,alpha:false})
  if(!gl||gl.isContextLost())throw Error('WebGL2')
  const [raw,city]=await Promise.all(['dadu17.bin','guide/city-layers.bin'].map(unpack))
- if(cancelled())return
+ if(cancelled()||gl.isContextLost())return
  const start=4+new DataView(city).getUint32(0,true)
  const [layers,trees]=JSON.parse(new TextDecoder().decode(new Uint8Array(city,4,start-4)))
  if(layers.length!==24||trees.length!==12824)throw Error('街區資料不完整')
@@ -70,7 +70,7 @@ export async function walk(canvas,source,cancelled=()=>false){
   const r=await fetch(new URL('./corridor3f.json?v=city2',import.meta.url),{signal:globalThis.AbortSignal?.timeout?.(5500)})
   if(r.ok)extra=await r.json()
  }catch(e){console.warn('增補外廓暫無法讀取',e)}
- if(cancelled())return
+ if(cancelled()||gl.isContextLost())return
  const lights=fuan(root,terrain.spans[0],y)
  const blocks=source.blocks.slice()
  extra=extra.concat(additions)
@@ -141,11 +141,14 @@ export async function walk(canvas,source,cancelled=()=>false){
   if(fence){gl.deleteSync(fence);fence=null}
  }
  function ready(){
+  if(gl.isContextLost())throw Error('WebGL context lost')
   if(!fence)return true
   const state=gl.clientWaitSync(fence,0,0)
   if(state===gl.TIMEOUT_EXPIRED)return false
   retireFence()
-  return !gl.isContextLost()
+  if(state!==gl.ALREADY_SIGNALED&&state!==gl.CONDITION_SATISFIED)throw Error('WebGL fence wait failed')
+  if(gl.isContextLost())throw Error('WebGL context lost')
+  return true
  }
  function release(){
   retireFence()
@@ -228,6 +231,7 @@ export async function walk(canvas,source,cancelled=()=>false){
   renderer.render(scene,camera)
   retireFence()
   fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)
+  if(!fence||gl.isContextLost())throw Error('WebGL fence unavailable')
   gl.flush()
   canvas.dataset.heading=angle.toFixed(7)
   canvas.dataset.eye=[camera.position.x,camera.position.y,camera.position.z].map(n=>n.toFixed(4)).join(',')

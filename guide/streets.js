@@ -19,7 +19,7 @@ const labels=[
 const SQ=Math.sqrt(.91),clip=(a,b,c)=>Math.max(b,Math.min(c,a)),gap=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1])
 let db,base,links,paths,blocks,roads,green,ray,ids,at=0,mode=0,scale=1,dx=0,dz=0,active,night=false,tilt=false,prior=false,task=0,drag=null
 const surface=$('#road3')
-let retired=false,context=null,forgetRenderer
+let retired=false,context=null,forgetRenderer,contextLost=false,loading=null
 // Keep one context for 2D/3D toggles in this document. End it when leaving the document.
 addEventListener('pagehide',()=>{
  retired=true;launchToken++;halt()
@@ -42,36 +42,66 @@ function setView(on){
  $('.legend').style.display=on?'none':''
  canvas.style.visibility=on?'hidden':'visible'
  $('#web').ariaPressed=String(on);$('#web').textContent=on?'回地圖':'3D 漫遊'
- if(!on){viewer?.close();viewer=null;delete surface.dataset.xyz}
+ if(!on){
+  const old=viewer;viewer=null;delete surface.dataset.xyz
+  try{old?.close()}catch(error){console.warn('街景釋放',error)}
+ }
  schedule()
 }
 function fallback(error){
- halt();setView(false);viewer?.close();viewer=null
+ launchToken++;loading=null;gesture=null
+ halt();dx=dz=0;setView(false)
+ if(!retired)loadControls()
  $('#notice').hidden=false
  $('#notice').textContent='街景無法載入，已保留圖面。可重試 3D 漫遊。'
  console.warn('街景',error)
 }
+function loadControls(){
+ const busy=loading!==null||contextLost
+ $('#web').disabled=$('#bridge').disabled=$('#fudun').disabled=busy
+ if(!show3)$('#web').textContent=loading!==null?'載入中':'3D 漫遊'
+}
+function lose(){
+ if(retired||contextLost)return
+ contextLost=true
+ fallback('WebGL context lost')
+ $('#notice').textContent='3D 連線中斷，已在原位置切回平面圖。'
+ forgetRenderer?.(surface)
+}
+function canDraw(){
+ if(!show3)return true
+ try{
+  if(!viewer||!context||context.isContextLost()){lose();return false}
+  return viewer.ready()
+ }catch(error){
+  if(context?.isContextLost())lose()
+  else fallback(error)
+  return false
+ }
+}
 async function open3(bridge){
+ if(retired||contextLost||loading!==null)return
  halt();yaw=pitch=dx=dz=0
  if(bridge){high=false;$('#rise').textContent='抬高';select(0);seek(bridge==='fudun'?2940:2518)}
  else if(show3){setView(false);return}
  $('#notice').hidden=true
  if(!viewer){
-  $('#web').disabled=$('#bridge').disabled=$('#fudun').disabled=true
-  $('#web').textContent='載入中'
   const token=launchToken
+  loading=token;loadControls()
+  const stale=()=>retired||contextLost||token!==launchToken
   try{
-   const {walk,forget}=await import('./walk.js?v=city3')
-   if(retired||token!==launchToken)return
+   const {walk,forget}=await import('./walk.js?v=city4r')
+   if(stale())return
    forgetRenderer=forget
    context=surface.getContext('webgl2',{antialias:true,alpha:false})
-   const next=await walk(surface,{db,blocks,green,roads:roads[0]},()=>retired||token!==launchToken)
-   if(retired||token!==launchToken){next?.close();return}
+   const next=await walk(surface,{db,blocks,green,roads:roads[0]},()=>stale()||context?.isContextLost())
+   if(stale()){next?.close();return}
+   if(context?.isContextLost()){next?.close();lose();return}
+   if(!next)throw Error('無法初始化街景')
    viewer=next
   }catch(e){if(!retired&&token===launchToken)fallback(e);return}
   finally{
-   $('#web').disabled=$('#bridge').disabled=$('#fudun').disabled=false
-   if(!show3&&!viewer)$('#web').textContent='3D 漫遊'
+   if(loading===token){loading=null;loadControls()}
   }
  }
  prior=false;$('#compare').ariaPressed='false';$('#compare').textContent='看原圖'
@@ -84,7 +114,15 @@ surface.onpointermove=e=>{
  pitch=clip(gesture[3]+(e.clientY-gesture[1])*1.8/surface.clientHeight,-.72,.85);schedule()
 }
 surface.onlostpointercapture=()=>gesture=null
-surface.addEventListener('webglcontextlost',e=>{if(!retired){e.preventDefault();fallback('context lost');forgetRenderer?.(surface)}})
+surface.addEventListener('webglcontextlost',e=>{
+ if(!retired){e.preventDefault();lose()}
+})
+surface.addEventListener('webglcontextrestored',()=>{
+ if(retired||!contextLost)return
+ contextLost=false;loadControls()
+ $('#notice').textContent='3D 已恢復，可從目前位置重進。'
+ schedule()
+})
 $('#rise').onclick=()=>{high=!high;$('#rise').textContent=high?'人視':'抬高';pitch=0;schedule()}
 
 function schedule(){
@@ -92,7 +130,7 @@ function schedule(){
  if(!task)task=requestAnimationFrame(()=>{
   task=0
   // Coalesce dragging and seeking to the newest pose. Never wait on the UI thread.
-  if(show3&&viewer&&!viewer.ready()){schedule();return}
+  if(!canDraw()){if(show3)schedule();return}
   paint()
  })
 }
@@ -284,16 +322,22 @@ function paint(){
  if(piece)k=piece.id
  else for(const id of ids){k=id;const len=roads[0][Math.abs(id)].len;if(d<=len)break;d-=len}
  const [,width,title]=db.roads[Math.abs(k)]
- if(show3||piece){
+ if(show3||piece||ray===paths.main){
   let nearby=stops[mode][2]
-  if(ray===paths.main)nearby=at<1580?'福科路西段':at<1840?'永福路口':at<2110?'福安路人行天橋':at<2420?'福科路東段':at<2780?'福安橋':at<3040?'福墩橋':at<3650?'福科路 × 黎明路三段':at<4250?'黎明路三段':at<4710?'福星北路口':at<5810?'黎明路三段北段':at<6410?'中科路 × 經貿八路':'經貿八路'
+  if(ray===paths.main)nearby=at<1580?'福科路西段':at<1840?'永福路口':at<2110?'福安路人行天橋':at<2420?'福科路東段':at<3300?title:at<3650?'福科路 × 黎明路三段':at<4250?'黎明路三段':at<4710?'福星北路口':at<5810?'黎明路三段北段':at<6410?'中科路 × 經貿八路':'經貿八路'
   if(piece){
    nearby=(at>=ray.len?'抵達水湳':title)
    if(piece.leg.path==='north'&&piece.leg.from===2386180264&&title==='福星路')nearby='逢甲北側 · 福星路'
    $('#area').textContent='全程 '+(ray.legs.indexOf(piece.leg)+1)+' / '+ray.legs.length
   }
+  // Use the street graph for the two bridge decks, not the span of a neighbourhood.
+  const id=Math.abs(k),onMain=piece?piece.leg.path==='main':ray===paths.main
+  const approach=onMain&&id===1334&&Math.abs(at-2518)<.6
+  if((onMain&&id===1375)||approach)nearby='福安橋'
+  if(onMain&&id===1518)nearby='福墩橋'
+  if(onMain&&(id===1864||id===1678))nearby='中科路 × 經貿八路'
   $('#name').textContent=nearby
-  $('#summary').textContent=nearby==='福安橋'?'藍色雙拱、橫梁和斜吊桿依市府影像製作。橋面由兩端地形估算，切換夜景可看光色示意。':nearby==='福墩橋'?'市府登錄為跨港尾仔溪的梁式橋。黃欄、綠柱參照 2020 年側拍，雙側配置為示意。橋長及高程未核。':piece?description(piece):ray===paths.main&&nearby!==stops[mode][2]?'沿福科路、黎明路三段與經貿八路的模型中心線觀察。拖曳可回看街角，按復位恢復前視。':stops[mode][5]
+  $('#summary').textContent=nearby==='中科路 × 經貿八路'?'綠美圖周邊路口列入 2027 年分期改善規劃。圖中保留原街景，施工與完工狀態待核。':nearby==='福安橋'?(approach?'福科路橋前視角。':'')+'藍色雙拱、橫梁和斜吊桿依市府影像製作。橋面由兩端地形估算，切換夜景可看光色示意。':nearby==='福墩橋'?'市府登錄為跨港尾仔溪的梁式橋。黃欄、綠柱參照 2020 年側拍，雙側配置為示意。橋長及高程未核。':piece?description(piece):ray===paths.main&&nearby!==stops[mode][2]?'沿福科路、黎明路三段與經貿八路的模型中心線觀察。拖曳可回看街角，按復位恢復前視。':stops[mode][5]
   $('#onroad').textContent=title+'　'+(at/1000).toFixed(2)+' km　·　'+(high?'高視角':'人視')+(nearby==='福墩橋'?' · 橋緣示意':'')
   surface.dataset.station=at.toFixed(3)
   surface.dataset.route=ray.key||stops[mode][3]
@@ -318,7 +362,7 @@ function description(q){
  if(at>=ray.len)return '經貿八路抵達。可重看全程，或從上方選擇其他街區。'
  const idx=ray.legs.indexOf(leg),next=ray.legs[idx+1]
  const note=next?'下一段為'+next.name+'。':'沿原圖線往經貿八路。'
- if(leg.path==='main'&&leg.start===0)return '沿福科路跨福安橋、福墩橋，銜接黎明路三段。'+note
+ if(leg.path==='main'&&leg.start===0)return '沿街道模型前進，路幅與坡度為示意。'+note
  if(leg.path==='park'||leg.from===2386180264)return '沿逢甲校區北側的公共街道觀察，不進入校園。'+note
  return leg.name+'。'+note+'僅供虛擬導覽。'
 }
@@ -333,7 +377,7 @@ async function depart(){
  history.replaceState(null,'','#city-'+ray.key)
  $('#depart').disabled=true
  try{
-  if(!show3)await open3(false)
+  if(!show3){schedule();await open3(false)}
   if(token!==launchToken||retired||!show3||t!==ray)return
   schedule()
   run()
@@ -353,7 +397,7 @@ function run(){
  schedule()
  function tick(now){
   if(!last)last=now
-  if(!task&&now-last>=(show3?15:60)&&(!show3||viewer?.ready())){
+  if(!task&&now-last>=(show3?15:60)&&canDraw()){
    const seconds=(now-last)/1000
    const speed=Number($('#pace').value)
    at=show3?advance(ray,at,seconds,speed):Math.min(ray.len,at+Math.min(seconds,.15)*75)
